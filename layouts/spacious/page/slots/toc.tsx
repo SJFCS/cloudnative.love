@@ -3,7 +3,7 @@ import { Popover } from "@base-ui/react/popover";
 import { useTranslations } from "@fuma-translate/react";
 import { type TOCItemInfo, useTOCSelector } from "fumadocs-core/toc";
 import { useTreePath } from "fumadocs-ui/contexts/tree";
-import { ChevronDownIcon, TextIcon } from "lucide-react";
+import { ChevronDownIcon, TextAlignStart } from "lucide-react";
 import {
   type ComponentProps,
   type CSSProperties,
@@ -38,8 +38,8 @@ export function TOCProvider(props: TOCProviderProps) {
 }
 
 type TOCStyle =
-  | { style?: "block"; list?: TocBlock.TOCItemsProps }
-  | { style: "normal"; list?: TocDefault.TOCItemsProps }
+  | { style?: "normal"; list?: TocDefault.TOCItemsProps }
+  | { style: "block"; list?: TocBlock.TOCItemsProps }
   | { style: "clerk"; list?: TocClerk.TOCItemsProps };
 
 type TOCContent = {
@@ -68,18 +68,21 @@ export function TOC({ container, header, footer, ...props }: TOCProps) {
       id="nd-toc"
       {...container}
       className={cn(
-        "sticky top-(--fd-docs-row-3) flex flex-col shrink-0 w-(--fd-toc-width) h-[calc(var(--fd-docs-height)-var(--fd-docs-row-3))] ps-16 pt-8 pb-4 overflow-clip *:min-w-[calc(var(--fd-toc-width)---spacing(16))] layout:[--fd-toc-width:--spacing(76)] transition-[width,padding,opacity,visibility] duration-300 ease-in-out motion-reduce:transition-none max-md:hidden",
+        "sticky top-(--fd-docs-row-3) flex flex-col shrink-0 w-(--fd-toc-width) h-[calc(var(--fd-docs-height)-var(--fd-docs-row-3))] ps-6 pt-12 pe-4 pb-2 overflow-clip layout:[--fd-toc-width:268px] transition-[width,padding,opacity,visibility] duration-300 ease-in-out motion-reduce:transition-none max-md:hidden",
         // collapse along with AI chat
         aiChat?.open && aiChat.panel
-          ? "invisible w-0 ps-0 opacity-0"
+          ? "invisible w-0 ps-0 pe-0 opacity-0"
           : // not animated, container queries may resolve after the initial render
-            "@max-5xl:invisible @max-5xl:w-0 @max-5xl:ps-0 @max-5xl:opacity-0 @max-5xl:transition-none",
+            "@max-5xl:invisible @max-5xl:w-0 @max-5xl:ps-0 @max-5xl:pe-0 @max-5xl:opacity-0 @max-5xl:transition-none",
         container?.className,
       )}
     >
       {header}
-      <h3 className="inline-flex items-center gap-1.5 text-sm text-fd-muted-foreground">
-        <TextIcon className="size-4" />
+      <h3
+        id="toc-title"
+        className="inline-flex items-center gap-1.5 text-sm text-fd-muted-foreground"
+      >
+        <TextAlignStart className="size-4" />
         {t("On this page")}
       </h3>
       <TOCList {...props} />
@@ -198,7 +201,7 @@ export function TOCDropdown({ trigger, content, header, footer, ...props }: TOCD
 }
 
 function TOCList({
-  style = "block",
+  style = "normal",
   list,
   className,
   onSelect,
@@ -207,7 +210,7 @@ function TOCList({
   const { TOCItems, TOCItem, TOCEmpty } = variants[style];
 
   return (
-    <Base.TOCScrollArea className={className}>
+    <Base.TOCScrollArea className={cn("ms-px", className)}>
       <TOCItems {...list}>
         {items.length === 0 && <TOCEmpty />}
         {items.map((item) => (

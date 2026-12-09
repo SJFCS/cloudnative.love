@@ -5,7 +5,7 @@ import { useTranslations } from "@fuma-translate/react";
 import { cva } from "class-variance-authority";
 import { usePathname } from "fumadocs-core/framework";
 import Link from "fumadocs-core/link";
-import { useTabsGroups, useTreePath } from "fumadocs-ui/contexts/tree";
+import { type TabsGroup, useTabsGroups, useTreePath } from "fumadocs-ui/contexts/tree";
 import { isLayoutTabActive, type LayoutTab, LinkItem } from "fumadocs-ui/layouts/shared";
 import {
   CheckIcon,
@@ -20,6 +20,7 @@ import { getLinkItemKey, SidebarLinkItem } from "../../../components/docs-sideba
 import { SidebarPageTree } from "../../../components/docs-sidebar/page-tree";
 import { buttonVariants } from "../../../components/ui/button";
 import { cn } from "../../../lib/cn";
+import { mergeRefs } from "../../../lib/merge-refs";
 import { useSpaciousLayout } from "./..";
 
 export type SidebarProviderProps = Omit<Base.SidebarProviderProps, "collapsible">;
@@ -41,58 +42,101 @@ const itemVariants = cva(
 
 const activeLine = <span className="absolute -start-1 inset-y-2 w-px bg-fd-primary" />;
 
+function tabsGroupKey(group: TabsGroup) {
+  return group.active?.$id ?? group.active?.$ref?.folder ?? group.options[0]?.url ?? "tabs";
+}
+
 export function SidebarProvider(props: SidebarProviderProps) {
   return <Base.SidebarProvider {...props} />;
 }
 
-export function Sidebar({ className, ...props }: SidebarProps) {
-  const { collapsed, mode } = Base.useSidebar();
+export function Sidebar({
+  className,
+  ref,
+  onPointerEnter,
+  onPointerLeave,
+  ...props
+}: SidebarProps) {
+  const { mode } = Base.useSidebar();
   const { slots } = useSpaciousLayout();
   // the drawer is used instead
   if (mode !== "full") return;
 
   return (
-    <aside
-      id="nd-sidebar"
-      data-collapsed={collapsed}
-      inert={collapsed}
-      className={cn(
-        "[grid-area:sidebar] sticky top-(--fd-banner-height,0px) z-20 flex h-(--fd-layout-height) overflow-clip text-sm md:layout:[--fd-sidebar-width:268px] max-md:hidden",
-        // keep a gutter in place of the collapsed sidebar
-        collapsed && "md:layout:[--fd-sidebar-col:--spacing(2)]",
-        className,
-      )}
-      {...props}
-    >
-      <div
-        className={cn(
-          "flex flex-col shrink-0 w-(--fd-sidebar-width) transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-          collapsed && "-translate-x-3 opacity-0 rtl:translate-x-3",
-        )}
-      >
-        <div className="flex items-center gap-2 h-(--fd-header-height) my-2 ps-5.5 pe-3">
-          <slots.navTitle className="inline-flex items-center gap-2 min-w-0 me-auto text-[0.9375rem] font-semibold" />
-          <Base.SidebarCollapseTrigger
+    <Base.SidebarContent>
+      {({ collapsed, hovered, ref: asideRef, ...pointerHandlers }) => {
+        return (
+          <div
+            data-sidebar-placeholder=""
             className={cn(
-              buttonVariants({ variant: "ghost", size: "icon-sm" }),
-              "size-8 text-fd-muted-foreground",
+              "sticky top-(--fd-banner-height,0px) z-20 h-(--fd-layout-height) [grid-area:sidebar] pointer-events-none *:pointer-events-auto max-md:hidden md:layout:[--fd-sidebar-width:268px]",
+              // keep a gutter in place of the collapsed sidebar
+              collapsed && "md:layout:[--fd-sidebar-col:--spacing(2)]",
             )}
           >
-            <SidebarIcon />
-          </Base.SidebarCollapseTrigger>
-        </div>
-        <div className="flex flex-col gap-2 px-3 empty:hidden">
-          <TabsMenus />
-          {slots.searchTrigger && (
-            <slots.searchTrigger.full
-              hideIfDisabled
-              className="h-10 gap-3 rounded-xl ps-[calc(--spacing(2.5)-1px)] pe-2 [&_svg]:shrink-0"
-            />
-          )}
-        </div>
-        <SidebarViewport />
-      </div>
-    </aside>
+            {collapsed && (
+              <div
+                aria-hidden
+                className="absolute inset-y-0 start-0 z-20 w-4"
+                {...pointerHandlers}
+              />
+            )}
+            <aside
+              id="nd-sidebar"
+              ref={mergeRefs(asideRef, ref)}
+              data-collapsed={collapsed}
+              data-hovered={collapsed && hovered}
+              inert={collapsed && !hovered}
+              className={cn(
+                "absolute inset-y-0 start-0 z-20 flex w-(--fd-sidebar-width) flex-col overflow-clip text-sm transition-[translate,inset-block,border-radius,box-shadow,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                collapsed
+                  ? [
+                      "inset-y-2 rounded-2xl border bg-fd-card shadow-lg",
+                      hovered
+                        ? "translate-x-2 rtl:-translate-x-2"
+                        : "-translate-x-full rtl:translate-x-full",
+                    ]
+                  : undefined,
+                className,
+              )}
+              {...props}
+              onPointerEnter={(event) => {
+                onPointerEnter?.(event);
+                pointerHandlers.onPointerEnter(event);
+              }}
+              onPointerLeave={(event) => {
+                onPointerLeave?.(event);
+                pointerHandlers.onPointerLeave(event);
+              }}
+            >
+              <div className="flex min-h-0 w-(--fd-sidebar-width) flex-1 flex-col">
+                <div className="flex items-center gap-2 h-(--fd-header-height) my-2 ps-5.5 pe-3">
+                  <slots.navTitle className="inline-flex items-center gap-2 min-w-0 me-auto text-[0.9375rem] font-semibold" />
+                  <Base.SidebarCollapseTrigger
+                    className={cn(
+                      buttonVariants({ variant: "ghost", size: "icon-sm" }),
+                      "size-8 text-fd-muted-foreground",
+                    )}
+                  >
+                    <SidebarIcon />
+                  </Base.SidebarCollapseTrigger>
+                </div>
+                <div className="flex flex-col gap-2 px-3 empty:hidden">
+                  <TabsMenus />
+                  {slots.searchTrigger && (
+                    <slots.searchTrigger.full
+                      hideIfDisabled
+                      className="h-10 gap-3 rounded-xl ps-[calc(--spacing(2.5)-1px)] pe-2 [&_svg]:shrink-0"
+                    />
+                  )}
+                </div>
+                <SidebarViewport />
+              </div>
+            </aside>
+          </div>
+        );
+      }}
+    </Base.SidebarContent>
   );
 }
 
@@ -181,7 +225,7 @@ function TabsMenus() {
       {groups.map((group, i) =>
         i >= start ? (
           <TabsMenu
-            key={group.active?.$id ?? group.options[0]?.url}
+            key={tabsGroupKey(group)}
             options={group.options}
             className={i > start ? "border-t" : undefined}
           />
