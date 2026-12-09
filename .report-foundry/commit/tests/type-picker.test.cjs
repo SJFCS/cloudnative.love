@@ -91,7 +91,7 @@ test("interactive type picker supports arrow and enter", async () => {
 });
 
 test("type selection awaits async pickers before resolving context", async () => {
-  const files = ["docs/guide.md", ".lefthook.yaml"];
+  const files = ["content/docs/guide.mdx", ".lefthook.yaml"];
   const context = prepareContext({
     policy,
     files,
@@ -120,12 +120,12 @@ test("commit entry resolves a front type before launching czg", (t) => {
   fs.mkdirSync(repo);
   fs.mkdirSync(bin);
   fs.writeFileSync(path.join(repo, "guide.md"), "guide\n");
-  fs.mkdirSync(path.join(repo, "docs"));
-  fs.renameSync(path.join(repo, "guide.md"), path.join(repo, "docs/guide.md"));
+  fs.mkdirSync(path.join(repo, "content/docs"), { recursive: true });
+  fs.renameSync(path.join(repo, "guide.md"), path.join(repo, "content/docs/guide.mdx"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
 
   assert.equal(spawnSync("git", ["init", "-q"], { cwd: repo }).status, 0);
-  assert.equal(spawnSync("git", ["add", "docs/guide.md"], { cwd: repo }).status, 0);
+  assert.equal(spawnSync("git", ["add", "content/docs/guide.mdx"], { cwd: repo }).status, 0);
   const stub = path.join(bin, "czg");
   fs.writeFileSync(stub, '#!/usr/bin/env node\nconsole.log("[stub-czg] launched");\n');
   fs.chmodSync(stub, 0o755);

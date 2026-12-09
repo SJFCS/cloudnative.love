@@ -134,7 +134,7 @@
 # JavaScript / TypeScript / CSS / JSON / YAML
 [tasks."lint:biome"]
   description = "Lint JS, TS, CSS, JSON and YAML"
-  run         = "git ls-files -z --cached --others --exclude-standard -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.mjs' '*.cjs' '*.css' '*.scss' '*.json' '*.jsonc' '*.yaml' '*.yml' | xargs -0 -n 50 biome check"
+  run         = "git ls-files -z --cached --others --exclude-standard -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.mjs' '*.cjs' '*.css' '*.scss' '*.json' '*.jsonc' '*.yaml' '*.yml' | xargs -0 -n 50 biome check --reporter=concise --error-on-warnings"
 
 # MDX
 [tasks."lint:mdx"]

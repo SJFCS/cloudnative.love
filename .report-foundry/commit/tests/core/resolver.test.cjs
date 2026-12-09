@@ -18,10 +18,38 @@ function createPathPolicy(rules, scopeMode = "candidates") {
   };
 }
 
+test("repo-foundry rule fills chore scope for engineering config", () => {
+  const context = resolveCommitContext({
+    policy,
+    files: [".lefthook.yaml", ".mise.toml", ".report-foundry/commit/policy.cjs"],
+  });
+
+  assert.equal(context.rule.name, "repo-foundry");
+  assert.equal(context.commit.type, "chore");
+  assert.equal(context.commit.scope, "🌲 repo-foundry");
+  assert.equal(context.commit.subject, "更新工程配置");
+  assert.ok(context.interaction.skip.includes("scope"));
+  assert.ok(context.interaction.skip.includes("type"));
+});
+
+test("blogs rule fills docs type and blogs scope for blog content", () => {
+  const context = resolveCommitContext({
+    policy,
+    files: ["content/blog/hello-world.mdx"],
+  });
+
+  assert.equal(context.rule.name, "blogs");
+  assert.equal(context.commit.type, "docs");
+  assert.equal(context.commit.scope, "blogs");
+  assert.equal(context.commit.subject, "更新博客");
+  assert.ok(context.interaction.skip.includes("scope"));
+  assert.ok(context.interaction.skip.includes("type"));
+});
+
 test("docs rule fills type and subject and skips scope", () => {
   const context = resolveCommitContext({
     policy,
-    files: ["docs/guide.md"],
+    files: ["content/docs/guide.mdx"],
     overrides: { typeMode: "matched" },
   });
 
@@ -30,7 +58,14 @@ test("docs rule fills type and subject and skips scope", () => {
   assert.equal(context.commit.scope, "docs");
   assert.equal(context.commit.subject, "更新文档");
   assert.equal(context.commit.breaking, false);
-  assert.deepEqual(context.interaction.skip, ["scope", "breaking", "markBreaking", "type"]);
+  assert.deepEqual(context.interaction.skip, [
+    "scope",
+    "breaking",
+    "footerPrefix",
+    "footer",
+    "markBreaking",
+    "type",
+  ]);
 });
 
 test("excluded files do not activate a rule", () => {
@@ -104,7 +139,7 @@ test("scopeMode first selects one scope and join merges same-type scopes", () =>
 test("same-type rules merge scopes even when manual scope input is skipped", () => {
   const context = resolveCommitContext({
     policy,
-    files: ["docs/guide.md", "CHANGELOG/CHANGELOG-v1.md"],
+    files: ["content/docs/guide.mdx", "CHANGELOG/CHANGELOG-v1.md"],
     overrides: { scopeMode: "join", typeMode: "matched" },
   });
 
@@ -116,7 +151,7 @@ test("same-type rules merge scopes even when manual scope input is skipped", () 
 test("candidates keeps same-type scopes for manual selection", () => {
   const context = resolveCommitContext({
     policy,
-    files: ["docs/guide.md", "CHANGELOG/CHANGELOG-v1.md"],
+    files: ["content/docs/guide.mdx", "CHANGELOG/CHANGELOG-v1.md"],
     overrides: { scopeMode: "candidates", typeMode: "matched" },
   });
 
@@ -132,7 +167,7 @@ test("candidates keeps same-type scopes for manual selection", () => {
 test("multiple type matches restore the type question", () => {
   const context = resolveCommitContext({
     policy,
-    files: ["docs/guide.md", "package.json"],
+    files: ["content/docs/guide.mdx", "package.json"],
   });
 
   assert.equal(context.commit.type, "docs");
@@ -154,7 +189,7 @@ test("multiple type matches restore the type question", () => {
 test("multiple matching types keep type interactive", () => {
   const context = resolveCommitContext({
     policy,
-    files: ["docs/guide.md", "package.json"],
+    files: ["content/docs/guide.mdx", "package.json"],
     overrides: { typeMode: "matched" },
   });
 
@@ -195,7 +230,7 @@ test("multiple types do not inherit the first rule's breaking defaults", () => {
 test("manual type keeps a unique type's breaking defaults while reopening type", () => {
   const context = prepareContext({
     policy,
-    files: ["docs/guide.md"],
+    files: ["content/docs/guide.mdx"],
     env: {
       CZG_AI_MANUAL_TYPE: "1",
       CZG_AI_MANUAL_SCOPE: "1",
@@ -271,22 +306,18 @@ test("same-type rules merge skip flags and unanimous breaking values", () => {
 test("every matching path rule contributes its type in matched mode", () => {
   const context = resolveCommitContext({
     policy,
-    files: ["docs/guide.md", ".github/workflows/ci.yml", ".commitlintrc.cjs"],
+    files: ["content/docs/guide.mdx", ".github/workflows/ci.yml", ".commitlintrc.cjs"],
   });
 
-  assert.deepEqual(context.interaction.candidates.type, ["docs", "chore", "fix"]);
+  assert.deepEqual(context.interaction.candidates.type, ["docs", "chore"]);
   assert.ok(!context.interaction.skip.includes("type"));
-  assert.deepEqual(Object.keys(context.interaction.candidates.scopeByType), [
-    "docs",
-    "chore",
-    "fix",
-  ]);
+  assert.deepEqual(Object.keys(context.interaction.candidates.scopeByType), ["docs", "chore"]);
 });
 
 test("typeMode all still auto-selects one matched type", () => {
   const context = prepareContext({
     policy,
-    files: ["docs/guide.md"],
+    files: ["content/docs/guide.mdx"],
     env: { CZG_TYPE_MODE: "all" },
   });
 
@@ -302,7 +333,7 @@ test("typeMode all still auto-selects one matched type", () => {
 test("CZG_TYPE_MODE=all only changes the conflict candidate universe", () => {
   const context = prepareContext({
     policy,
-    files: ["docs/guide.md", "package.json"],
+    files: ["content/docs/guide.mdx", "package.json"],
     env: { CZG_TYPE_MODE: "all" },
   });
 
@@ -315,7 +346,7 @@ test("CZG_TYPE_MODE=all only changes the conflict candidate universe", () => {
 test("explicit type wins over multiple matching types", () => {
   const context = resolveCommitContext({
     policy,
-    files: ["docs/guide.md", "package.json"],
+    files: ["content/docs/guide.mdx", "package.json"],
     overrides: { type: "fix" },
   });
 
@@ -327,7 +358,7 @@ test("explicit type wins over multiple matching types", () => {
 test("explicit type uses that type's rule defaults", () => {
   const context = resolveCommitContext({
     policy,
-    files: ["docs/guide.md", "package.json"],
+    files: ["content/docs/guide.mdx", "package.json"],
     overrides: { type: "chore" },
   });
 
@@ -339,7 +370,7 @@ test("explicit type uses that type's rule defaults", () => {
 test("explicit overrides and issues are applied once", () => {
   const context = prepareContext({
     policy,
-    files: ["docs/guide.md"],
+    files: ["content/docs/guide.mdx"],
     env: {
       CZG_TYPE: "fix",
       CZG_SCOPE: "api",
@@ -362,13 +393,13 @@ test("explicit overrides and issues are applied once", () => {
 test("serialized context round-trips without the diff", () => {
   const context = resolveCommitContext({
     policy,
-    files: ["docs/guide.md"],
+    files: ["content/docs/guide.mdx"],
     diff: "large diff",
   });
   const parsed = parseContext(serializeContext(context));
 
   assert.equal(parsed.staged.diff, "");
-  assert.deepEqual(parsed.staged.files, ["docs/guide.md"]);
+  assert.deepEqual(parsed.staged.files, ["content/docs/guide.mdx"]);
   assert.deepEqual(parsed.commit, context.commit);
   assert.deepEqual(parsed.interaction.skip, context.interaction.skip);
 });

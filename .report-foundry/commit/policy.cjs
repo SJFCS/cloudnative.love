@@ -40,6 +40,7 @@ const defaultScopes = [""];
 const defaultScopeOverrides = {
   chore: ["🌲 repo-foundry", "📦 packaging", "🤖 ci", "📝 logging", "📦 deps", "🔖 version"],
   docs: ["readme", "agents", "docs", "blogs"],
+  test: ["e2eTest", "unitTest"],
 };
 
 /**
@@ -69,13 +70,13 @@ const defaultScopeOverrides = {
 // skip: ["scope", "breaking", "footerPrefix", "footer"],
 
 // 不是“100% 匹配”，而是最终 type 必须先确定为 docs，并且要在生成 czg 配置之前确定。
-// - 只暂存了 docs/**：docs 规则直接生效。
-// - 同时暂存了 docs 和 .lefthook.yaml，但设置 CZG_TYPE=docs：docs 规则仍生效。
+// - 只暂存了 content/docs/**：docs 规则直接生效。
+// - 同时暂存了 content/docs 和 .lefthook.yaml，但设置 CZG_TYPE=docs：docs 规则仍生效。
 // - 同时暂存了多种文件，AI 选中 docs，用户接受该默认 type：当前实现会按 docs 规则计算 skip。
 // - 用户在 czg 菜单里把 docs 改成 fix：已经生成的 skipQuestions 不会动态切换，不能可靠使用 fix 规则。
 // - docs 文件没有暂存：docs 规则不生效，即使工作区里有 docs 改动。
 
-// 路径匹配本身也不是比例判断：只要有一个暂存文件命中 docs/**，docs 规则就算命中。但多个不同 type 同时命中时，必须先解决 type，才能谈该 type 的 skip。
+// 路径匹配本身也不是比例判断：只要有一个暂存文件命中 content/docs/**，docs 规则就算命中。但多个不同 type 同时命中时，必须先解决 type，才能谈该 type 的 skip。
 
 // czg 启动前必须先确定唯一 type，再按这个 type 生成一份静态配置。skip、markBreaking、scope 等规则本身支持按不同 type 分别配置，但一次 czg 进程只能让一个 type 的配置生效。
 
@@ -103,19 +104,44 @@ const pathRules = {
       skip: ["scope", "breaking", "footerPrefix", "footer"],
     },
     {
+      name: "blogs",
+      files: ["content/blog/**"],
+      type: "docs",
+      scope: "blogs",
+      defaultSubject: "更新博客",
+      markBreaking: false,
+      skip: ["scope", "breaking", "footerPrefix", "footer"],
+    },
+    {
+      name: "readme",
+      files: ["README.md"],
+      type: "docs",
+      scope: "readme",
+      defaultSubject: "更新说明文档",
+      markBreaking: false,
+      skip: ["scope", "breaking", "footerPrefix", "footer"],
+    },
+    {
+      name: "agents",
+      files: ["AGENTS.md"],
+      type: "docs",
+      scope: "agents",
+      defaultSubject: "更新代理说明",
+      markBreaking: false,
+      skip: ["scope", "breaking", "footerPrefix", "footer"],
+    },
+    {
       name: "feat",
-      files: ["src/**"],
+      files: ["app/**", "components/**", "lib/**", "proxy.ts"],
       type: "feat",
-      scope: "docs",
       defaultSubject: "新增特性",
       markBreaking: false,
       skip: ["scope", "breaking", "footerPrefix", "footer"],
     },
     {
       name: "fix",
-      files: ["src/**"],
+      files: ["app/**", "components/**", "lib/**", "proxy.ts"],
       type: "fix",
-      scope: "docs",
       defaultSubject: "修复缺陷",
       markBreaking: false,
       skip: ["scope", "breaking", "footerPrefix", "footer"],
@@ -134,6 +160,44 @@ const pathRules = {
       type: "chore",
       scope: "📦 deps",
       defaultSubject: "更新依赖",
+      markBreaking: false,
+      skip: ["scope", "breaking", "footerPrefix", "footer"],
+    },
+    {
+      name: "ci",
+      files: [".github/**"],
+      type: "chore",
+      scope: "🤖 ci",
+      defaultSubject: "更新 CI 配置",
+      markBreaking: false,
+      skip: ["scope", "breaking", "footerPrefix", "footer"],
+    },
+    {
+      name: "repo-foundry",
+      files: [
+        ".report-foundry/**",
+        ".gitignore",
+        ".commitlintrc.cjs",
+        ".cliff.toml",
+        ".gitleaks.toml",
+        ".lefthook.yaml",
+        ".lychee.toml",
+        ".markdownlint-cli2.yaml",
+        ".mise.toml",
+        ".prettierrc.yaml",
+        ".ruff.toml",
+        ".shellcheckrc",
+        ".taplo.toml",
+        ".vale.ini",
+        ".vale/**",
+        "biome.jsonc",
+        "next.config.mjs",
+        "postcss.config.mjs",
+        "tsconfig.json",
+      ],
+      type: "chore",
+      scope: "🌲 repo-foundry",
+      defaultSubject: "更新工程配置",
       markBreaking: false,
       skip: ["scope", "breaking", "footerPrefix", "footer"],
     },

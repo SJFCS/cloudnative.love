@@ -76,7 +76,7 @@ test("debug snapshot shows effective czg skips without exposing sensitive values
   };
   const context = prepareContext({
     policy,
-    files: ["docs/guide.md"],
+    files: ["content/docs/guide.mdx"],
     env,
   });
   const snapshot = createCzgDebugSnapshot({
@@ -100,7 +100,7 @@ test("debug snapshot shows effective czg skips without exposing sensitive values
 test("debug snapshot marks rules disabled by CZG_NO_RULES", () => {
   const context = resolveCommitContext({
     policy,
-    files: ["docs/guide.md"],
+    files: ["content/docs/guide.mdx"],
     overrides: { noRules: true },
   });
   const snapshot = createCzgDebugSnapshot({
@@ -117,7 +117,7 @@ test("debug snapshot marks rules disabled by CZG_NO_RULES", () => {
 test("debug snapshot shows the selected type's final scope menu", () => {
   const context = prepareContext({
     policy,
-    files: [".report-foundry/commit/cli/commit.cjs"],
+    files: ["app/page.tsx"],
     env: {
       CZG_TYPE: "fix",
       CZG_AI_MANUAL_SCOPE: "1",
@@ -133,11 +133,8 @@ test("debug snapshot shows the selected type's final scope menu", () => {
     },
   });
 
-  assert.equal(snapshot.czgPrompt.defaultScope, "🤖 哈哈哈");
-  assert.deepEqual(
-    snapshot.czgPrompt.scopeOverrides.fix.map(({ value }) => value),
-    ["🤖 哈哈哈"],
-  );
+  assert.equal(snapshot.czgPrompt.defaultScope, "site");
+  assert.deepEqual(snapshot.czgPrompt.scopeOverrides.fix, ["site"]);
 });
 
 test("debug helpers use CZG_DEBUG and print a parseable snapshot", () => {

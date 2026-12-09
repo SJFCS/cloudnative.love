@@ -54,7 +54,7 @@ pre-commit:
           - name: biome
             glob: "*.{js,jsx,ts,tsx,mjs,cjs,css,scss,json,jsonc,yaml,yml}"
             stage_fixed: true
-            run: mise exec -- biome check --write {staged_files}
+            run: mise exec -- biome check --write --reporter=concise --error-on-warnings {staged_files}
 
           # ------------------------------------------------------
           # Kubernetes Manifest
@@ -117,7 +117,7 @@ pre-commit:
               jobs:
                 - name: markdown-format
                   stage_fixed: true
-                  run: mise exec -- biome check --write {staged_files}
+                  run: mise exec -- biome check --write --reporter=concise --error-on-warnings {staged_files}
 
                 - name: zhfmt
                   stage_fixed: true

@@ -39,10 +39,10 @@ test("path-rule type wins while a valid AI scope is retained", async () => {
   assert.ok(context.interaction.skip.includes("body"));
 });
 
-test("AI priorities can override rule defaults", async () => {
+test("AI type priority resolves a code-path type conflict", async () => {
   const context = prepareContext({
     policy,
-    files: ["src/feature.js"],
+    files: ["app/feature.tsx"],
     env: {
       CZG_TYPE_MODE: "matched",
       CZG_AI_TYPE_PRIORITY: "ai",
@@ -68,7 +68,7 @@ test("AI priorities can override rule defaults", async () => {
   });
 
   assert.equal(enriched.commit.type, "feat");
-  assert.equal(enriched.commit.scope, "api");
+  assert.equal(enriched.commit.scope, "site");
 });
 
 test("AI only sees path-matched types when rules have matches", async () => {
@@ -79,7 +79,7 @@ test("AI only sees path-matched types when rules have matches", async () => {
   };
   const context = prepareContext({
     policy,
-    files: ["docs/guide.md", "package.json"],
+    files: ["content/docs/guide.mdx", "package.json"],
     env,
   });
   let question = "";
@@ -112,7 +112,7 @@ test("explicit type restricts the AI prompt to that type", async () => {
   };
   const context = prepareContext({
     policy,
-    files: ["docs/guide.md", "package.json"],
+    files: ["content/docs/guide.mdx", "package.json"],
     env,
   });
   let question = "";
@@ -147,7 +147,7 @@ test("fixed type cannot reuse a scope owned by another type", async () => {
   };
   const context = prepareContext({
     policy,
-    files: ["docs/guide.md", ".report-foundry/commit/cli/commit.cjs"],
+    files: ["content/docs/guide.mdx", ".report-foundry/commit/cli/commit.cjs"],
     env,
   });
   let question = "";
@@ -167,10 +167,10 @@ test("fixed type cannot reuse a scope owned by another type", async () => {
     env,
   });
 
-  assert.match(question, /Available scopes: 🤖 哈哈哈\n/);
+  assert.match(question, /Available scopes: site\n/);
   assert.doesNotMatch(question, /design/);
   assert.equal(enriched.commit.type, "fix");
-  assert.equal(enriched.commit.scope, "🤖 哈哈哈");
+  assert.equal(enriched.commit.scope, "");
 });
 
 test("fixed type rejects another type's scope when no rule scope exists", async () => {
@@ -182,7 +182,7 @@ test("fixed type rejects another type's scope when no rule scope exists", async 
   };
   const context = prepareContext({
     policy,
-    files: ["docs/guide.md"],
+    files: ["content/docs/guide.mdx"],
     env,
   });
   const enriched = await enrichWithAi({
@@ -213,7 +213,7 @@ test("manual type keeps defaults from the AI-selected type after a type conflict
   };
   const context = prepareContext({
     policy,
-    files: ["docs/guide.md", ".lefthook.yaml"],
+    files: ["content/docs/guide.mdx", ".lefthook.yaml"],
     env,
   });
   const enriched = await enrichWithAi({
@@ -243,7 +243,7 @@ test("manual type keeps defaults from the AI-selected type after a type conflict
 test("manual scope restores the scope question without clearing the rule default", () => {
   const context = prepareContext({
     policy,
-    files: ["docs/guide.md"],
+    files: ["content/docs/guide.mdx"],
     env: { CZG_AI_MANUAL_SCOPE: "1" },
   });
 
@@ -260,7 +260,7 @@ test("manual scope keeps the AI-selected value but reopens the question", async 
   };
   const context = prepareContext({
     policy,
-    files: ["src/feature.js"],
+    files: ["app/feature.tsx"],
     env,
   });
   const enriched = await enrichWithAi({
@@ -271,14 +271,14 @@ test("manual scope keeps the AI-selected value but reopens the question", async 
     request: async () =>
       response({
         type: "feat",
-        scope: "api",
+        scope: "site",
         subject: "add feature",
       }),
     env,
   });
 
   assert.equal(enriched.commit.type, "feat");
-  assert.equal(enriched.commit.scope, "api");
+  assert.equal(enriched.commit.scope, "site");
   assert.ok(enriched.interaction.skip.includes("type"));
   assert.ok(!enriched.interaction.skip.includes("scope"));
 });
@@ -286,8 +286,8 @@ test("manual scope keeps the AI-selected value but reopens the question", async 
 test("AI-selected type and scope skip duplicate questions", async () => {
   const context = prepareContext({
     policy,
-    files: ["src/feature.js"],
-    env: { CZG_TYPE_MODE: "matched" },
+    files: ["app/feature.tsx"],
+    env: { CZG_TYPE_MODE: "matched", CZG_AI_TYPE_PRIORITY: "ai" },
   });
   const enriched = await enrichWithAi({
     policy,
@@ -297,14 +297,14 @@ test("AI-selected type and scope skip duplicate questions", async () => {
     request: async () =>
       response({
         type: "feat",
-        scope: "api",
+        scope: "site",
         subject: "add feature",
       }),
-    env: { CZG_TYPE_MODE: "matched" },
+    env: { CZG_TYPE_MODE: "matched", CZG_AI_TYPE_PRIORITY: "ai" },
   });
 
   assert.equal(enriched.commit.type, "feat");
-  assert.equal(enriched.commit.scope, "api");
+  assert.equal(enriched.commit.scope, "site");
   assert.ok(enriched.interaction.skip.includes("type"));
   assert.ok(enriched.interaction.skip.includes("scope"));
   assert.ok(enriched.interaction.skip.includes("subject"));
@@ -314,7 +314,7 @@ test("typeMode all does not force type selection for one matched type", async ()
   const env = { CZG_TYPE_MODE: "all" };
   const context = prepareContext({
     policy,
-    files: ["docs/guide.md"],
+    files: ["content/docs/guide.mdx"],
     env,
   });
   const enriched = await enrichWithAi({
@@ -341,7 +341,7 @@ test("typeMode all does not force type selection for one matched type", async ()
 test("AI does not hide type selection when multiple types match", async () => {
   const context = prepareContext({
     policy,
-    files: ["docs/guide.md", "package.json"],
+    files: ["content/docs/guide.mdx", "package.json"],
     env: {},
   });
   const enriched = await enrichWithAi({
@@ -364,10 +364,10 @@ test("AI does not hide type selection when multiple types match", async () => {
   assert.equal(enriched.commit.scope, "");
 });
 
-test("retries once when AI chooses a type with strict scopes", async () => {
+test("uses the rule scope without retrying when a strict scope already exists", async () => {
   const context = prepareContext({
     policy,
-    files: ["src/feature.js"],
+    files: ["package.json"],
     env: { CZG_TYPE_MODE: "matched", CZG_AI_TYPE_PRIORITY: "ai" },
   });
   const replies = [
@@ -392,9 +392,9 @@ test("retries once when AI chooses a type with strict scopes", async () => {
     env: { CZG_TYPE_MODE: "matched", CZG_AI_TYPE_PRIORITY: "ai" },
   });
 
-  assert.equal(calls, 2);
+  assert.equal(calls, 1);
   assert.equal(enriched.commit.type, "chore");
-  assert.equal(enriched.commit.scope, "📦 packaging");
+  assert.equal(enriched.commit.scope, "📦 deps");
 });
 
 test("AI receives scopes discovered from conflicting path rules", async () => {
@@ -612,7 +612,7 @@ test("path-rule custom scopes survive AI despite default type scopes", async () 
   assert.ok(enriched.interaction.skip.includes("scope"));
 });
 
-test("AI body skips the body question while footer remains user-controlled", async () => {
+test("AI body skips the body question while footer follows the rule skip", async () => {
   const context = prepareContext({
     policy,
     files: ["package.json"],
@@ -637,5 +637,5 @@ test("AI body skips the body question while footer remains user-controlled", asy
   assert.ok(enriched.interaction.skip.includes("body"));
   assert.ok(enriched.interaction.skip.includes("markBreaking"));
   assert.ok(enriched.interaction.skip.includes("breaking"));
-  assert.ok(!enriched.interaction.skip.includes("footer"));
+  assert.ok(enriched.interaction.skip.includes("footer"));
 });

@@ -56,7 +56,7 @@ test("front type choices keep only matched types and include rule evidence", () 
 test("typeMode all exposes the full list and no matches also falls back to all types", () => {
   const allContext = prepareContext({
     policy,
-    files: ["docs/guide.md", ".lefthook.yaml"],
+    files: ["unknown.txt"],
     env: { CZG_TYPE_MODE: "all" },
   });
   const emptyPolicy = createPathPolicy([]);
@@ -80,7 +80,7 @@ test("typeMode all exposes the full list and no matches also falls back to all t
 test("a selected type clears the need for a front selection", () => {
   const context = prepareContext({
     policy,
-    files: ["docs/guide.md", ".lefthook.yaml"],
+    files: ["content/docs/guide.mdx", ".lefthook.yaml"],
     env: { CZG_TYPE: "docs" },
   });
 
@@ -91,7 +91,7 @@ test("a selected type clears the need for a front selection", () => {
 test("CZG_NO_RULES exposes all types without rule evidence", () => {
   const context = prepareContext({
     policy,
-    files: ["docs/guide.md"],
+    files: ["content/docs/guide.mdx"],
     env: { CZG_NO_RULES: "1" },
   });
   const choices = createTypeChoices({ policy, context, disabled: true });
