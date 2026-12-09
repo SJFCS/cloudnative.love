@@ -16,11 +16,18 @@ export const metadata: Metadata = {
 
 export default async function Layout({ params, children }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
+  const DevThemePanel =
+    process.env.NODE_ENV === "development"
+      ? (await import("@/components/dev-theme-panel")).DevThemePanel
+      : null;
 
   return (
     <html lang={lang} className={inter.className} suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
-        <AppRootProvider i18n={i18nProvider(translations, lang)}>{children}</AppRootProvider>
+        <AppRootProvider i18n={i18nProvider(translations, lang)}>
+          {children}
+          {DevThemePanel && <DevThemePanel />}
+        </AppRootProvider>
       </body>
     </html>
   );
