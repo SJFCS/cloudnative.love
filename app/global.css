@@ -1,12 +1,14 @@
-@import 'tailwindcss';
-@import 'fumadocs-ui/css/neutral.css';
-@import 'fumadocs-ui/css/preset.css';
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
 
 html {
   scrollbar-gutter: stable;
 }
 
 html > body[data-scroll-locked] {
+  /* biome-ignore lint/complexity/noImportantStyles: react-remove-scroll-bar injects margin-right with !important */
   margin-right: 0px !important;
+  /* biome-ignore lint/complexity/noImportantStyles: override react-remove-scroll-bar's scroll-lock variable */
   --removed-body-scroll-bar-size: 0px !important;
 }

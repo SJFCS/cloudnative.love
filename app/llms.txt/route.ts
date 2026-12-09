@@ -1,7 +1,12 @@
-import { docsLlms } from '@/lib/source';
+import { docsLlms } from "@/lib/source";
 
 export const revalidate = false;
 
 export async function GET() {
-  return (await docsLlms.serve('/llms.txt'))!;
+  const response = await docsLlms.serve("/llms.txt");
+  if (!response) {
+    return new Response("Not Found", { status: 404 });
+  }
+
+  return response;
 }
