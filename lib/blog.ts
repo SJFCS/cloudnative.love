@@ -1,7 +1,6 @@
 import { createGetUrl, type Page } from "fumadocs-core/source";
 import { pageSchema } from "fumadocs-core/source/schema";
 import { z } from "zod";
-import { i18n } from "./i18n";
 
 export const blogPageSchema = pageSchema.extend({
   /** publish date, posts are sorted by it */
@@ -50,7 +49,7 @@ type BlogPage = Pick<Page<undefined, z.output<typeof blogPageSchema>>, "url" | "
  *
  * With i18n, pass your config to it: `createGetUrl('/blog', i18n)`.
  */
-export const getBlogUrl = createGetUrl("/blog", i18n);
+export const getBlogUrl = createGetUrl("/blog");
 
 /** lowercase, whitespace replaced by `-` */
 export function tagSlug(tag: string): string {

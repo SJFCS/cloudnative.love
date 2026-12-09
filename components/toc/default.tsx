@@ -41,7 +41,9 @@ interface ItemPosition {
 function ThumbTrack({ items, thumbBox }: { items: Primitive.TOCItemType[]; thumbBox: boolean }) {
   const toc = Primitive.useTOC();
   const ref = useCallback(
-    (track: HTMLDivElement) => {
+    (track: HTMLDivElement | null) => {
+      if (!track) return;
+
       const container = track.parentElement;
       const svg = track.querySelector("svg");
       const path = svg?.querySelector("path");
