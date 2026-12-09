@@ -1,15 +1,55 @@
 ---
 title: MDX 组件
-description: 使用 Fumadocs 组件构建交互式文档
+description: 使用项目内的 Fumadocs 组件构建交互式文档
 ---
 
-import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
-import { Callout } from "fumadocs-ui/components/callout";
-import { File, Files, Folder } from "fumadocs-ui/components/files";
-import { Step, Steps } from "fumadocs-ui/components/steps";
-import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { Accordion, Accordions } from "@/components/accordion";
+import { MarkdownCopyButton, ViewOptionsPopover } from "@/components/ai/page-actions";
+import {
+  BlogAuthors,
+  BlogBackLink,
+  BlogDate,
+  BlogDescription,
+  BlogHeader,
+  BlogTags,
+  BlogTitle,
+} from "@/components/blog";
+import { Callout } from "@/components/callout";
+import { Cards } from "@/components/card";
+import { ChangelogTimeline } from "@/components/changelog";
+import {
+  CodeBlockTab,
+  CodeBlockTabs,
+  CodeBlockTabsList,
+  CodeBlockTabsTrigger,
+} from "@/components/codeblock";
+import { File, Files, Folder } from "@/components/files";
+import { Heading } from "@/components/heading";
+import { ImageZoom } from "@/components/image-zoom";
+import { InlineTOC } from "@/components/inline-toc";
+import { Step, Steps } from "@/components/steps";
+import { Tab, Tabs } from "@/components/tabs";
+import { TypeTable } from "@/components/type-table";
 
-MDX 可以在 Markdown 页面中导入 React 组件。下面的示例使用 Fumadocs 自带组件。
+MDX 可以直接导入 React 组件。下面的示例使用项目 `components/` 目录中的实现，修改示例即可验证对应的样式与交互。
+
+<InlineTOC
+  items={[
+    { title: "提示框", url: "#提示框", depth: 2 },
+    { title: "卡片", url: "#卡片", depth: 2 },
+    { title: "标签页", url: "#标签页", depth: 2 },
+    { title: "代码块", url: "#代码块", depth: 2 },
+    { title: "步骤", url: "#步骤", depth: 2 },
+    { title: "文件树", url: "#文件树", depth: 2 },
+    { title: "折叠面板", url: "#折叠面板", depth: 2 },
+    { title: "标题锚点", url: "#标题锚点", depth: 2 },
+    { title: "类型表格", url: "#类型表格", depth: 2 },
+    { title: "图片缩放", url: "#图片缩放", depth: 2 },
+    { title: "更新日志", url: "#更新日志", depth: 2 },
+    { title: "博客组件", url: "#博客组件", depth: 2 },
+    { title: "页面级组件", url: "#页面级组件", depth: 2 },
+  ]}
+/>
 
 ## 提示框
 
@@ -28,9 +68,13 @@ MDX 可以在 Markdown 页面中导入 React 组件。下面的示例使用 Fuma
 ## 卡片
 
 <Cards>
-  <Card title="Markdown 演示" href="./markdown.mdx" />
-  <Card title="i18n 后缀模式" href="./i18n.mdx" />
-  <Card title="Fumadocs 文档" href="https://fumadocs.dev" />
+  <Card
+    title="Markdown 演示"
+    description="查看基础 Markdown 语法在站点中的呈现。"
+    href="./markdown.mdx"
+  />
+  <Card title="i18n 后缀模式" description="使用 `.en.mdx` 维护英文译文。" href="./i18n.mdx" />
+  <Card title="Fumadocs 文档" description="查看上游组件与布局说明。" href="https://fumadocs.dev" />
 </Cards>
 
 ## 标签页
@@ -39,6 +83,38 @@ MDX 可以在 Markdown 页面中导入 React 组件。下面的示例使用 Fuma
   <Tab>```bash pnpm add fumadocs-core fumadocs-ui ```</Tab>
   <Tab>```bash npm install fumadocs-core fumadocs-ui ```</Tab>
 </Tabs>
+
+## 代码块
+
+文档中的围栏代码块会自动使用 `CodeBlock`。在语言后添加 `title` 和 `lineNumbers` 元数据，即可显示标题、行号和复制按钮：
+
+```bash title="安装依赖" lineNumbers
+pnpm add fumadocs-core fumadocs-ui
+pnpm dev
+```
+
+需要并排比较多个包管理器时，可以使用代码块标签页：
+
+<CodeBlockTabs defaultValue="pnpm">
+  <CodeBlockTabsList>
+    <CodeBlockTabsTrigger value="pnpm">pnpm</CodeBlockTabsTrigger>
+    <CodeBlockTabsTrigger value="npm">npm</CodeBlockTabsTrigger>
+  </CodeBlockTabsList>
+  <CodeBlockTab value="pnpm">
+
+```bash
+pnpm add fumadocs-core fumadocs-ui
+```
+
+  </CodeBlockTab>
+  <CodeBlockTab value="npm">
+
+```bash
+npm install fumadocs-core fumadocs-ui
+```
+
+  </CodeBlockTab>
+</CodeBlockTabs>
 
 ## 步骤
 
@@ -69,8 +145,6 @@ MDX 可以在 Markdown 页面中导入 React 组件。下面的示例使用 Fuma
   <Folder name="content" defaultOpen>
     <Folder name="docs" defaultOpen>
       <Folder name="guide" defaultOpen>
-        <File name="readme.mdx" />
-        <File name="readme.en.mdx" />
         <File name="components.mdx" />
         <File name="components.en.mdx" />
         <File name="meta.json" />
@@ -90,3 +164,137 @@ MDX 可以在 Markdown 页面中导入 React 组件。下面的示例使用 Fuma
     需要。中文更新 `meta.json`，英文更新 `meta.en.json`。
   </Accordion>
 </Accordions>
+
+## 标题锚点
+
+下面的标题由 `Heading` 组件渲染。鼠标悬停在标题上，或使用键盘聚焦时，会出现复制锚点链接的按钮。
+
+<Heading as="h3" id="custom-anchor">
+  这是一个可以复制锚点的自定义标题
+</Heading>
+
+## 类型表格
+
+`TypeTable` 适合记录组件或函数的属性：
+
+<TypeTable
+  id="callout-props"
+  type={{
+    type: {
+      type: '"info" | "warn" | "error" | "success"',
+      description: "提示框的语义类型，决定图标与强调色。",
+      default: '"info"',
+    },
+    title: {
+      type: "ReactNode",
+      description: "显示在正文上方的标题。",
+    },
+    icon: {
+      type: "ReactNode",
+      description: "覆盖默认图标。",
+    },
+  }}
+/>
+
+## 图片缩放
+
+点击图片可以打开灯箱，滚轮或按钮用于缩放：
+
+<ImageZoom
+  src={"../../og/docs/guide/components/image.png"}
+  alt="MDX 组件文档的 OG 图片"
+  width={1200}
+  height={630}
+  caption="组件文档页面的 OG 图片"
+/>
+
+## 更新日志
+
+`ChangelogTimeline` 接收条目数组，按月份分组并显示版本号：
+
+<ChangelogTimeline
+  entries={[
+    {
+      id: "components-examples-v1",
+      title: "完善 MDX 组件示例",
+      date: new Date("2026-12-10"),
+      versions: [{ name: "cloudnative.love", version: "0.0.74" }],
+      content: "补充代码块、类型表格、图片缩放与更新日志等组件的可运行示例。",
+    },
+    {
+      id: "components-examples-v0",
+      title: "初始化组件指南",
+      date: new Date("2026-12-01"),
+      content: "加入提示框、卡片、标签页与文件树示例。",
+    },
+  ]}
+/>
+
+## 博客组件
+
+博客页面的头部组件也可以直接在 MDX 中组合使用：
+
+<BlogHeader>
+  <BlogBackLink href="../../blog">返回博客</BlogBackLink>
+  <BlogTitle>在 MDX 中组合博客组件</BlogTitle>
+  <BlogDescription>{"用同一套组件渲染文章标题、作者、标签和发布日期。"}</BlogDescription>
+  <BlogAuthors
+    authors={[
+      {
+        name: "CloudNative Love",
+        title: "Maintainer",
+        url: "https://cloudnative.love",
+      },
+    ]}
+  />
+  <BlogTags
+    tags={[
+      {
+        name: "Fumadocs",
+        slug: "fumadocs",
+        url: "https://fumadocs.dev",
+      },
+    ]}
+  />
+  <BlogDate date="2026-12-10" />
+</BlogHeader>
+
+## 页面级组件
+
+下面这些组件通常由布局或页面路由使用，而不是直接嵌入正文。
+
+### 页面操作
+
+`MarkdownCopyButton` 和 `ViewOptionsPopover` 已用于文档页的标题下方。这里也可以直接渲染：
+
+<div className="flex flex-wrap gap-2 not-prose">
+  <MarkdownCopyButton markdownUrl="/docs/guide/components.md" />
+  <ViewOptionsPopover
+    markdownUrl="/docs/guide/components.md"
+    githubUrl="https://github.com/SJFCS/cloudnative.love/blob/main/content/docs/guide/components.mdx"
+  />
+</div>
+
+### 横幅
+
+横幅适合放在布局顶部，并通过 `id` 记住用户是否关闭过：
+
+```tsx title="app/[lang]/layout.tsx"
+import { Banner } from "@/components/banner";
+
+<Banner id="site-banner" variant="rainbow">
+  新版本已经发布，查看更新日志了解详情。
+</Banner>;
+```
+
+### OG 图片
+
+OG 图片生成器运行在服务端，不应直接放进 MDX 正文：
+
+```tsx title="app/[lang]/og/docs/[...slug]/route.tsx"
+import { generate, getImageResponseOptions } from "@/lib/og/mono";
+import { ImageResponse } from "next/og";
+
+const options = await getImageResponseOptions();
+return new ImageResponse(generate({ title, description }), options);
+```

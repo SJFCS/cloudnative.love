@@ -1,15 +1,55 @@
 ---
 title: MDX components
-description: Build interactive documentation with Fumadocs components
+description: Build interactive documentation with the project's Fumadocs components
 ---
 
-import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
-import { Callout } from "fumadocs-ui/components/callout";
-import { File, Files, Folder } from "fumadocs-ui/components/files";
-import { Step, Steps } from "fumadocs-ui/components/steps";
-import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { Accordion, Accordions } from "@/components/accordion";
+import { MarkdownCopyButton, ViewOptionsPopover } from "@/components/ai/page-actions";
+import {
+  BlogAuthors,
+  BlogBackLink,
+  BlogDate,
+  BlogDescription,
+  BlogHeader,
+  BlogTags,
+  BlogTitle,
+} from "@/components/blog";
+import { Callout } from "@/components/callout";
+import { Cards } from "@/components/card";
+import { ChangelogTimeline } from "@/components/changelog";
+import {
+  CodeBlockTab,
+  CodeBlockTabs,
+  CodeBlockTabsList,
+  CodeBlockTabsTrigger,
+} from "@/components/codeblock";
+import { File, Files, Folder } from "@/components/files";
+import { Heading } from "@/components/heading";
+import { ImageZoom } from "@/components/image-zoom";
+import { InlineTOC } from "@/components/inline-toc";
+import { Step, Steps } from "@/components/steps";
+import { Tab, Tabs } from "@/components/tabs";
+import { TypeTable } from "@/components/type-table";
 
-MDX lets a Markdown page import React components. These examples use components shipped with Fumadocs.
+MDX can import React components directly. These examples use the implementations in the project's `components/` directory, so editing them is a quick way to check the rendered styles and interactions.
+
+<InlineTOC
+  items={[
+    { title: "Callouts", url: "#callouts", depth: 2 },
+    { title: "Cards", url: "#cards", depth: 2 },
+    { title: "Tabs", url: "#tabs", depth: 2 },
+    { title: "Code blocks", url: "#code-blocks", depth: 2 },
+    { title: "Steps", url: "#steps", depth: 2 },
+    { title: "File tree", url: "#file-tree", depth: 2 },
+    { title: "Accordions", url: "#accordions", depth: 2 },
+    { title: "Heading anchors", url: "#heading-anchors", depth: 2 },
+    { title: "Type table", url: "#type-table", depth: 2 },
+    { title: "Image zoom", url: "#image-zoom", depth: 2 },
+    { title: "Changelog", url: "#changelog", depth: 2 },
+    { title: "Blog components", url: "#blog-components", depth: 2 },
+    { title: "Page-level components", url: "#page-level-components", depth: 2 },
+  ]}
+/>
 
 ## Callouts
 
@@ -28,9 +68,21 @@ MDX lets a Markdown page import React components. These examples use components 
 ## Cards
 
 <Cards>
-  <Card title="Markdown showcase" href="./markdown.mdx" />
-  <Card title="i18n suffix mode" href="./i18n.mdx" />
-  <Card title="Fumadocs documentation" href="https://fumadocs.dev" />
+  <Card
+    title="Markdown showcase"
+    description="See how the basic Markdown syntax is rendered on the site."
+    href="./markdown.mdx"
+  />
+  <Card
+    title="i18n suffix mode"
+    description="Keep English translations in `.en.mdx` files."
+    href="./i18n.mdx"
+  />
+  <Card
+    title="Fumadocs documentation"
+    description="Read the upstream component and layout reference."
+    href="https://fumadocs.dev"
+  />
 </Cards>
 
 ## Tabs
@@ -39,6 +91,39 @@ MDX lets a Markdown page import React components. These examples use components 
   <Tab>```bash pnpm add fumadocs-core fumadocs-ui ```</Tab>
   <Tab>```bash npm install fumadocs-core fumadocs-ui ```</Tab>
 </Tabs>
+
+## Code blocks
+
+Code fences in the docs automatically use `CodeBlock`. Add `title` and `lineNumbers` metadata after
+the language to show a heading, line numbers, and the copy button:
+
+```bash title="Install dependencies" lineNumbers
+pnpm add fumadocs-core fumadocs-ui
+pnpm dev
+```
+
+Use code block tabs when several package managers should be compared side by side:
+
+<CodeBlockTabs defaultValue="pnpm">
+  <CodeBlockTabsList>
+    <CodeBlockTabsTrigger value="pnpm">pnpm</CodeBlockTabsTrigger>
+    <CodeBlockTabsTrigger value="npm">npm</CodeBlockTabsTrigger>
+  </CodeBlockTabsList>
+  <CodeBlockTab value="pnpm">
+
+```bash
+pnpm add fumadocs-core fumadocs-ui
+```
+
+  </CodeBlockTab>
+  <CodeBlockTab value="npm">
+
+```bash
+npm install fumadocs-core fumadocs-ui
+```
+
+  </CodeBlockTab>
+</CodeBlockTabs>
 
 ## Steps
 
@@ -70,8 +155,6 @@ MDX lets a Markdown page import React components. These examples use components 
   <Folder name="content" defaultOpen>
     <Folder name="docs" defaultOpen>
       <Folder name="guide" defaultOpen>
-        <File name="readme.mdx" />
-        <File name="readme.en.mdx" />
         <File name="components.mdx" />
         <File name="components.en.mdx" />
         <File name="meta.json" />
@@ -92,3 +175,143 @@ MDX lets a Markdown page import React components. These examples use components 
     Yes. Update `meta.json` for Chinese and `meta.en.json` for English.
   </Accordion>
 </Accordions>
+
+## Heading anchors
+
+The heading below is rendered by `Heading`. Hover over it or focus it with the keyboard to reveal
+the copy-anchor button.
+
+<Heading as="h3" id="custom-anchor">
+  A custom heading with a copyable anchor
+</Heading>
+
+## Type table
+
+`TypeTable` is useful for documenting component or function props:
+
+<TypeTable
+  id="callout-props"
+  type={{
+    type: {
+      type: '"info" | "warn" | "error" | "success"',
+      description: "The semantic type, which controls the icon and accent color.",
+      default: '"info"',
+    },
+    title: {
+      type: "ReactNode",
+      description: "A title displayed above the content.",
+    },
+    icon: {
+      type: "ReactNode",
+      description: "Overrides the default icon.",
+    },
+  }}
+/>
+
+## Image zoom
+
+Click the image to open the lightbox. Use the controls or a trackpad to zoom:
+
+<ImageZoom
+  src={"../../og/docs/guide/components/image.png"}
+  alt="OG image for the MDX components page"
+  width={1200}
+  height={630}
+  caption="The generated OG image for this page"
+/>
+
+## Changelog
+
+`ChangelogTimeline` accepts an array of entries, groups them by month, and displays versions:
+
+<ChangelogTimeline
+  entries={[
+    {
+      id: "components-examples-v1",
+      title: "Expand the MDX component examples",
+      date: new Date("2026-12-10"),
+      versions: [{ name: "cloudnative.love", version: "0.0.74" }],
+      content:
+        "Added runnable examples for code blocks, type tables, image zoom, and the changelog.",
+    },
+    {
+      id: "components-examples-v0",
+      title: "Initialize the component guide",
+      date: new Date("2026-12-01"),
+      content: "Added examples for callouts, cards, tabs, and the file tree.",
+    },
+  ]}
+/>
+
+## Blog components
+
+The blog header components can also be composed directly in MDX:
+
+<BlogHeader>
+  <BlogBackLink href="../../blog">Back to Blog</BlogBackLink>
+  <BlogTitle>Composing blog components in MDX</BlogTitle>
+  <BlogDescription>
+    {"Render an article title, author, tags, and publication date with the same components."}
+  </BlogDescription>
+  <BlogAuthors
+    authors={[
+      {
+        name: "CloudNative Love",
+        title: "Maintainer",
+        url: "https://cloudnative.love",
+      },
+    ]}
+  />
+  <BlogTags
+    tags={[
+      {
+        name: "Fumadocs",
+        slug: "fumadocs",
+        url: "https://fumadocs.dev",
+      },
+    ]}
+  />
+  <BlogDate date="2026-12-10" />
+</BlogHeader>
+
+## Page-level components
+
+The components below are normally used by layouts or route files rather than embedded directly in
+article content.
+
+### Page actions
+
+`MarkdownCopyButton` and `ViewOptionsPopover` are already used below the title of documentation
+pages. They can also be rendered directly:
+
+<div className="flex flex-wrap gap-2 not-prose">
+  <MarkdownCopyButton markdownUrl="/en/docs/guide/components.md" />
+  <ViewOptionsPopover
+    markdownUrl="/en/docs/guide/components.md"
+    githubUrl="https://github.com/SJFCS/cloudnative.love/blob/main/content/docs/guide/components.en.mdx"
+  />
+</div>
+
+### Banner
+
+A banner belongs at the top of a layout. Give it an `id` so the close action can be remembered:
+
+```tsx title="app/[lang]/layout.tsx"
+import { Banner } from "@/components/banner";
+
+<Banner id="site-banner" variant="rainbow">
+  A new release is available. Read the changelog for details.
+</Banner>;
+```
+
+### OG image
+
+The OG image generator runs on the server and should not be embedded in MDX content:
+
+```tsx title="app/[lang]/og/docs/[...slug]/route.tsx"
+import { generate, getImageResponseOptions } from "@/lib/og/mono";
+import { ImageResponse } from "next/og";
+
+const options = await getImageResponseOptions();
+return new ImageResponse(generate({ title, description }), options);
+```
