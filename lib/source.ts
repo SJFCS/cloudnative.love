@@ -19,6 +19,11 @@ export const source = loader({
   baseUrl: docsRoute,
   source: docs.toFumadocsSource(),
   i18n,
+  slugs(_file, next) {
+    const slugs = next();
+    if (slugs.at(-1)?.toLowerCase() === "readme") slugs.pop();
+    return slugs;
+  },
 });
 
 export const docsLlms = llms(source, {
