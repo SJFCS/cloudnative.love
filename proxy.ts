@@ -1,17 +1,35 @@
+import { createI18nMiddleware } from "fumadocs-core/i18n/middleware";
 import { isMarkdownPreferred, rewritePath } from "fumadocs-core/negotiation";
-import { type NextRequest, NextResponse } from "next/server";
+import { type NextFetchEvent, type NextRequest, NextResponse } from "next/server";
+import { i18n } from "@/lib/i18n";
 import { docsRoute } from "@/lib/shared";
 
-const { rewrite: rewriteDocs } = rewritePath(
-  `${docsRoute}{/*path}`,
-  `/llms.mdx${docsRoute}{/*path}.md`,
-);
+const i18nMiddleware = createI18nMiddleware(i18n);
 
-export default function proxy(request: NextRequest) {
+const markdownRewrites = i18n.languages.map((locale) => {
+  const prefix =
+    i18n.hideLocale === "always" ||
+    (i18n.hideLocale === "default-locale" && locale === i18n.defaultLanguage)
+      ? ""
+      : `/${locale}`;
+
+  return rewritePath(`${prefix}${docsRoute}{/*path}`, `/llms.mdx${prefix}${docsRoute}{/*path}.md`)
+    .rewrite;
+});
+
+export default function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
+
+  if (/\.(md|txt)$/.test(pathname)) return NextResponse.next();
+
   // files like `/docs/page.md` are served by the rewrites of the Next.js config
-  const result =
-    isMarkdownPreferred(request) && !/\.(md|txt)$/.test(pathname) && rewriteDocs(pathname);
+  let result: string | false = false;
+  if (isMarkdownPreferred(request)) {
+    for (const rewrite of markdownRewrites) {
+      result = rewrite(pathname);
+      if (result) break;
+    }
+  }
 
   if (result) {
     return NextResponse.rewrite(new URL(result, request.nextUrl), {
@@ -20,5 +38,9 @@ export default function proxy(request: NextRequest) {
     });
   }
 
-  return NextResponse.next();
+  return i18nMiddleware(request, event);
 }
+
+export const config = {
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+};

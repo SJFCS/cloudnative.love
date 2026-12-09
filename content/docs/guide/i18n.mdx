@@ -1,0 +1,61 @@
+---
+title: i18n 后缀模式
+description: 使用 dot 后缀维护中英文内容
+---
+
+import { File, Files, Folder } from "fumadocs-ui/components/files";
+
+本站默认语言为中文，英文译文使用 `.en` 后缀，并与中文文件放在同一目录。
+
+## 内容结构
+
+<Files>
+  <Folder name="content/docs" defaultOpen>
+    <Folder name="guide" defaultOpen>
+      <File name="index.mdx" />
+      <File name="index.en.mdx" />
+      <File name="markdown.mdx" />
+      <File name="markdown.en.mdx" />
+      <File name="meta.json" />
+      <File name="meta.en.json" />
+    </Folder>
+  </Folder>
+</Files>
+
+文件对应关系：
+
+- `index.mdx` 是中文页面，`index.en.mdx` 是对应的英文页面。
+- 没有语言后缀的文件使用默认语言 `zh`。
+- `meta.json` 控制中文导航，`meta.en.json` 控制英文导航。
+
+## Parser 配置
+
+```ts title="lib/i18n.ts"
+export const i18n = defineI18n({
+  defaultLanguage: "zh",
+  languages: ["zh", "en"],
+  hideLocale: "default-locale",
+  parser: "dot",
+});
+```
+
+默认语言为中文，因此公开路由如下：
+
+| 内容文件                | 公开地址                  |
+| ----------------------- | ------------------------- |
+| `index.mdx`             | `/docs`                   |
+| `guide/markdown.mdx`    | `/docs/guide/markdown`    |
+| `index.en.mdx`          | `/en/docs`                |
+| `guide/markdown.en.mdx` | `/en/docs/guide/markdown` |
+
+## 添加译文
+
+1. 在 `content/docs/guide` 中创建中文页面。
+2. 在同一目录创建同名英文文件，并在扩展名前加入 `.en`。
+3. 分别更新 `meta.json` 和 `meta.en.json`。
+4. 运行类型检查和构建。
+
+## 回退行为
+
+如果英文页面缺失，Fumadocs 会回退到中文默认内容。若希望缺少译文时返回 404，
+可以在 `defineI18n` 中设置 `fallbackLanguage: null`。

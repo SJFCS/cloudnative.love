@@ -1,4 +1,5 @@
 import { createGetUrl } from "fumadocs-core/source";
+import { i18n } from "./i18n";
 
 export const appName = "My App";
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cloudnative.love";
@@ -12,7 +13,7 @@ export const gitConfig = {
   branch: "main",
 };
 
-const getImageUrl = createGetUrl(docsImageRoute);
+const getImageUrl = createGetUrl(docsImageRoute, i18n);
 
 export function getPageImageUrl(page: { slugs: string[]; locale?: string }) {
   const segments = [...page.slugs, "image.png"];

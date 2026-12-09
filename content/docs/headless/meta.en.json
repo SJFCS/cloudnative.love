@@ -1,0 +1,7 @@
+{
+  "title": "Headless",
+  "description": "Data and routing integrations without the built-in documentation UI",
+  "root": true,
+  "defaultOpen": true,
+  "pages": ["nextjs", "react-router"]
+}

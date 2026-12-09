@@ -1,0 +1,35 @@
+---
+title: Search and navigation
+description: Verify page tree, breadcrumbs, and locale-aware search
+---
+
+## Search index
+
+The search index is generated from the same source as the page tree. Every page should be
+discoverable by its title and headings.
+
+Try searching for `Markdown`, `MDX`, or `i18n`. The result should open the matching page in the
+current locale.
+
+## Breadcrumbs
+
+Breadcrumbs follow the nested content structure. For example:
+
+`Documentation / Guides / Markdown showcase`
+
+The default Chinese page uses a URL without a locale prefix, while English pages use the
+`/en/docs` prefix.
+
+## Navigation rules
+
+- The sidebar order comes from the `pages` array in `meta.json` or `meta.en.json`.
+- A page missing from `pages` is hidden when that array is present.
+- Folder names become part of nested URLs unless the folder is wrapped in parentheses.
+- Chinese and English files share the same base name, with `.en` added to English files.
+
+## Search checklist
+
+- [x] Pages have unique titles.
+- [x] Headings describe their sections.
+- [x] The page is listed in `meta.json`.
+- [ ] New content is checked in `meta.en.json` as well.

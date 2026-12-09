@@ -1,0 +1,7 @@
+{
+  "title": "Framework",
+  "description": "Framework integrations using the full documentation UI",
+  "root": true,
+  "defaultOpen": true,
+  "pages": ["nextjs", "react-router"]
+}

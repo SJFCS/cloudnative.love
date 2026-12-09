@@ -1,0 +1,64 @@
+---
+title: Markdown showcase
+description: Common Markdown syntax rendered by Fumadocs
+---
+
+This page collects common Markdown elements so you can compare the source with the rendered result.
+
+## Text styles
+
+Use **bold text**, _italic text_, ~~strikethrough~~, and `inline code` in a paragraph.
+
+You can also combine them, for example **bold with `inline code`** or [an external link](https://fumadocs.dev).
+
+## Lists
+
+- First item
+- Second item
+  - Nested item
+  - Another nested item
+- Third item
+
+1. Install dependencies
+2. Start the development server
+3. Open the documentation
+
+- [x] Markdown content
+- [x] MDX components
+- [ ] Add your own page
+
+## Blockquote
+
+> Documentation works best when the content is easy to scan.
+>
+> Keep sections short and give examples that readers can run.
+
+## Table
+
+| Feature     | Supported | Notes                                         |
+| ----------- | --------- | --------------------------------------------- |
+| Headings    | Yes       | `h2` through `h6` are rendered in the article |
+| Tables      | Yes       | Wide tables scroll horizontally               |
+| Code blocks | Yes       | Syntax highlighting is enabled                |
+| MDX         | Yes       | Import React components directly              |
+
+## Code blocks
+
+```ts title="example.ts"
+type Locale = "zh" | "en";
+
+export function getDocsPath(locale: Locale) {
+  return locale === "zh" ? "/docs" : `/${locale}/docs`;
+}
+```
+
+```bash title="Terminal"
+pnpm types:check
+pnpm build
+```
+
+## Horizontal rule
+
+---
+
+Markdown is enough for most technical documentation. Use MDX components when a page benefits from tabs, steps, cards, or callouts.

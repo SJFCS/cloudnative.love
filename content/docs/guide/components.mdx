@@ -1,0 +1,92 @@
+---
+title: MDX 组件
+description: 使用 Fumadocs 组件构建交互式文档
+---
+
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { Callout } from "fumadocs-ui/components/callout";
+import { File, Files, Folder } from "fumadocs-ui/components/files";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
+MDX 可以在 Markdown 页面中导入 React 组件。下面的示例使用 Fumadocs 自带组件。
+
+## 提示框
+
+<Callout type="info" title="说明">
+  提示框可以让重要内容从正文中凸显出来。
+</Callout>
+
+<Callout type="warn" title="继续之前">
+  请确认依赖已经安装，并且开发服务器正在运行。
+</Callout>
+
+<Callout type="success" title="验证通过">
+  类型检查和生产构建均已成功完成。
+</Callout>
+
+## 卡片
+
+<Cards>
+  <Card title="Markdown 演示" href="./markdown.mdx" />
+  <Card title="i18n 后缀模式" href="./i18n.mdx" />
+  <Card title="Fumadocs 文档" href="https://fumadocs.dev" />
+</Cards>
+
+## 标签页
+
+<Tabs items={["pnpm", "npm"]}>
+  <Tab>```bash pnpm add fumadocs-core fumadocs-ui ```</Tab>
+  <Tab>```bash npm install fumadocs-core fumadocs-ui ```</Tab>
+</Tabs>
+
+## 步骤
+
+<Steps>
+  <Step>
+    ### 创建页面
+
+    在 `content/docs/guide` 下添加中文页面，英文译文使用同名的 `.en.mdx` 文件。
+
+  </Step>
+  <Step>
+    ### 添加 frontmatter
+
+    为页面设置 `title` 和 `description`。
+
+  </Step>
+  <Step>
+    ### 更新导航
+
+    分别在 `meta.json` 和 `meta.en.json` 中列出页面。
+
+  </Step>
+</Steps>
+
+## 文件树
+
+<Files>
+  <Folder name="content" defaultOpen>
+    <Folder name="docs" defaultOpen>
+      <Folder name="guide" defaultOpen>
+        <File name="index.mdx" />
+        <File name="index.en.mdx" />
+        <File name="components.mdx" />
+        <File name="components.en.mdx" />
+        <File name="meta.json" />
+        <File name="meta.en.json" />
+      </Folder>
+    </Folder>
+  </Folder>
+</Files>
+
+## 折叠面板
+
+<Accordions>
+  <Accordion title="新页面应该放在哪里？">
+    中文页面直接放在 `content/docs/guide`，英文译文放在同名文件中并添加 `.en` 后缀。
+  </Accordion>
+  <Accordion title="需要更新导航吗？">
+    需要。中文更新 `meta.json`，英文更新 `meta.en.json`。
+  </Accordion>
+</Accordions>

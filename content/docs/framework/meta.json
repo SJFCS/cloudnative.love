@@ -1,0 +1,7 @@
+{
+  "title": "Framework",
+  "description": "使用完整文档 UI 的框架集成方式",
+  "root": true,
+  "defaultOpen": true,
+  "pages": ["nextjs", "react-router"]
+}

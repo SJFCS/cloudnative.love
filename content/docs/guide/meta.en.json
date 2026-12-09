@@ -1,0 +1,6 @@
+{
+  "title": "Guides",
+  "description": "Guides for using and maintaining this site",
+  "defaultOpen": true,
+  "pages": ["index", "markdown", "components", "i18n", "search"]
+}

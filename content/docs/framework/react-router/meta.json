@@ -1,0 +1,7 @@
+{
+  "title": "React Router",
+  "description": "React Router Framework 集成文档",
+  "root": "variant",
+  "defaultOpen": true,
+  "pages": ["index", "quickstart", "search"]
+}

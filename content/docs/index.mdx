@@ -1,17 +1,26 @@
 ---
-title: Hello World
-description: Your first document
+title: 文档
+description: Cloud Native Love 文档入口
 ---
 
-import { RocketIcon } from 'lucide-react';
+import { RocketIcon } from "lucide-react";
 
 export const frontmatter = { icon: <RocketIcon /> };
 
-Welcome to the docs! You can start writing documents in `/content/docs`.
+这里汇总站点的使用指南和框架集成文档。中文是默认语言，不需要路径前缀；英文页面使用 `/en` 前缀。
 
-## What is Next?
+## 开始阅读
 
 <Cards>
-  <Card title="Learn more about Next.js" href="https://nextjs.org/docs" />
-  <Card title="Learn more about Fumadocs" href="https://fumadocs.dev" />
+  <Card
+    title="Framework"
+    description="使用完整文档 UI：Next.js、React Router"
+    href="./framework/nextjs/index.mdx"
+  />
+  <Card
+    title="Headless"
+    description="复用内容与路由，不使用内置文档 UI"
+    href="./headless/nextjs/index.mdx"
+  />
+  <Card title="使用指南" description="Markdown、MDX 组件、i18n 与搜索" href="./guide/index.mdx" />
 </Cards>

@@ -1,0 +1,17 @@
+---
+title: 指南
+description: 了解本站的文档写法与维护方式
+---
+
+import { BookOpenIcon } from "lucide-react";
+
+export const frontmatter = { icon: <BookOpenIcon /> };
+
+这些指南介绍本站使用的 Markdown、MDX 组件、中英文内容组织和搜索行为。
+
+<Cards>
+  <Card title="Markdown 演示" description="常用 Markdown 语法的渲染效果" href="./markdown.mdx" />
+  <Card title="MDX 组件" description="提示框、卡片、标签页和步骤" href="./components.mdx" />
+  <Card title="i18n 后缀模式" description="使用 .en 后缀维护中英文内容" href="./i18n.mdx" />
+  <Card title="搜索与导航" description="页面树、面包屑与搜索索引" href="./search.mdx" />
+</Cards>

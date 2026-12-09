@@ -1,0 +1,31 @@
+---
+title: Documentation
+description: Cloud Native Love documentation
+---
+
+import { RocketIcon } from "lucide-react";
+
+export const frontmatter = { icon: <RocketIcon /> };
+
+This site collects usage guides and framework integrations. Chinese is the default language and
+has no URL prefix; English pages are available under `/en`.
+
+## Start reading
+
+<Cards>
+  <Card
+    title="Framework"
+    description="Full documentation UI for Next.js and React Router"
+    href="./framework/nextjs/index.mdx"
+  />
+  <Card
+    title="Headless"
+    description="Reuse content and routing without the built-in UI"
+    href="./headless/nextjs/index.mdx"
+  />
+  <Card
+    title="Guides"
+    description="Markdown, MDX components, i18n, and search"
+    href="./guide/index.mdx"
+  />
+</Cards>

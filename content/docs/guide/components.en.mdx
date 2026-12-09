@@ -1,0 +1,94 @@
+---
+title: MDX components
+description: Build interactive documentation with Fumadocs components
+---
+
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { Callout } from "fumadocs-ui/components/callout";
+import { File, Files, Folder } from "fumadocs-ui/components/files";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
+MDX lets a Markdown page import React components. These examples use components shipped with Fumadocs.
+
+## Callouts
+
+<Callout type="info" title="Information">
+  Callouts make an important note stand out from the surrounding text.
+</Callout>
+
+<Callout type="warn" title="Before you continue">
+  Check that dependencies are installed and the development server is running.
+</Callout>
+
+<Callout type="success" title="Validation passed">
+  Type checking and the production build both completed successfully.
+</Callout>
+
+## Cards
+
+<Cards>
+  <Card title="Markdown showcase" href="./markdown.mdx" />
+  <Card title="i18n suffix mode" href="./i18n.mdx" />
+  <Card title="Fumadocs documentation" href="https://fumadocs.dev" />
+</Cards>
+
+## Tabs
+
+<Tabs items={["pnpm", "npm"]}>
+  <Tab>```bash pnpm add fumadocs-core fumadocs-ui ```</Tab>
+  <Tab>```bash npm install fumadocs-core fumadocs-ui ```</Tab>
+</Tabs>
+
+## Steps
+
+<Steps>
+  <Step>
+    ### Create a page
+
+    Add the Chinese base page under `content/docs/guide`, then create the English translation with
+    an `.en.mdx` suffix.
+
+  </Step>
+  <Step>
+    ### Add frontmatter
+
+    Give the page a `title` and `description`.
+
+  </Step>
+  <Step>
+    ### Add it to navigation
+
+    List the file name in `meta.json` and `meta.en.json`.
+
+  </Step>
+</Steps>
+
+## File tree
+
+<Files>
+  <Folder name="content" defaultOpen>
+    <Folder name="docs" defaultOpen>
+      <Folder name="guide" defaultOpen>
+        <File name="index.mdx" />
+        <File name="index.en.mdx" />
+        <File name="components.mdx" />
+        <File name="components.en.mdx" />
+        <File name="meta.json" />
+        <File name="meta.en.json" />
+      </Folder>
+    </Folder>
+  </Folder>
+</Files>
+
+## Accordions
+
+<Accordions>
+  <Accordion title="Where should I put a new page?">
+    Put the Chinese base page in `content/docs/guide`, then add the English translation with an
+    `.en` suffix.
+  </Accordion>
+  <Accordion title="Do I need to update navigation?">
+    Yes. Update `meta.json` for Chinese and `meta.en.json` for English.
+  </Accordion>
+</Accordions>

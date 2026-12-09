@@ -1,0 +1,7 @@
+{
+  "title": "React Router",
+  "description": "React Router Headless integration documentation",
+  "root": "variant",
+  "defaultOpen": true,
+  "pages": ["index"]
+}

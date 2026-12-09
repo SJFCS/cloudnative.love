@@ -1,0 +1,62 @@
+---
+title: i18n suffix mode
+description: Maintain Chinese and English content with dot suffixes
+---
+
+import { File, Files, Folder } from "fumadocs-ui/components/files";
+
+Chinese is the default language on this site. English translations use the `.en` suffix and live
+next to the Chinese source files.
+
+## Content layout
+
+<Files>
+  <Folder name="content/docs" defaultOpen>
+    <Folder name="guide" defaultOpen>
+      <File name="index.mdx" />
+      <File name="index.en.mdx" />
+      <File name="markdown.mdx" />
+      <File name="markdown.en.mdx" />
+      <File name="meta.json" />
+      <File name="meta.en.json" />
+    </Folder>
+  </Folder>
+</Files>
+
+File mapping:
+
+- `index.mdx` is the Chinese page and `index.en.mdx` is its English translation.
+- Files without a language suffix use the default language, `zh`.
+- `meta.json` controls Chinese navigation and `meta.en.json` controls English navigation.
+
+## Parser configuration
+
+```ts title="lib/i18n.ts"
+export const i18n = defineI18n({
+  defaultLanguage: "zh",
+  languages: ["zh", "en"],
+  hideLocale: "default-locale",
+  parser: "dot",
+});
+```
+
+Because Chinese is the default language, the public routes are:
+
+| Content file            | Public URL                |
+| ----------------------- | ------------------------- |
+| `index.mdx`             | `/docs`                   |
+| `guide/markdown.mdx`    | `/docs/guide/markdown`    |
+| `index.en.mdx`          | `/en/docs`                |
+| `guide/markdown.en.mdx` | `/en/docs/guide/markdown` |
+
+## Adding a translation
+
+1. Create the Chinese page in `content/docs/guide`.
+2. Add an English file with the same base name and an `.en` suffix before the extension.
+3. Update both `meta.json` and `meta.en.json`.
+4. Run the type check and build.
+
+## Fallback behavior
+
+Fumadocs falls back to the default Chinese content when an English page is missing. Set
+`fallbackLanguage: null` in `defineI18n` if a missing translation should return 404 instead.

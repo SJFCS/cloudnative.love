@@ -20,6 +20,14 @@ const config = {
         source: "/docs/:path*.txt",
         destination: "/llms.mdx/docs/:path*.txt",
       },
+      {
+        source: "/en/docs/:path*.md",
+        destination: "/llms.mdx/en/docs/:path*.md",
+      },
+      {
+        source: "/en/docs/:path*.txt",
+        destination: "/llms.mdx/en/docs/:path*.txt",
+      },
     ];
   },
 };
