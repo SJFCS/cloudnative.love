@@ -1,11 +1,17 @@
 "use client";
 
-import { CheckIcon, CopyIcon, PaletteIcon, RotateCcwIcon, XIcon } from "lucide-react";
+import { CheckIcon, CopyIcon, PaletteIcon, PowerIcon, RotateCcwIcon, XIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { type CSSProperties, useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 
 const storageKey = "cloudnative-love:dev-theme";
+const cssVariables = [
+  "--color-fd-primary",
+  "--color-fd-primary-foreground",
+  "--color-fd-ring",
+  "--color-fd-accent",
+] as const;
 
 type Tuning = {
   hue: number;
@@ -15,10 +21,10 @@ type Tuning = {
 };
 
 const defaults: Tuning = {
-  hue: 0,
-  chroma: 0,
-  light: 0.09,
-  dark: 0.98,
+  hue: 265,
+  chroma: 0.18,
+  light: 0.52,
+  dark: 0.78,
 };
 
 const presets = [
@@ -96,6 +102,7 @@ function SliderField({
 export function DevThemePanel() {
   const { resolvedTheme } = useTheme();
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(false);
   const [copied, setCopied] = useState(false);
   const [tuning, setTuning] = useState<Tuning>(defaults);
 
@@ -105,6 +112,7 @@ export function DevThemePanel() {
 
     try {
       setTuning({ ...defaults, ...JSON.parse(stored) });
+      setActive(true);
     } catch {
       window.localStorage.removeItem(storageKey);
     }
@@ -112,6 +120,11 @@ export function DevThemePanel() {
 
   useEffect(() => {
     const style = document.documentElement.style;
+    if (!active) {
+      for (const name of cssVariables) style.removeProperty(name);
+      return;
+    }
+
     const dark = resolvedTheme === "dark";
     const lightness = dark ? tuning.dark : tuning.light;
 
@@ -120,7 +133,11 @@ export function DevThemePanel() {
     }
 
     window.localStorage.setItem(storageKey, JSON.stringify(tuning));
-  }, [resolvedTheme, tuning]);
+
+    return () => {
+      for (const name of cssVariables) style.removeProperty(name);
+    };
+  }, [active, resolvedTheme, tuning]);
 
   async function copyCss() {
     const css = [
@@ -135,7 +152,21 @@ export function DevThemePanel() {
 
   function reset() {
     setTuning(defaults);
-    window.localStorage.removeItem(storageKey);
+  }
+
+  function toggleOverrides() {
+    if (active) {
+      setActive(false);
+      window.localStorage.removeItem(storageKey);
+      return;
+    }
+
+    setActive(true);
+  }
+
+  function updateTuning(update: (current: Tuning) => Tuning) {
+    setActive(true);
+    setTuning(update);
   }
 
   return (
@@ -169,7 +200,10 @@ export function DevThemePanel() {
               <button
                 key={preset.name}
                 type="button"
-                onClick={() => setTuning(preset)}
+                onClick={() => {
+                  setActive(true);
+                  setTuning(preset);
+                }}
                 className={cn(
                   "rounded-md border px-2 py-1.5 text-xs transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground",
                   tuning.hue === preset.hue && tuning.chroma === preset.chroma
@@ -210,7 +244,7 @@ export function DevThemePanel() {
               max={360}
               step={1}
               display={`${tuning.hue}°`}
-              onChange={(hue) => setTuning((current) => ({ ...current, hue }))}
+              onChange={(hue) => updateTuning((current) => ({ ...current, hue }))}
             />
             <SliderField
               label="Chroma"
@@ -219,7 +253,7 @@ export function DevThemePanel() {
               max={0.3}
               step={0.005}
               display={tuning.chroma.toFixed(3)}
-              onChange={(chroma) => setTuning((current) => ({ ...current, chroma }))}
+              onChange={(chroma) => updateTuning((current) => ({ ...current, chroma }))}
             />
             <SliderField
               label="Lightness · 浅色"
@@ -228,7 +262,7 @@ export function DevThemePanel() {
               max={0.95}
               step={0.01}
               display={tuning.light.toFixed(2)}
-              onChange={(light) => setTuning((current) => ({ ...current, light }))}
+              onChange={(light) => updateTuning((current) => ({ ...current, light }))}
             />
             <SliderField
               label="Lightness · 深色"
@@ -237,7 +271,7 @@ export function DevThemePanel() {
               max={0.98}
               step={0.01}
               display={tuning.dark.toFixed(2)}
-              onChange={(dark) => setTuning((current) => ({ ...current, dark }))}
+              onChange={(dark) => updateTuning((current) => ({ ...current, dark }))}
             />
           </div>
 
@@ -259,6 +293,14 @@ export function DevThemePanel() {
               {copied ? "已复制" : "复制 CSS"}
             </button>
           </div>
+          <button
+            type="button"
+            onClick={toggleOverrides}
+            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+          >
+            <PowerIcon className="size-3.5" />
+            {active ? "关闭主题覆盖" : "启用主题覆盖"}
+          </button>
         </div>
       ) : (
         <button
