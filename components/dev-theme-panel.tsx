@@ -1,9 +1,23 @@
 "use client";
 
-import { CheckIcon, CopyIcon, PaletteIcon, PowerIcon, RotateCcwIcon, XIcon } from "lucide-react";
+import {
+  CheckIcon,
+  CopyIcon,
+  PowerIcon,
+  RotateCcwIcon,
+  SlidersHorizontalIcon,
+  XIcon,
+} from "lucide-react";
 import { useTheme } from "next-themes";
 import { type CSSProperties, useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
+import {
+  defaultScrollMode,
+  readScrollMode,
+  type ScrollModeId,
+  scrollModes,
+  writeScrollMode,
+} from "@/lib/smooth-scroll-settings";
 
 const storageKey = "cloudnative-love:dev-theme";
 const cssVariables = [
@@ -105,8 +119,11 @@ export function DevThemePanel() {
   const [active, setActive] = useState(false);
   const [copied, setCopied] = useState(false);
   const [tuning, setTuning] = useState<Tuning>(defaults);
+  const [scrollMode, setScrollMode] = useState<ScrollModeId>(defaultScrollMode);
 
   useEffect(() => {
+    setScrollMode(readScrollMode());
+
     const stored = window.localStorage.getItem(storageKey);
     if (!stored) return;
 
@@ -176,23 +193,46 @@ export function DevThemePanel() {
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 text-sm font-semibold">
-                主题调色板
+                开发调试
                 <span className="rounded-full bg-fd-primary/10 px-1.5 py-0.5 font-mono text-[10px] text-fd-primary">
                   DEV
                 </span>
               </div>
-              <p className="mt-1 text-xs text-fd-muted-foreground">
-                使用 OKLCH 调整主色，并复制为 CSS。
-              </p>
+              <p className="mt-1 text-xs text-fd-muted-foreground">调整滚动模式与 OKLCH 主题色。</p>
             </div>
             <button
               type="button"
-              aria-label="关闭主题调色板"
+              aria-label="关闭开发调试面板"
               onClick={() => setOpen(false)}
               className="rounded-md p-1 text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
             >
               <XIcon className="size-4" />
             </button>
+          </div>
+
+          <div className="mb-4 border-b pb-4">
+            <div className="mb-1 text-xs font-medium">滚动模式</div>
+            <p className="mb-2 text-xs text-fd-muted-foreground">切换后立即应用，并记住选择。</p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {scrollModes.map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => {
+                    setScrollMode(mode.id);
+                    writeScrollMode(mode.id);
+                  }}
+                  className={cn(
+                    "rounded-md border px-2 py-1.5 font-mono text-[11px] transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground",
+                    scrollMode === mode.id
+                      ? "border-fd-primary/40 bg-fd-primary/10 text-fd-primary"
+                      : "text-fd-muted-foreground",
+                  )}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-1.5">
@@ -305,11 +345,11 @@ export function DevThemePanel() {
       ) : (
         <button
           type="button"
-          aria-label="打开主题调色板"
+          aria-label="打开开发调试面板"
           onClick={() => setOpen(true)}
           className="grid size-10 place-items-center rounded-full border bg-fd-card text-fd-card-foreground shadow-lg transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
         >
-          <PaletteIcon className="size-4" />
+          <SlidersHorizontalIcon className="size-4" />
         </button>
       )}
     </div>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { InlineScript } from "@/components/inline-script";
 import { AppRootProvider } from "@/components/root-provider";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { translations } from "@/lib/layout.shared";
 import { siteUrl } from "@/lib/shared";
 import "../global.css";
@@ -37,6 +38,7 @@ export default async function Layout({ params, children }: LayoutProps<"/[lang]"
       <body className="flex flex-col min-h-screen">
         <InlineScript html={themeChoiceScript} />
         <AppRootProvider i18n={i18nProvider(translations, lang)}>
+          <SmoothScroll />
           {children}
           {DevThemePanel && <DevThemePanel />}
         </AppRootProvider>
