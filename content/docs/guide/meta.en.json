@@ -3,5 +3,5 @@
   "description": "Guides for using and maintaining this site",
   "defaultOpen": true,
   "pagesIndex": "readme",
-  "pages": ["markdown", "components", "i18n", "search"]
+  "pages": ["markdown", "icon-meta", "components", "i18n", "search"]
 }
