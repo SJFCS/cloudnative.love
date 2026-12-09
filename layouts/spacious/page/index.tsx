@@ -178,7 +178,10 @@ function ExpandSidebar() {
 function BackButton() {
   const router = useRouter();
   const { locale } = useI18n();
+  const { collapsed, mode } = useSidebar();
   const label = locale === "zh" ? "返回" : "Back";
+
+  if (mode === "full" && collapsed) return;
 
   return (
     <button
