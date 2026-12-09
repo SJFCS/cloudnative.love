@@ -61,7 +61,9 @@ export function TOC({ container, header, footer, ...props }: TOCProps) {
   const {
     props: { aiChat },
   } = useSpaciousLayout();
-  if (items.length === 0 && !header && !footer) return;
+  if (items.length === 0 && !header && !footer) {
+    return <div id="nd-toc-placeholder" className="hidden layout:[--fd-toc-width:268px]" />;
+  }
 
   return (
     <div
