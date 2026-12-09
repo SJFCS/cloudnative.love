@@ -1,6 +1,7 @@
 import { createGetUrl } from "fumadocs-core/source";
 
 export const appName = "My App";
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cloudnative.love";
 export const docsRoute = "/docs";
 export const docsImageRoute = "/og/docs";
 

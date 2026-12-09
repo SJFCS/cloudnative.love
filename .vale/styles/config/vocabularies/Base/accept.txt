@@ -1,4 +1,4 @@
-# Repository-specific tooling names. Brand names stay package-driven.
+# Repository-specific tooling and product names.
 czg
 gitmoji
 prek
@@ -7,3 +7,4 @@ zhfmt
 kubeconform
 Prek
 Containerlab
+Fumadocs

@@ -13,7 +13,12 @@ pnpm dev
 yarn dev
 ```
 
-Open http://localhost:3000 with your browser to see the result.
+Open <http://localhost:3000> with your browser to see the result.
+
+## Deployment
+
+Production uses `https://cloudnative.love`.
+for the required environment variables, build steps, and verification commands.
 
 ## Explore
 
