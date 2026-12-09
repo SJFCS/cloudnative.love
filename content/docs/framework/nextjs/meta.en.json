@@ -3,5 +3,6 @@
   "description": "Next.js Framework integration documentation",
   "root": "variant",
   "defaultOpen": true,
-  "pages": ["index", "quickstart", "search"]
+  "pagesIndex": "readme",
+  "pages": ["quickstart", "search"]
 }

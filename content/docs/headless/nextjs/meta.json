@@ -3,5 +3,6 @@
   "description": "Next.js Headless 集成文档",
   "root": "variant",
   "defaultOpen": true,
-  "pages": ["index"]
+  "pagesIndex": "readme",
+  "pages": []
 }

@@ -2,5 +2,6 @@
   "title": "指南",
   "description": "站点使用与内容维护指南",
   "defaultOpen": true,
-  "pages": ["index", "markdown", "components", "i18n", "search"]
+  "pagesIndex": "readme",
+  "pages": ["markdown", "components", "i18n", "search"]
 }

@@ -12,8 +12,8 @@ import { File, Files, Folder } from "fumadocs-ui/components/files";
 <Files>
   <Folder name="content/docs" defaultOpen>
     <Folder name="guide" defaultOpen>
-      <File name="index.mdx" />
-      <File name="index.en.mdx" />
+      <File name="readme.mdx" />
+      <File name="readme.en.mdx" />
       <File name="markdown.mdx" />
       <File name="markdown.en.mdx" />
       <File name="meta.json" />
@@ -24,7 +24,7 @@ import { File, Files, Folder } from "fumadocs-ui/components/files";
 
 文件对应关系：
 
-- `index.mdx` 是中文页面，`index.en.mdx` 是对应的英文页面。
+- `readme.mdx` 是中文页面，`readme.en.mdx` 是对应的英文页面。
 - 没有语言后缀的文件使用默认语言 `zh`。
 - `meta.json` 控制中文导航，`meta.en.json` 控制英文导航。
 
@@ -41,11 +41,14 @@ export const i18n = defineI18n({
 
 默认语言为中文，因此公开路由如下：
 
+本站将 `readme` 作为目录索引页。`lib/source/docs.ts` 中的自定义 `slugs` 会去掉路径末尾的
+`readme`，并在目录的 `meta.json` 中通过 `pagesIndex` 声明索引页。
+
 | 内容文件                | 公开地址                  |
 | ----------------------- | ------------------------- |
-| `index.mdx`             | `/docs`                   |
+| `readme.mdx`            | `/docs`                   |
 | `guide/markdown.mdx`    | `/docs/guide/markdown`    |
-| `index.en.mdx`          | `/en/docs`                |
+| `readme.en.mdx`         | `/en/docs`                |
 | `guide/markdown.en.mdx` | `/en/docs/guide/markdown` |
 
 ## 添加译文

@@ -1,4 +1,4 @@
 {
   "title": "Documentation",
-  "pages": ["index", "guide", "---Integrations---", "framework", "headless"]
+  "pages": ["readme", "guide", "---Integrations---", "framework", "headless"]
 }

@@ -1,4 +1,4 @@
 {
   "title": "文档",
-  "pages": ["index", "guide", "---集成---", "framework", "headless"]
+  "pages": ["readme", "guide", "---集成---", "framework", "headless"]
 }

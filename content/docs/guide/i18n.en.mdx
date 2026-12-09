@@ -13,8 +13,8 @@ next to the Chinese source files.
 <Files>
   <Folder name="content/docs" defaultOpen>
     <Folder name="guide" defaultOpen>
-      <File name="index.mdx" />
-      <File name="index.en.mdx" />
+      <File name="readme.mdx" />
+      <File name="readme.en.mdx" />
       <File name="markdown.mdx" />
       <File name="markdown.en.mdx" />
       <File name="meta.json" />
@@ -25,7 +25,7 @@ next to the Chinese source files.
 
 File mapping:
 
-- `index.mdx` is the Chinese page and `index.en.mdx` is its English translation.
+- `readme.mdx` is the Chinese page and `readme.en.mdx` is its English translation.
 - Files without a language suffix use the default language, `zh`.
 - `meta.json` controls Chinese navigation and `meta.en.json` controls English navigation.
 
@@ -42,11 +42,15 @@ export const i18n = defineI18n({
 
 Because Chinese is the default language, the public routes are:
 
+This site treats `readme` as the folder index page. The custom `slugs` function in
+`lib/source/docs.ts` removes a trailing `readme`, and each folder declares its index with
+`pagesIndex` in `meta.json`.
+
 | Content file            | Public URL                |
 | ----------------------- | ------------------------- |
-| `index.mdx`             | `/docs`                   |
+| `readme.mdx`            | `/docs`                   |
 | `guide/markdown.mdx`    | `/docs/guide/markdown`    |
-| `index.en.mdx`          | `/en/docs`                |
+| `readme.en.mdx`         | `/en/docs`                |
 | `guide/markdown.en.mdx` | `/en/docs/guide/markdown` |
 
 ## Adding a translation
