@@ -122,7 +122,6 @@ export function Sidebar({
                   </Base.SidebarCollapseTrigger>
                 </div>
                 <div className="flex flex-col gap-2 px-3 empty:hidden">
-                  <TabsMenus />
                   {slots.searchTrigger && (
                     <slots.searchTrigger.full
                       hideIfDisabled
@@ -187,7 +186,6 @@ export function SidebarDrawer() {
           </Base.SidebarTrigger>
         </div>
         <div className="flex flex-col gap-2 px-3 empty:hidden">
-          <TabsMenus />
           {aiChat && (
             <button
               type="button"
@@ -221,7 +219,7 @@ function TabsMenus() {
   if (start >= groups.length) return;
 
   return (
-    <div className="flex flex-col rounded-xl border bg-fd-secondary/50 overflow-clip">
+    <div className="mb-3 flex flex-col rounded-xl border bg-fd-secondary/50 overflow-clip">
       {groups.map((group, i) =>
         i >= start ? (
           <TabsMenu
@@ -332,6 +330,7 @@ function SidebarViewport() {
               className={cn(i === links.length - 1 && "mb-6")}
             />
           ))}
+          <TabsMenus />
           <div className="flex flex-col">
             <SidebarPageTree components={sidebarPageTreeComponents} />
           </div>

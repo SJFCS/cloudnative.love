@@ -1,7 +1,9 @@
 "use client";
 import { useTranslations } from "@fuma-translate/react";
 import type { TOCItemType } from "fumadocs-core/toc";
-import { EditIcon, SidebarIcon } from "lucide-react";
+import { useI18n } from "fumadocs-ui/contexts/i18n";
+import { ArrowLeftIcon, EditIcon, SidebarIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { type ComponentProps, createContext, type FC, use, useSyncExternalStore } from "react";
 import { SidebarCollapseTrigger, useSidebar } from "../../../components/docs-sidebar/base";
 import { buttonVariants } from "../../../components/ui/button";
@@ -107,6 +109,7 @@ export function DocsPage({
               hasFolders || tocPopoverEnabled ? "from-50%" : "to-40%",
             )}
           >
+            <BackButton />
             <ExpandSidebar />
             {breadcrumbEnabled && <slots.breadcrumb {...breadcrumb} />}
             {tocPopoverEnabled && (
@@ -137,10 +140,13 @@ export function DocsPage({
               id="nd-page"
             >
               {breadcrumbEnabled && (
-                <slots.breadcrumb
-                  {...breadcrumb}
-                  className={cn("md:hidden", breadcrumb.className)}
-                />
+                <div className="flex items-center gap-1.5 md:hidden">
+                  <BackButton />
+                  <slots.breadcrumb
+                    {...breadcrumb}
+                    className={cn("min-w-0", breadcrumb.className)}
+                  />
+                </div>
               )}
               {children}
               {footerEnabled && <slots.footer {...footer} />}
@@ -166,6 +172,27 @@ function ExpandSidebar() {
     >
       <SidebarIcon />
     </SidebarCollapseTrigger>
+  );
+}
+
+function BackButton() {
+  const router = useRouter();
+  const { locale } = useI18n();
+  const label = locale === "zh" ? "返回" : "Back";
+
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      className={cn(
+        buttonVariants({ variant: "ghost", size: "icon-sm" }),
+        "-ms-2 size-8 shrink-0 text-fd-muted-foreground",
+      )}
+      onClick={() => router.back()}
+    >
+      <ArrowLeftIcon />
+    </button>
   );
 }
 
