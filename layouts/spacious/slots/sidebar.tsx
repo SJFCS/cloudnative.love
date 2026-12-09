@@ -26,9 +26,9 @@ import { useSpaciousLayout } from "./..";
 export type SidebarProviderProps = Omit<Base.SidebarProviderProps, "collapsible">;
 export type SidebarProps = ComponentProps<"aside">;
 
-/** the hover fill comes from the gliding block of `SidebarItems` */
+/** the hover background comes from the gliding block, so items only transition text color */
 const itemVariants = cva(
-  "relative flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-start wrap-anywhere outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-fd-ring [&_svg]:size-4 [&_svg]:shrink-0",
+  "relative flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-start wrap-anywhere outline-hidden transition-[color] focus-visible:ring-2 focus-visible:ring-fd-ring [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       active: {
@@ -354,10 +354,17 @@ function follow(area: HTMLDivElement | null) {
   if (!area || !(block instanceof HTMLElement)) return;
   let current: Element | null = null;
 
+  const hideFill = () => {
+    block.style.transitionProperty = "none";
+    block.style.opacity = "0";
+  };
+
   const show = (item: Element | null) => {
     if (item === current) return;
+    const active = item?.matches("[data-active=true]") ?? false;
     // glide between items, appear in place when coming from outside
-    block.style.transitionProperty = current ? "" : "opacity";
+    // the active item has its own background, so hide the hover fill without fading it over
+    block.style.transitionProperty = active ? "none" : current ? "" : "opacity";
     current = item;
     if (!item) {
       block.style.opacity = "0";
@@ -369,8 +376,7 @@ function follow(area: HTMLDivElement | null) {
     block.style.translate = `${rect.left - origin.left}px ${rect.top - origin.top}px`;
     block.style.width = `${rect.width}px`;
     block.style.height = `${rect.height}px`;
-    // the active item has its own background
-    block.style.opacity = item.matches("[data-active=true]") ? "0" : "1";
+    block.style.opacity = active ? "0" : "1";
   };
   const itemOf = (target: EventTarget | null) =>
     target instanceof Element ? target.closest("a[href], button") : null;
@@ -401,7 +407,19 @@ function follow(area: HTMLDivElement | null) {
     },
     { signal },
   );
-  return () => controller.abort();
+  const activeObserver = new MutationObserver(() => {
+    if (current?.matches("[data-active=true]")) hideFill();
+  });
+  activeObserver.observe(area, {
+    attributes: true,
+    attributeFilter: ["data-active"],
+    subtree: true,
+  });
+
+  return () => {
+    activeObserver.disconnect();
+    controller.abort();
+  };
 }
 
 function SidebarSeparator({ className, ...props }: ComponentProps<"p">) {
