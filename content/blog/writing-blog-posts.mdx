@@ -1,0 +1,62 @@
+---
+title: 如何添加一篇博客文章
+description: 从 frontmatter 到标签页，一篇可以直接复制的写作示例。
+date: 2026-12-09
+tags: [指南, Fumadocs]
+authors: [cloudnative]
+---
+
+这篇文章既是一篇示例，也是本站的博客写作说明。新建文章时，可以直接复制下面的结构。
+
+## 新建文章文件
+
+在 `content/blog` 目录下创建 `.mdx` 文件。默认语言使用普通文件名，英文版本使用 `.en.mdx` 后缀：
+
+```text
+content/blog/
+├── my-post.mdx
+└── my-post.en.mdx
+```
+
+文件名会成为文章 URL，例如 `my-post.mdx` 对应 `/blog/my-post`。
+
+## Frontmatter 字段
+
+| 字段          | 必填 | 说明                                              |
+| ------------- | ---- | ------------------------------------------------- |
+| `title`       | 是   | 文章标题                                          |
+| `description` | 否   | 卡片和文章头部的摘要                              |
+| `date`        | 否   | 发布日期，文章按它从新到旧排序                    |
+| `tags`        | 否   | 标签数组，每个标签自动生成标签页                  |
+| `authors`     | 否   | 作者 key，对应 `lib/source.ts` 中的 `blogAuthors` |
+| `image`       | 否   | 封面图 URL                                        |
+
+示例：
+
+```yaml
+---
+title: 一次 Kubernetes 排障记录
+description: 从告警到定位问题的完整过程。
+date: 2026-12-11
+tags: [Kubernetes, 排障]
+authors: [cloudnative]
+---
+```
+
+## 写作建议
+
+- 用二级到四级标题组织正文，文章页会自动生成多级目录
+- 文件名尽量使用短横线分隔的小写英文
+- 草稿不要放进 `content/blog`，避免被构建到站点中
+- 中英文文章使用相同的文件名和发布日期
+
+想查看长目录效果，可以打开 [Kubernetes 反复重启排障记录](./kubernetes-restart-debugging.mdx)。
+
+## 发布前检查
+
+运行类型检查和构建，确认新文章、标签页与导航都能正常生成：
+
+```bash
+pnpm types:check
+pnpm build
+```

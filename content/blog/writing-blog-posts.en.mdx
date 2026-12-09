@@ -1,0 +1,62 @@
+---
+title: How to Add a Blog Post
+description: A copyable example covering frontmatter, tags, and the writing workflow.
+date: 2026-12-09
+tags: [Guide, Fumadocs]
+authors: [cloudnative]
+---
+
+This post is both an example and the writing guide for this site. Copy the structure below when you add a new article.
+
+## Create the file
+
+Create an `.mdx` file under `content/blog`. Use the plain filename for the default language and the `.en.mdx` suffix for English:
+
+```text
+content/blog/
+├── my-post.mdx
+└── my-post.en.mdx
+```
+
+The filename becomes the post URL. For example, `my-post.mdx` is served at `/blog/my-post`.
+
+## Frontmatter
+
+| Field         | Required | Description                                      |
+| ------------- | -------- | ------------------------------------------------ |
+| `title`       | Yes      | Post title                                       |
+| `description` | No       | Summary shown on cards and in the post header    |
+| `date`        | No       | Publish date, used to sort posts newest first    |
+| `tags`        | No       | Tag list, each tag gets its own page             |
+| `authors`     | No       | Author key from `blogAuthors` in `lib/source.ts` |
+| `image`       | No       | Cover image URL                                  |
+
+Example:
+
+```yaml
+---
+title: A Kubernetes troubleshooting note
+description: How an alert turned into a root cause.
+date: 2026-12-11
+tags: [Kubernetes, Troubleshooting]
+authors: [cloudnative]
+---
+```
+
+## Writing conventions
+
+- Use level-two through level-four headings to build a multi-level table of contents
+- Prefer short lowercase filenames separated by hyphens
+- Keep drafts outside `content/blog` so they are not built into the site
+- Use the same filename and publish date for translated posts
+
+For a long table-of-contents example, open [the Kubernetes restart troubleshooting walkthrough](./kubernetes-restart-debugging.mdx).
+
+## Before publishing
+
+Run the type check and build to verify that the post, tag pages, and navigation all generate correctly:
+
+```bash
+pnpm types:check
+pnpm build
+```

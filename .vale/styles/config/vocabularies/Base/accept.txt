@@ -8,6 +8,7 @@ kubeconform
 Prek
 Containerlab
 Fumadocs
+OOMKilled
 
 # Iconify identifiers must keep their exact lowercase icon-set and icon names.
 (?i)[a-z0-9._-]+:[a-z0-9._-]+
