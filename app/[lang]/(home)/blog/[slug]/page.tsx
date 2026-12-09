@@ -1,0 +1,79 @@
+import { createRelativeLink } from "fumadocs-ui/mdx";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import {
+  BlogAuthors,
+  BlogBackLink,
+  BlogBody,
+  BlogDate,
+  BlogDescription,
+  BlogHeader,
+  BlogPage,
+  BlogPostNav,
+  BlogTags,
+  BlogTitle,
+} from "@/components/blog";
+import { createRelativeCard, getMDXComponents } from "@/components/mdx";
+import { findPost, getBlogUrl, getPosts } from "@/lib/blog";
+import { blogAuthors, blogSource } from "@/lib/source";
+
+export async function generateStaticParams() {
+  return blogSource.generateParams().map(({ lang, slug }) => ({
+    lang,
+    slug: slug[0],
+  }));
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]/blog/[slug]">): Promise<Metadata> {
+  const { lang, slug } = await params;
+  const page = blogSource.getPage([slug], lang);
+  if (!page) notFound();
+  const publishedTime = page.data.date ? new Date(page.data.date).toISOString() : undefined;
+
+  return {
+    title: page.data.title,
+    description: page.data.description,
+    openGraph: {
+      title: page.data.title,
+      description: page.data.description,
+      type: "article",
+      publishedTime,
+      images: page.data.image,
+    },
+  };
+}
+
+export default async function Page({ params }: PageProps<"/[lang]/blog/[slug]">) {
+  const { lang, slug } = await params;
+  const page = blogSource.getPage([slug], lang);
+  const found = page && findPost(getPosts(blogSource.getPages(lang), blogAuthors), page.url);
+  if (!page || !found) notFound();
+
+  const { post, newer, older } = found;
+  const { body: MDX, toc } = await page.data.load();
+  const backLabel = lang === "zh" ? "返回博客" : "Back to Blog";
+
+  return (
+    <BlogPage toc={toc}>
+      <BlogHeader>
+        <BlogBackLink href={getBlogUrl([], lang)}>{backLabel}</BlogBackLink>
+        <BlogTitle>{post.title}</BlogTitle>
+        <BlogDescription>{post.description}</BlogDescription>
+        <BlogAuthors authors={post.authors} />
+        <BlogTags tags={post.tags} />
+        {post.date && <BlogDate date={post.date} />}
+      </BlogHeader>
+      <BlogBody>
+        <MDX
+          components={getMDXComponents({
+            a: createRelativeLink(blogSource, page),
+            Card: createRelativeCard(blogSource, page),
+          })}
+        />
+      </BlogBody>
+      <BlogPostNav newer={newer} older={older} />
+    </BlogPage>
+  );
+}

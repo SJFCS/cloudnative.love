@@ -1,7 +1,8 @@
 import { llms, loader } from "fumadocs-core/source";
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema";
-import { defineDocs } from "fumadocs-mdx/macro";
+import { defineCollections, defineDocs } from "fumadocs-mdx/macro";
 import { i18n } from "@/lib/i18n";
+import { type BlogAuthor, blogPageSchema } from "./blog";
 import { resolveIconifyIcon } from "./iconify";
 import { docsRoute } from "./shared";
 
@@ -13,6 +14,12 @@ const docs = defineDocs({
   meta: {
     schema: metaSchema,
   },
+});
+
+const blog = defineCollections({
+  type: "doc",
+  dir: "content/blog",
+  schema: blogPageSchema,
 });
 
 // See https://fumadocs.dev/docs/headless/source-api for more info
@@ -27,6 +34,20 @@ export const source = loader({
     return slugs;
   },
 });
+
+export const blogSource = loader({
+  baseUrl: "/blog",
+  source: blog.toFumadocsSource(),
+  i18n,
+});
+
+export const blogAuthors: Record<string, BlogAuthor> = {
+  cloudnative: {
+    name: "CloudNative Love",
+    title: "Maintainer",
+    url: "https://cloudnative.love",
+  },
+};
 
 export const docsLlms = llms(source, {
   renderPage: async (page) => `# ${page.data.title} (${page.url})

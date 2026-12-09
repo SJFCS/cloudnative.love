@@ -8,17 +8,20 @@ export function generateStaticParams() {
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   const docsHref = lang === i18n.defaultLanguage ? "/docs" : `/${lang}/docs`;
+  const blogHref = lang === i18n.defaultLanguage ? "/blog" : `/${lang}/blog`;
   const copy =
     lang === "zh"
       ? {
           title: "你好，世界",
-          description: "打开文档，开始了解这个站点。",
-          link: "阅读文档",
+          description: "从文档了解站点，或去博客看看最近的实践记录。",
+          docsLink: "阅读文档",
+          blogLink: "浏览博客",
         }
       : {
           title: "Hello World",
-          description: "Open the documentation to get started.",
-          link: "Read the docs",
+          description: "Read the documentation or catch up on the latest notes.",
+          docsLink: "Read the docs",
+          blogLink: "Read the blog",
         };
 
   return (
@@ -27,7 +30,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <p>
         {copy.description}{" "}
         <Link href={docsHref} className="font-medium underline">
-          {copy.link}
+          {copy.docsLink}
+        </Link>{" "}
+        ·{" "}
+        <Link href={blogHref} className="font-medium underline">
+          {copy.blogLink}
         </Link>
       </p>
     </div>
