@@ -1,0 +1,243 @@
+pre-commit:
+  jobs:
+    # ============================================================
+    # 1. prek 内置检查
+    # ============================================================
+    - name: prek-builtin
+      env:
+        PREK_BUILTIN_CONFIG: |
+          repos:
+            - repo: builtin
+              hooks:
+                # 文件大小限制：1 MiB
+                - id: check-added-large-files
+                  args: [--maxkb=1024]
+
+                # 可执行文件必须有 shebang
+                - id: check-executables-have-shebangs
+
+                # shebang 脚本必须具有可执行权限
+                - id: check-shebang-scripts-are-executable
+
+                # 大小写不敏感文件系统的路径冲突
+                - id: check-case-conflict
+
+                # Windows 非法文件名
+                - id: check-illegal-windows-names
+
+                # Git 合并冲突标记
+                - id: check-merge-conflict
+                  args: [--assume-in-merge]
+
+                # 符号链接检查
+                - id: check-symlinks
+                - id: destroyed-symlinks
+      run: |
+        printf '%s\n' "$PREK_BUILTIN_CONFIG" |
+          mise exec -- prek run \
+            --config /dev/stdin \
+            --hide-status passed,skipped \
+            --show-diff-on-failure \
+            --files {staged_files}
+
+    # ============================================================
+    # 2. 文件格式化与 Lint
+    # 不同文件类型并行，同一文件类型串行
+    # ============================================================
+    - name: formatters
+      group:
+        parallel: true
+        jobs:
+          # ------------------------------------------------------
+          # JavaScript / TypeScript / CSS / JSON / YAML / Markdown / MDX(biom2.7)
+          # ------------------------------------------------------
+          - name: biome
+            glob: "*.{js,jsx,ts,tsx,mjs,cjs,css,scss,json,jsonc,yaml,yml}"
+            stage_fixed: true
+            run: mise exec -- biome check --write {staged_files}
+
+          # ------------------------------------------------------
+          # Kubernetes Manifest
+          # ------------------------------------------------------
+          # - name: kubeconform
+          #   # 只检查，不修改文件
+          #   glob: "*.{yaml,yml}"
+          #   run: |
+          #     set --
+          #     for file in {staged_files}; do
+          #       if awk '
+          #         /^[[:space:]]*apiVersion:[[:space:]]*[^[:space:]]/ {
+          #           api = 1
+          #         }
+          #         /^[[:space:]]*kind:[[:space:]]*[^[:space:]]/ {
+          #           kind = 1
+          #         }
+          #         END {
+          #           exit !(api && kind)
+          #         }
+          #       ' "$file"; then
+          #         set -- "$@" "$file"
+          #       fi
+          #     done
+
+          #     if [ "$#" -gt 0 ]; then
+          #       mise exec -- kubeconform \
+          #         -strict \
+          #         -summary \
+          #         -ignore-missing-schemas \
+          #         -cache "${XDG_CACHE_HOME:-$HOME/.cache}/kubeconform" \
+          #         "$@"
+          #     fi
+
+          # ------------------------------------------------------
+          # MDX
+          # ------------------------------------------------------
+          - name: mdx
+            glob: "*.mdx"
+            group:
+              jobs:
+                - name: mdx-format
+                  stage_fixed: true
+                  run: mise exec -- prettier --write {staged_files}
+                - name: zhfmt
+                  stage_fixed: true
+                  run: mise exec -- zhfmt {staged_files}
+                - name: markdown-vale
+                  run: mise exec -- vale --no-global {staged_files}
+                - name: markdown-linkcheck
+                  interactive: true
+                  run: mise exec -- lychee --config .lychee.toml --suggest {staged_files}
+
+          # ------------------------------------------------------
+          # Markdown
+          # ------------------------------------------------------
+          - name: markdown
+            glob: "*.md"
+            group:
+              jobs:
+                - name: markdown-format
+                  stage_fixed: true
+                  run: mise exec -- biome check --write {staged_files}
+
+                - name: zhfmt
+                  stage_fixed: true
+                  run: mise exec -- zhfmt {staged_files}
+
+                - name: markdown-lint
+                  stage_fixed: true
+                  run: mise exec -- markdownlint-cli2 --fix {staged_files}
+
+                - name: markdown-vale
+                  run: mise exec -- vale --no-global {staged_files}
+
+                - name: markdown-linkcheck
+                  interactive: true
+                  run: mise exec -- lychee --config .lychee.toml --suggest {staged_files}
+
+          # ------------------------------------------------------
+          # Go
+          # ------------------------------------------------------
+          - name: go-imports
+            glob: "*.go"
+            stage_fixed: true
+            run: mise exec -- goimports -w {staged_files}
+
+          # ------------------------------------------------------
+          # Shell
+          # ------------------------------------------------------
+          - name: shell
+            glob: "*.{sh,bash}"
+            group:
+              jobs:
+                - name: shell-format
+                  stage_fixed: true
+                  run: mise exec -- shfmt --write --indent 2 --case-indent --binary-next-line {staged_files}
+
+                - name: shell-lint
+                  run: mise exec -- shellcheck {staged_files}
+
+          # ------------------------------------------------------
+          # TOML
+          # ------------------------------------------------------
+          - name: toml-format
+            glob: "*.toml"
+            stage_fixed: true
+            run: mise exec -- taplo fmt {staged_files}
+
+          # ------------------------------------------------------
+          # Terraform
+          # ------------------------------------------------------
+          - name: terraform-format
+            glob: "*.{tf,tfvars}"
+            stage_fixed: true
+            run: mise exec -- terraform fmt {staged_files}
+
+          # ------------------------------------------------------
+          # Python
+          # ------------------------------------------------------
+          - name: python
+            glob: "*.{py,pyi}"
+            group:
+              jobs:
+                - name: python-format
+                  stage_fixed: true
+                  run: mise exec -- ruff format {staged_files}
+
+                - name: python-lint
+                  stage_fixed: true
+                  run: mise exec -- ruff check --fix {staged_files}
+
+    # ============================================================
+    # 3. 最终暂存区安全扫描
+    # ============================================================
+    - name: gitleaks
+      run: mise exec -- gitleaks git --pre-commit --staged --verbose --redact
+
+prepare-commit-msg:
+  commands:
+    czg:
+      # LEFTHOOK_EXCLUDE=czg git commit --amend --no-edit
+      interactive: true
+      env:
+        # 0：紧凑模式；1：输出诊断，并在前置 type 选择器展示规则和文件详情
+        # CZG_DEBUG: "1"
+        # 禁用 AI
+        # CZG_NO_AI: "1"
+        # AI 优先选择 type 和 scope；可选值为 ai 或 rule
+        CZG_AI_TYPE_PRIORITY: ai
+        CZG_AI_SCOPE_PRIORITY: ai
+        # 0：英文；1：中文；2：中英双语
+        CZG_AI_BILINGUAL: "1"
+        # 0：采用 AI 从路径匹配 type 中选择；1：AI 前使用前置选择器人工确认 type
+        CZG_AI_MANUAL_TYPE: "1"
+        # 0：采用 AI 选择的 scope；1：仍保留 scope 人工选择
+        CZG_AI_MANUAL_SCOPE: "0"
+      run: |
+        # git commit -m/-F 跳过 czg
+
+        # 方案 1：czg 原生 hook 模式，无仓库 AI，无 Bitwarden
+        # [ "{2}" = "message" ] || czg --hook
+
+        # 方案 2：仓库 AI + czg，使用已有环境变量，不读 Bitwarden
+        # [ "{2}" = "message" ] || exec node .report-foundry/commit/cli/commit.cjs --hook "{1}"
+
+        # 方案 3：仓库 AI + czg + Bitwarden 凭据（当前启用）
+        [ "{2}" = "message" ] || exec bash .report-foundry/commit/cli/prepare-commit-msg.sh "{1}"
+
+commit-msg:
+  commands:
+    commitlint:
+      run: mise exec -- commitlint --edit "{1}"
+
+# pre-push:
+#   commands:
+#     test:
+#       run: mise run test
+
+# lefthook run release
+# lefthook run release -- [options] [version]
+release:
+  commands:
+    run:
+      interactive: true
+      run: ./.report-foundry/release/release.sh {0}

@@ -1,0 +1,14 @@
+# markdownlint-cli2：Markdown / MDX 结构与风格检查配置。
+# 自动读取仓库根目录下的 .markdownlint-cli2.yaml。
+# Lefthook 传入暂存文件，不配置 globs，避免意外扫描整个仓库。
+# 手动检查时使用：markdownlint-cli2 "**/*.md" "**/*.mdx"
+config:
+  default: true # 启用默认规则集。
+  MD013: false # 默认: true；当前: false，行宽由 Prettier 管理。
+  MD024:
+    siblings_only: true # 默认: false；当前: true，仅限制同级标题重复。
+  MD033: false # 默认: true；当前: false，允许内联 HTML。
+  MD041: false # 默认: true；当前: false，不强制首行使用一级标题，比如 README 以锚点和 HTML 开头。
+  MD046:
+    style: fenced # 默认: consistent；当前: fenced，只使用“围栏代码块”（```）不允许“缩进代码块”（4 空格缩进）
+  MD060: false # 默认: true；当前: false，表格格式由 Prettier 管理。

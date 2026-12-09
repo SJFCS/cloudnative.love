@@ -1,0 +1,15 @@
+# Prettier：统一代码与文档格式化配置。
+# 自动读取项目根目录下的 .prettierrc.yaml。
+# 统一行宽、缩进和换行风格，减少格式差异与 Git Diff。
+
+# [通用排版]
+printWidth: 100 # 单行最大打印宽度，超出时根据语法结构决定是否换行。
+tabWidth: 2 # 每级缩进使用 2 个空格。
+useTabs: false # 使用空格缩进，不使用 Tab。
+endOfLine: lf # 统一使用 LF 换行符，保持跨平台一致性。
+
+# [Markdown / MDX]
+proseWrap: preserve # 保留 Markdown 原有段落换行，不主动重排文本。
+
+# [其他]
+embeddedLanguageFormatting: auto # 自动格式化支持的嵌入代码。

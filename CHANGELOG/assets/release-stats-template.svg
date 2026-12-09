@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="410" viewBox="0 0 1200 410" role="img" aria-labelledby="title desc">
+  <title id="title">Release statistics for {{VERSION}}</title>
+  <desc id="desc">{{A11Y_DESC}}</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="0.58" stop-color="#0a1628"/>
+      <stop offset="1" stop-color="#11152a"/>
+    </linearGradient>
+    <linearGradient id="version" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="0.58" stop-color="#a5f3fc"/>
+      <stop offset="1" stop-color="#c4b5fd"/>
+    </linearGradient>
+    <radialGradient id="cyanGlow">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violetGlow">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#94a3b8" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    <clipPath id="frame">
+      <rect width="1200" height="410" rx="30"/>
+    </clipPath>
+    <clipPath id="bar">
+      <rect x="70" y="314" width="688" height="12" rx="6"/>
+    </clipPath>
+    <clipPath id="churnBar">
+      <rect x="810" y="336" width="320" height="5" rx="2.5"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="410" fill="url(#bg)"/>
+    <rect width="1200" height="410" fill="url(#grid)"/>
+    <circle cx="1130" cy="10" r="250" fill="url(#violetGlow)"/>
+    <circle cx="510" cy="400" r="280" fill="url(#cyanGlow)"/>
+
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+      <rect x="46" y="22" width="178" height="30" rx="15" fill="#0e1e34" stroke="#22d3ee" stroke-opacity="0.24"/>
+      <circle cx="64" cy="37" r="3.5" fill="#34d399"/>
+      <text x="77" y="41.5" fill="#94a3b8" font-size="10" letter-spacing="1.45">RELEASE TELEMETRY</text>
+
+      <rect x="{{STATUS_X}}" y="22" width="{{STATUS_WIDTH}}" height="30" rx="15" fill="{{STATUS_BG}}" stroke="{{STATUS_COLOR}}" stroke-opacity="0.32"/>
+      <circle cx="{{STATUS_DOT_X}}" cy="37" r="3.5" fill="{{STATUS_COLOR}}"/>
+      <text x="{{STATUS_TEXT_X}}" y="41.5" fill="{{STATUS_COLOR}}" font-size="10" letter-spacing="1.35">{{STATUS}}</text>
+    </g>
+
+    <text x="52" y="105" fill="url(#version)" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="44" font-weight="700" letter-spacing="-1.5">{{VERSION}}</text>
+    <text x="56" y="134" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">{{RELEASE_DATE}} · {{PREVIOUS_RANGE}} · {{DAYS_TEXT}}</text>
+    <text x="1146" y="134" text-anchor="end" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">{{CONVENTIONAL}} conventional</text>
+    <path d="M54 150H1146" stroke="#94a3b8" stroke-opacity="0.14"/>
+
+    <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+      <g>
+        <rect x="54" y="168" width="258" height="88" rx="16" fill="#0d1b2f" fill-opacity="0.96" stroke="#94a3b8" stroke-opacity="0.15"/>
+        <circle cx="74" cy="187" r="3" fill="#22d3ee"/>
+        <text x="85" y="191" fill="#64748b" font-size="9.5" font-weight="600" letter-spacing="1.05">COMMITS</text>
+        <text x="75" y="224" fill="#f8fafc" font-size="28" font-weight="700" letter-spacing="-0.7">{{COMMITS}}</text>
+        <text x="75" y="244" fill="#64748b" font-size="10.5">landed in this release</text>
+      </g>
+      <g>
+        <rect x="332" y="168" width="258" height="88" rx="16" fill="#0d1b2f" fill-opacity="0.96" stroke="#94a3b8" stroke-opacity="0.15"/>
+        <circle cx="352" cy="187" r="3" fill="#a78bfa"/>
+        <text x="363" y="191" fill="#64748b" font-size="9.5" font-weight="600" letter-spacing="1.05">CONTRIBUTORS</text>
+        <text x="353" y="224" fill="#f8fafc" font-size="28" font-weight="700" letter-spacing="-0.7">{{CONTRIBUTORS}}</text>
+        <text x="353" y="244" fill="#64748b" font-size="10.5">unique authors</text>
+      </g>
+      <g>
+        <rect x="610" y="168" width="258" height="88" rx="16" fill="#0d1b2f" fill-opacity="0.96" stroke="#94a3b8" stroke-opacity="0.15"/>
+        <circle cx="630" cy="187" r="3" fill="#fbbf24"/>
+        <text x="641" y="191" fill="#64748b" font-size="9.5" font-weight="600" letter-spacing="1.05">ISSUE REFS</text>
+        <text x="631" y="224" fill="#f8fafc" font-size="28" font-weight="700" letter-spacing="-0.7">{{ISSUES}}</text>
+        <text x="631" y="244" fill="#64748b" font-size="10.5">unique linked issues</text>
+      </g>
+      <g>
+        <rect x="888" y="168" width="258" height="88" rx="16" fill="#0d1b2f" fill-opacity="0.96" stroke="#94a3b8" stroke-opacity="0.15"/>
+        <circle cx="908" cy="187" r="3" fill="{{BREAKING_COLOR}}"/>
+        <text x="919" y="191" fill="#64748b" font-size="9.5" font-weight="600" letter-spacing="1.05">BREAKING</text>
+        <text x="909" y="224" fill="#f8fafc" font-size="28" font-weight="700" letter-spacing="-0.7">{{BREAKING}}</text>
+        <text x="909" y="244" fill="#64748b" font-size="10.5">compatibility events</text>
+      </g>
+    </g>
+
+    <rect x="54" y="274" width="720" height="90" rx="16" fill="#0c1729" stroke="#94a3b8" stroke-opacity="0.13"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+      <text x="70" y="294" fill="#64748b" font-size="9.5" letter-spacing="1.15">COMMIT MIX</text>
+      <rect x="70" y="314" width="688" height="12" rx="6" fill="#172033"/>
+      <g clip-path="url(#bar)">{{COMPOSITION_BAR}}</g>
+      {{COMPOSITION_LEGEND}}
+    </g>
+
+    <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+      <rect x="794" y="274" width="352" height="90" rx="12" fill="#0c1729" stroke="#94a3b8" stroke-opacity="0.13"/>
+      <text x="810" y="291" fill="#8b949e" font-size="9" font-weight="600" letter-spacing="0.72">CODE CHANGES</text>
+      <text x="1130" y="291" text-anchor="end" fill="#8b949e" font-size="9">{{CHURN_FILES_TEXT}}</text>
+      <text x="810" y="322" fill="#3fb950" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="{{CHURN_VALUE_FONT_SIZE}}" font-weight="700" letter-spacing="-0.5">+{{ADDITIONS}}</text>
+      <text x="{{CHURN_SLASH_X}}" y="322" fill="#484f58" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="{{CHURN_SLASH_FONT_SIZE}}" font-weight="700">/</text>
+      <text x="{{CHURN_DELETIONS_X}}" y="322" fill="#f85149" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="{{CHURN_VALUE_FONT_SIZE}}" font-weight="700" letter-spacing="-0.5">−{{DELETIONS}}</text>
+      <text x="1130" y="322" text-anchor="end" fill="#8b949e" font-size="7.5" font-weight="600" letter-spacing="0.55">NET <tspan fill="{{NET_COLOR}}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="{{CHURN_NET_FONT_SIZE}}" font-weight="700" letter-spacing="-0.4">{{NET}}</tspan></text>
+      <rect x="810" y="336" width="320" height="5" rx="2.5" fill="#161b22"/>
+      <g clip-path="url(#churnBar)">{{CHURN_BAR}}</g>
+      <circle cx="812.8" cy="349.8" r="2.5" fill="#3fb950"/>
+      <text x="821.2" y="353" fill="#8b949e" font-size="8.5">{{CHURN_ADDITIONS_PERCENT}}</text>
+      <circle cx="{{CHURN_DELETIONS_DOT_X}}" cy="349.8" r="2.5" fill="#f85149"/>
+      <text x="1130" y="353" text-anchor="end" fill="#8b949e" font-size="8.5">{{CHURN_DELETIONS_PERCENT}}</text>
+    </g>
+
+    <path d="M54 370H1146" stroke="#94a3b8" stroke-opacity="0.12"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">
+      <a href="{{REPO_URL}}">
+        <text x="54" y="388" fill="#64748b">{{REPO_DISPLAY}}</text>
+      </a>
+      <text x="1146" y="388" text-anchor="end" fill="#475569">This changelog is powered by SJFCS/repo-foundry.</text>
+    </g>
+  </g>
+
+  <rect x="0.75" y="0.75" width="1198.5" height="408.5" rx="29.25" fill="none" stroke="#94a3b8" stroke-opacity="0.18" stroke-width="1.5"/>
+</svg>

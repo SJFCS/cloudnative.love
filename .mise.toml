@@ -1,0 +1,178 @@
+[tools]
+
+  # ============================================================
+  # runtime
+  # ============================================================
+  node = "latest"
+
+  # ============================================================
+  # tools
+  # ============================================================
+  # Git Hooks/Security/Commit/Release/
+  "aqua:evilmartians/lefthook" = "latest"
+  "aqua:j178/prek"             = "latest"
+  "aqua:gitleaks/gitleaks"     = "latest"
+  "aqua:cli/cli"               = "latest"
+  "aqua:orhun/git-cliff"       = "latest"
+  "npm:czg"                    = "latest"
+  "npm:@commitlint/cli"        = "latest"
+
+  # JavaScript / TypeScript / CSS / JSON / YAML / Markdown / MDX(biom2.7)
+  "npm:@biomejs/biome"      = "latest"
+  "npm:prettier"            = "latest"
+  "npm:markdownlint-cli2"   = "latest"
+  "aqua:vale-cli/vale"      = "latest"
+  "github:lxl66566/zhfmt"   = "latest"
+  "aqua:lycheeverse/lychee" = "latest"
+  "aqua:yannh/kubeconform"  = "latest"
+
+  # Go/Shell/TOML/Terraform/Python
+  "go:golang.org/x/tools/cmd/goimports" = "latest"
+  "aqua:mvdan/sh"                       = "latest"
+  "aqua:koalaman/shellcheck"            = "latest"
+  "aqua:tamasfe/taplo"                  = "latest"
+  "aqua:hashicorp/terraform"            = "latest"
+  "aqua:astral-sh/ruff"                 = "latest"
+
+  # Scripts Tools
+  "aqua:junegunn/fzf"      = "latest"
+  "aqua:charmbracelet/gum" = "latest"
+
+# mise run setup
+[tasks.setup]
+  description = "Initialize development environment"
+  run = [
+    "mise install",
+    "mise -E devops install",
+    "mise exec -- vale sync",
+    "lefthook install",
+    "git config --local core.editor cat", # 跳过编辑器，只针对当前 Git 仓库生效 
+  ]
+
+# ============================================================
+# Format
+# ============================================================
+[tasks.format]
+  description = "Format project files"
+  run = [
+    { tasks = [
+      "format:biome",
+      "format:mdx",
+      "format:markdown",
+      "format:go",
+      "format:shell",
+      "format:toml",
+      "format:terraform",
+      "format:python",
+    ] },
+  ]
+
+# JavaScript / TypeScript / CSS / JSON / YAML
+[tasks."format:biome"]
+  description = "Format JS, TS, CSS, JSON and YAML"
+  run         = "git ls-files -z --cached --others --exclude-standard -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.mjs' '*.cjs' '*.css' '*.scss' '*.json' '*.jsonc' '*.yaml' '*.yml' | xargs -0 -n 50 biome format --write"
+
+# MDX
+[tasks."format:mdx"]
+  description = "Format MDX"
+  run = [
+    "git ls-files -z --cached --others --exclude-standard -- '*.mdx' | xargs -0 -n 50 prettier --write",
+    "git ls-files -z --cached --others --exclude-standard -- '*.mdx' | xargs -0 -n 50 zhfmt",
+  ]
+
+# Markdown：同一文件类型串行
+[tasks."format:markdown"]
+  description = "Format Markdown"
+  run = [
+    "git ls-files -z --cached --others --exclude-standard -- '*.md' | xargs -0 -n 50 biome format --write",
+    "git ls-files -z --cached --others --exclude-standard -- '*.md' | xargs -0 -n 50 zhfmt",
+    "git ls-files -z --cached --others --exclude-standard -- '*.md' | xargs -0 -n 50 markdownlint-cli2 --fix",
+  ]
+
+# Go
+[tasks."format:go"]
+  description = "Format Go"
+  run         = "git ls-files -z --cached --others --exclude-standard -- '*.go' | xargs -0 -n 50 goimports -w"
+
+# Shell
+[tasks."format:shell"]
+  description = "Format Shell scripts"
+  run         = "git ls-files -z --cached --others --exclude-standard -- '*.sh' '*.bash' | xargs -0 -n 50 shfmt --write --indent 2 --case-indent --binary-next-line"
+
+# TOML
+[tasks."format:toml"]
+  description = "Format TOML"
+  run         = "git ls-files -z --cached --others --exclude-standard -- '*.toml' | xargs -0 -n 50 taplo fmt"
+
+# Terraform
+[tasks."format:terraform"]
+  description = "Format Terraform"
+  run         = "git ls-files -z --cached --others --exclude-standard -- '*.tf' '*.tfvars' | xargs -0 -n 50 terraform fmt"
+
+# Python
+[tasks."format:python"]
+  description = "Format Python"
+  run         = "git ls-files -z --cached --others --exclude-standard -- '*.py' '*.pyi' | xargs -0 -n 50 ruff format"
+
+# ============================================================
+# Lint / Check
+# ============================================================
+[tasks.lint]
+  description = "Lint and check project files"
+  run = [
+    { tasks = [
+      "lint:biome",
+      "lint:mdx",
+      "lint:markdown",
+      "lint:shell",
+      "lint:toml",
+      "lint:terraform",
+      "lint:python",
+    ] },
+  ]
+
+# JavaScript / TypeScript / CSS / JSON / YAML
+[tasks."lint:biome"]
+  description = "Lint JS, TS, CSS, JSON and YAML"
+  run         = "git ls-files -z --cached --others --exclude-standard -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.mjs' '*.cjs' '*.css' '*.scss' '*.json' '*.jsonc' '*.yaml' '*.yml' | xargs -0 -n 50 biome check"
+
+# MDX
+[tasks."lint:mdx"]
+  description = "Lint MDX"
+  run = [
+    "git ls-files -z --cached --others --exclude-standard -- '*.mdx' | xargs -0 -n 50 markdownlint-cli2",
+    "git ls-files -z --cached --others --exclude-standard -- '*.mdx' | xargs -0 -n 50 vale --no-global",
+    "git ls-files -z --cached --others --exclude-standard -- '*.mdx' | xargs -0 -n 50 lychee --config .lychee.toml --suggest",
+  ]
+
+# Markdown
+[tasks."lint:markdown"]
+  description = "Lint Markdown"
+  run = [
+    "git ls-files -z --cached --others --exclude-standard -- '*.md' | xargs -0 -n 50 markdownlint-cli2",
+    "git ls-files -z --cached --others --exclude-standard -- '*.md' | xargs -0 -n 50 vale --no-global",
+    "git ls-files -z --cached --others --exclude-standard -- '*.md' | xargs -0 -n 50 lychee --config .lychee.toml --suggest",
+  ]
+
+# Shell
+[tasks."lint:shell"]
+  description = "Lint Shell scripts"
+  run         = "git ls-files -z --cached --others --exclude-standard -- '*.sh' '*.bash' | xargs -0 -n 50 shellcheck"
+
+# TOML
+[tasks."lint:toml"]
+  description = "Check TOML formatting"
+  run         = "git ls-files -z --cached --others --exclude-standard -- '*.toml' | xargs -0 -n 50 taplo fmt --check"
+
+# Terraform
+[tasks."lint:terraform"]
+  description = "Check Terraform formatting"
+  run         = "git ls-files -z --cached --others --exclude-standard -- '*.tf' '*.tfvars' | xargs -0 -n 50 terraform fmt -check"
+
+# Python
+[tasks."lint:python"]
+  description = "Lint and check Python formatting"
+  run = [
+    "git ls-files -z --cached --others --exclude-standard -- '*.py' '*.pyi' | xargs -0 -n 50 ruff check",
+    "git ls-files -z --cached --others --exclude-standard -- '*.py' '*.pyi' | xargs -0 -n 50 ruff format --check",
+  ]

@@ -1,0 +1,25 @@
+# Ruff：Python 代码检查、格式化与自动修复配置。
+# Ruff 自动查找项目或仓库根目录下的 ruff.toml。
+# 使用稳定规则集，统一代码风格、导入排序与常见问题检查。
+
+line-length  = 100 # 单行最大宽度，与其他语言保持一致。
+indent-width = 4   # 每级缩进使用 4 个空格。
+
+# ruff format
+[format]
+  quote-style           = "double" # 统一使用双引号。
+  indent-style          = "space"  # 使用空格缩进，不使用 Tab。
+  line-ending           = "lf"     # 统一使用 LF 换行符。
+  docstring-code-format = true     # 格式化文档字符串中的代码示例，保持示例与项目代码风格一致。
+
+# ruff check --fix
+[lint]
+  # 仅启用基础风格、常见错误、导入排序和潜在 Bug 检查。
+  select = [
+    "E4", # pycodestyle：导入相关的代码风格检查。
+    "E7", # pycodestyle：语句与表达式相关的代码风格检查。
+    "E9", # pycodestyle：严重语法与代码错误。
+    "F",  # Pyflakes：未使用导入、未定义变量等问题。
+    "I",  # isort：自动整理 Import 导入顺序。
+    "B",  # flake8-bugbear：潜在 Bug 和不良编码实践。
+  ]

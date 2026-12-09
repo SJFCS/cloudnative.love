@@ -1,0 +1,15 @@
+[extend]
+  useDefault = true
+
+  # [[allowlists]]
+  #   description = "Allow known non-secret token pattern"
+  #   regexes = [
+  #     '''abcdef\.0123456789abcdef''',
+  #   ]
+
+  # [[allowlists]]
+  # description = "Known non-secret token in specific files"
+  # targetRules = [ "generic-api-key" ]                      # 换成实际会误报的规则 id
+  # condition = "AND"
+  # paths = [ '''.*\.md$''' ]                                # 换成实际出现的文件范围
+  # regexes = [ '''abcdef\.0123456789abcdef''' ]

@@ -1,0 +1,9 @@
+# ShellCheck：Shell 脚本静态检查配置。
+# ShellCheck 自动读取仓库根目录下的 .shellcheckrc。
+
+# [Source：源码引用]
+external-sources=true       # 跟踪并检查 source 引用的外部脚本。
+source-path=SCRIPTDIR       # 优先相对于当前脚本所在目录解析 source 路径。
+
+# [Shell：目标环境]
+shell=bash                  # 默认按照 Bash 语法检查。

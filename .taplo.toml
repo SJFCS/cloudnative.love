@@ -1,0 +1,20 @@
+# Taplo：TOML 格式化配置。
+# Taplo 会自动读取仓库根目录的 taplo.toml。
+
+[formatting]
+  align_entries         = true  # 对齐键值分隔符，提升整体可读性。
+  align_comments        = true  # 对齐行尾注释，方便纵向阅读。
+  array_trailing_comma  = true  # 多行数组末尾保留逗号，便于追加元素并减少 Git Diff。
+  compact_arrays        = false # 不压缩短数组，保持数组结构稳定。
+  compact_inline_tables = false # 不压缩内联表，保持结构清晰。
+  column_width          = 100   # 单行最大宽度，超出时根据规则自动换行。
+  array_auto_expand     = true  # 数组超出行宽时自动展开为多行。
+  array_auto_collapse   = false # 不自动折叠多行数组，避免结构频繁变化。
+  trailing_newline      = true  # 文件末尾保留一个换行符。
+  indent_string         = "  "  # 使用两个空格作为缩进单位。
+  indent_entries        = true  # 表内键值对额外缩进，保持结构清晰。
+  indent_tables         = false # 子表不额外缩进，保持表结构统一。
+  allowed_blank_lines   = 1     # 最多保留一个连续空行，避免空白过多。
+  crlf                  = false # 使用 LF 换行符，统一跨平台文件格式。
+  reorder_keys          = false # 保留键的原始顺序，不自动重排配置项。
+  reorder_arrays        = false # 保留数组元素的原始顺序，不自动排序。

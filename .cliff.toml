@@ -1,0 +1,147 @@
+# git-cliff ~ configuration file
+# https://git-cliff.org/docs/configuration
+# 沿袭 cocogitto 的风格并加以优化，结合 github 的风格获取用户和新贡献者，github专属可以配置关闭
+# ---------------------------------------------------------------------------
+[changelog]
+  # A Tera template to be rendered as the changelog's footer.
+  # See https://keats.github.io/tera/#getting-started
+  header = """
+# Changelog\n
+All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.\n
+"""
+  # A Tera template to be rendered for each release in the changelog.
+  # See https://keats.github.io/tera/#getting-started
+  body = """
+{%- set_global repo = get_env(name="CHANGELOG_REPO", default=self::repo_url()) -%}
+---
+
+{% if version %}\
+    {% if previous.version %}\
+        ## [{{ version | trim_start_matches(pat="v") }}]({{ repo }}/compare/{{ previous.version }}..{{ version }}) - {{ timestamp | date(format="%Y-%m-%d") }}
+    {% else %}\
+        ## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
+    {% endif %}\
+{% else %}\
+    ## [unreleased]
+{% endif %}\
+{% raw %}\n{% endraw %}\
+{% if version %}\
+    [![Release statistics]({{ repo | replace(from='https://github.com/', to='https://raw.githubusercontent.com/') }}/main/CHANGELOG/assets/stats/CHANGELOG-{{ version | trim_start_matches(pat="v") }}.svg)]({{ repo }}/releases/tag/{{ version }})
+{% endif %}\
+{% for group, commits in commits | group_by(attribute="group") %}
+    ### {{ group | striptags | trim | upper_first }}
+    {% for commit in commits
+    | filter(attribute="scope")
+    | sort(attribute="scope") %}
+        - [`{{ commit.id | truncate(length=7, end="") }}`]({{ repo }}/commit/{{ commit.id }}) \
+        {% if commit.breaking %} <img src="{{ repo | replace(from='https://github.com/', to='https://raw.githubusercontent.com/') }}/main/CHANGELOG/assets/breaking.svg" alt="BREAKING" height="18" align="absmiddle" style="vertical-align:middle">{% endif %} \
+            - (**{{ commit.scope }}**) {{ commit.message }} - {{ self::commit_author(commit=commit) }}{{ self::issue_links(commit=commit, repo=repo) }}
+    {%- endfor -%}
+    {% raw %}\n{% endraw %}\
+    {%- for commit in commits %}
+        {%- if commit.scope -%}
+        {% else -%}
+            - [`{{ commit.id | truncate(length=7, end="") }}`]({{ repo }}/commit/{{ commit.id }}) \
+            {% if commit.breaking %} <img src="{{ repo | replace(from='https://github.com/', to='https://raw.githubusercontent.com/') }}/main/CHANGELOG/assets/breaking.svg" alt="BREAKING" height="18" align="absmiddle" style="vertical-align:middle">{% endif %} \
+                - {{ commit.message }} - {{ self::commit_author(commit=commit) }}{{ self::issue_links(commit=commit, repo=repo) }}
+        {% endif -%}
+    {% endfor -%}
+{% endfor %}\n
+
+{%- macro issue_links(commit, repo) -%}
+{%- if commit.links %}, {% for link in commit.links | unique(attribute="href") %}[{{ link.text }}]({{ link.href | replace(from="$REPO", to=repo) }}){% if not loop.last %}, {% endif %}{% endfor %}{% endif -%}
+{%- endmacro -%}
+{%- macro commit_author(commit) -%}
+{%- if commit.remote and commit.remote.username -%}
+[@{{ commit.remote.username }}](https://github.com/{{ commit.remote.username }})
+{%- elif commit.author.name -%}
+{{ commit.author.name }}
+{%- else -%}
+{{ commit.author.email }}
+{%- endif -%}
+{%- endmacro -%}
+{%- macro repo_url() -%}
+{%- set override = get_env(name="CHANGELOG_REPO", default="") | trim_end_matches(pat="/") -%}
+{%- if override -%}{{ override }}
+{%- elif remote.github.owner and remote.github.repo -%}https://github.com/{{ remote.github.owner }}/{{ remote.github.repo }}
+{%- else -%}{{ throw(message="无法确定仓库地址：请设置 CHANGELOG_REPO，或为当前分支配置 git remote") }}
+{%- endif -%}
+{%- endmacro -%}
+
+{%- if github -%}
+{% if github.contributors | filter(attribute="is_first_time", value=true) | length != 0 %}
+  {% raw %}\n{% endraw -%}
+  ### New Contributors
+{%- endif %}\
+{% for contributor in github.contributors | filter(attribute="is_first_time", value=true) %}
+  - [@{{ contributor.username }}](https://github.com/{{ contributor.username }}) made their first contribution
+    {%- if contributor.pr_number %} in \
+      [#{{ contributor.pr_number }}]({{ repo }}/pull/{{ contributor.pr_number }}) \
+    {%- endif %}
+{%- endfor -%}
+{%- endif -%}
+
+{%- if version and previous.version %}
+## Links
+
+**Full Changelog**: {{ repo }}/compare/{{ previous.version }}...{{ version }}
+
+**Historical Changelogs**: {{ repo }}/tree/{{ version }}/CHANGELOG{{ "\n" }}
+{%- endif %}
+<!-- markdownlint-disable-file MD033 -->
+"""
+  # A Tera template to be rendered as the changelog's footer.
+  # git-cliff 在这里只做一件事：读取环境变量 CHANGELOG_NEW_CONTRIBUTORS。
+  # 变量为空时整段（包括 New Contributors 标题）都不会输出。
+  # See https://keats.github.io/tera/#getting-started
+  footer = """
+"""
+  # Remove leading and trailing whitespaces from the changelog's body.
+  trim = true
+[git]
+  # Parse commits according to the conventional commits specification.
+  # See https://www.conventionalcommits.org
+  conventional_commits = true
+  # Exclude commits that do not match the conventional commits specification.
+  filter_unconventional = true
+  # Split commits on newlines, treating each line as an individual commit.
+  split_commits = false
+  # Extract issue references from commit messages, including footers such as
+  # "refs #1", "closed #2" and "fixes #3". The second parser also handles bare
+  # references and the remaining numbers in lists such as "#1, #2".
+  # `$REPO` is replaced with CHANGELOG_REPO by the issue_links template macro.
+  link_parsers = [
+    { pattern = '(?i)\b(close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?):?[ \t]*#(\d+)', href = "$$REPO/issues/$2", text = "$1 #$2" },
+    { pattern = '(?:^|[\s(,;])#(\d+)', href = "$$REPO/issues/$1", text = "#$1" },
+  ]
+  # An array of regex based parsers for extracting data from the commit message.
+  # Assigns commits to groups.
+  # Optionally sets the commit's scope and can decide to exclude commits from further processing.
+  # 保持和 .commitlintrc.cjs 统一
+  commit_parsers = [
+    { message = "^feat", group = "✨ Features" },
+    { message = "^fix", group = "🐛 Bug Fixes" },
+    { message = "^doc", group = "📝 Documentation" },
+    { message = "^perf", group = "⚡️ Performance" },
+    { message = "^refactor", group = "💡 Refactoring" },
+    { message = "^style", group = "💄 Style" },
+    { message = "^revert", group = "⏪ Revert" },
+    { message = "^test", group = "✅ Tests" },
+    { message = "^chore\\(version\\):", skip = true },
+    { message = "^chore", group = "🔧 Miscellaneous Chores" },
+    { body = "(?i)security", group = "🚨 Security" },
+  ]
+  # Exclude commits that are not matched by any commit parser.
+  # 是否过滤掉没有匹配任何 commit_parsers 规则的提交。
+  filter_commits = false
+  # Order releases topologically instead of chronologically.
+  # 控制 Release 的排序方式。
+  # false	按时间顺序
+  # true	按 Git 拓扑顺序
+  topo_order = false
+  # Order of commits in each group/release within the changelog.
+  # Allowed values: newest, oldest
+  # 控制同一个 Release 分组内的 Commit 排序。
+  # newest	新提交在前
+  # oldest	旧提交在前
+  sort_commits = "oldest"

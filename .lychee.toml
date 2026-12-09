@@ -1,0 +1,21 @@
+
+timeout           = 20            # 超时时间
+max_redirects     = 10            # 最大重定向次数
+threads           = 16            # 并发线程数
+cache             = true          # 使用缓存，避免重复请求
+max_cache_age     = "1d"          # 缓存有效期，超过该时间将重新请求
+include_fragments = "anchor-only" # 检查链接片段
+include_mail      = false         # 不检查邮箱
+include_verbatim  = false         # 不检查代码块中的链接
+
+# 不检查这些域名
+exclude = [
+  "localhost",
+  "127\\.0\\.0\\.1",
+]
+# 忽略 CHANGELOG
+exclude_path = [
+  "CHANGELOG",
+]
+# cache_exclude_status = "429, 500.."  # 不写入缓存的 HTTP 状态码/范围；[按需配置；示例值]
+# accept = ["200..=299", "429"]  # 被视为有效的 HTTP 状态码；[默认值需核对；下面是常见配置示例]
