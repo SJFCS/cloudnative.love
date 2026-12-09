@@ -7,19 +7,12 @@ import { LinkItem } from "fumadocs-ui/layouts/shared";
 import {
   ArrowUpRightIcon,
   CheckIcon,
-  ChevronDownIcon,
   ChevronsUpDownIcon,
   EllipsisIcon,
   LanguagesIcon,
   MessageCircleIcon,
-  MonitorIcon,
-  MoonIcon,
-  SunIcon,
-  SunMoonIcon,
 } from "lucide-react";
-import { useTheme } from "next-themes";
-import type { ComponentProps, CSSProperties, MouseEvent } from "react";
-import { flushSync } from "react-dom";
+import type { ComponentProps } from "react";
 import { buttonVariants } from "../../../components/ui/button";
 import { cn } from "../../../lib/cn";
 import { useSpaciousLayout } from "./..";
@@ -74,11 +67,10 @@ export function HeaderActions({ className, ...props }: ComponentProps<"div">) {
           {t("Ask AI")}
         </button>
       )}
+      {slots.themeSwitch && <slots.themeSwitch />}
       {slots.languageSelect && (
-        <slots.languageSelect.root className="h-7.5 gap-1.5 px-2 text-fd-muted-foreground max-lg:hidden">
+        <slots.languageSelect.root className="size-7.5 p-1.5 text-fd-muted-foreground max-lg:hidden">
           <LanguagesIcon className="size-4" />
-          <slots.languageSelect.text />
-          <ChevronDownIcon className="size-3.5 transition-transform in-data-popup-open:rotate-180" />
         </slots.languageSelect.root>
       )}
       <IconLinks className="text-fd-muted-foreground max-lg:hidden" />
@@ -86,7 +78,6 @@ export function HeaderActions({ className, ...props }: ComponentProps<"div">) {
     </div>
   );
 }
-
 function OptionsMenu() {
   const {
     props: { aiChat },
@@ -95,7 +86,7 @@ function OptionsMenu() {
   } = useSpaciousLayout();
   const t = useTranslations();
   const iconLinks = menuItems.filter((item) => item.type === "icon");
-  if (!aiChat && !slots.themeSwitch && !slots.languageSelect && iconLinks.length === 0) return;
+  if (!aiChat && !slots.languageSelect && iconLinks.length === 0) return;
 
   return (
     <Menu.Root>
@@ -104,8 +95,7 @@ function OptionsMenu() {
         className={cn(
           buttonVariants({ variant: "ghost", size: "icon-sm" }),
           "text-fd-muted-foreground data-popup-open:bg-fd-accent data-popup-open:text-fd-accent-foreground",
-          // only the theme options remain on wider viewports
-          !slots.themeSwitch && "lg:hidden",
+          "lg:hidden",
         )}
       >
         <EllipsisIcon />
@@ -113,26 +103,15 @@ function OptionsMenu() {
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={8} positionMethod="fixed" className="z-50">
           <Menu.Popup className={cn(popupClass, "w-64 *:not-first:border-t")}>
-            {(aiChat || slots.themeSwitch) && (
+            {aiChat && (
               <div className="flex flex-col p-1">
-                {aiChat && (
-                  <Menu.Item
-                    className={cn(itemClass, "lg:hidden")}
-                    onClick={() => aiChat.onOpenChange(!aiChat.open)}
-                  >
-                    <MessageCircleIcon className="text-fd-muted-foreground" />
-                    {t("Ask AI", { note: "AI chat button" })}
-                  </Menu.Item>
-                )}
-                {slots.themeSwitch && (
-                  <div className="flex items-center gap-3 py-1 ps-2.5 pe-1">
-                    <SunMoonIcon className="size-4 text-fd-muted-foreground" />
-                    <span aria-hidden className="flex-1">
-                      {t("Theme", { note: "site menu" })}
-                    </span>
-                    <ThemeSegments />
-                  </div>
-                )}
+                <Menu.Item
+                  className={cn(itemClass, "lg:hidden")}
+                  onClick={() => aiChat.onOpenChange(!aiChat.open)}
+                >
+                  <MessageCircleIcon className="text-fd-muted-foreground" />
+                  {t("Ask AI", { note: "AI chat button" })}
+                </Menu.Item>
               </div>
             )}
             {slots.languageSelect && <Languages className="lg:hidden" />}
@@ -197,69 +176,5 @@ function Languages({ className }: { className?: string }) {
         </Menu.Portal>
       </Menu.SubmenuRoot>
     </div>
-  );
-}
-
-const themes = [
-  // the angle each icon turns in from when picked
-  ["system", MonitorIcon, "0deg"],
-  ["light", SunIcon, "-90deg"],
-  ["dark", MoonIcon, "40deg"],
-] as const;
-
-function ThemeSegments() {
-  const { theme, setTheme } = useTheme();
-  const t = useTranslations({ note: "theme switcher" });
-  const labels = {
-    light: t("Light", { note: "aria-label" }),
-    dark: t("Dark", { note: "aria-label" }),
-    system: t("System", { note: "aria-label" }),
-  };
-  const index = themes.findIndex(([key]) => key === theme);
-
-  function onPick(e: MouseEvent<HTMLElement>, turn: string) {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    e.currentTarget.firstElementChild?.animate(
-      [
-        { rotate: turn, scale: 0.6 },
-        { rotate: "0deg", scale: 1 },
-      ],
-      { duration: 520, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" },
-    );
-  }
-
-  return (
-    <Menu.RadioGroup
-      value={theme}
-      onValueChange={(value: string) =>
-        document.startViewTransition?.(() => flushSync(() => setTheme(value))) ?? setTheme(value)
-      }
-      aria-label={t("Toggle Theme", { note: "aria-label" })}
-      className="relative flex rounded-full border bg-fd-secondary p-0.5"
-    >
-      {index !== -1 && (
-        <span
-          aria-hidden
-          className="absolute top-0.5 start-0.5 size-7 rounded-full bg-fd-background shadow-sm ring-1 ring-fd-border translate-x-[calc(var(--index)*100%)] rtl:-translate-x-[calc(var(--index)*100%)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-          style={{ "--index": index } as CSSProperties}
-        />
-      )}
-      {themes.map(([key, Icon, turn]) => (
-        <Menu.RadioItem
-          key={key}
-          value={key}
-          aria-label={labels[key]}
-          className={cn(
-            "relative flex items-center justify-center size-7 rounded-full outline-hidden transition-colors duration-150 hover:text-fd-foreground focus-visible:ring-2 focus-visible:ring-fd-ring data-highlighted:text-fd-foreground [&_svg]:size-3.5",
-            key === theme
-              ? "text-fd-foreground"
-              : "text-fd-muted-foreground data-highlighted:bg-fd-accent",
-          )}
-          onClick={(e) => onPick(e, turn)}
-        >
-          <Icon />
-        </Menu.RadioItem>
-      ))}
-    </Menu.RadioGroup>
   );
 }

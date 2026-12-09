@@ -20,6 +20,20 @@ html {
   scrollbar-gutter: stable;
 }
 
+.theme-cycle-icon {
+  display: none;
+}
+
+[data-theme-choice="light"] .theme-cycle-icon-light,
+[data-theme-choice="dark"] .theme-cycle-icon-dark,
+[data-theme-choice="system"] .theme-cycle-icon-system {
+  display: inline-flex;
+}
+
+:root:not([data-theme-choice]) .theme-cycle-icon-system {
+  display: inline-flex;
+}
+
 html > body[data-scroll-locked] {
   /* biome-ignore lint/complexity/noImportantStyles: react-remove-scroll-bar injects margin-right with !important */
   margin-right: 0px !important;
