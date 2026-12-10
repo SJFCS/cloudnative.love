@@ -1,0 +1,8 @@
+# Global defaults for fenced code blocks.
+codeBlock:
+  # Show line numbers by default. Override per block with lineNumbers or lineNumbers=false.
+  lineNumbers: false
+  # Show the language icon and name when a code block has no title.
+  showLanguage: true
+  # Hide code block headers globally.
+  noHeader: false

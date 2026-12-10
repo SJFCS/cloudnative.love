@@ -47,12 +47,31 @@ export interface CodeBlockProps extends Omit<ComponentProps<"figure">, "title"> 
   /**
    * show line numbers
    */
-  "data-line-numbers"?: boolean;
+  "data-line-numbers"?: boolean | "true" | "false";
 
   /**
    * @defaultValue 1
    */
   "data-line-numbers-start"?: number;
+
+  /**
+   * Show the language icon and name when no title is provided
+   *
+   * @defaultValue true
+   */
+  showLanguage?: boolean;
+
+  /**
+   * Show the code block header
+   *
+   * @defaultValue true
+   */
+  showHeader?: boolean;
+
+  /**
+   * Language identifier from the fenced code block
+   */
+  language?: string;
 
   Actions?: (props: { className?: string; children?: ReactNode }) => ReactNode;
 }
@@ -76,6 +95,11 @@ export function CodeBlock({
   allowCopy = true,
   keepBackground = false,
   icon,
+  showLanguage = true,
+  showHeader = true,
+  language,
+  "data-line-numbers": lineNumbersProp,
+  "data-line-numbers-start": lineNumbersStart,
   viewportProps = {},
   children,
   Actions = (props) => <div {...props} className={cn("empty:hidden", props.className)} />,
@@ -83,6 +107,9 @@ export function CodeBlock({
 }: CodeBlockProps) {
   const inTab = use(TabsContext) !== null;
   const areaRef = useRef<HTMLDivElement>(null);
+  const lineNumbers = lineNumbersProp === true || lineNumbersProp === "true";
+  const languageLabel = !title && showLanguage ? formatLanguage(language) : undefined;
+  const hasHeader = showHeader && Boolean(title || languageLabel);
   if (allowCopy === "true") allowCopy = true;
   else if (allowCopy === "false") allowCopy = false;
   return (
@@ -90,6 +117,8 @@ export function CodeBlock({
       ref={ref}
       dir="ltr"
       {...props}
+      data-line-numbers={lineNumbers || undefined}
+      data-line-numbers-start={lineNumbers ? lineNumbersStart : undefined}
       tabIndex={-1}
       className={cn(
         inTab ? "bg-fd-secondary -mx-px -mb-px last:rounded-b-xl" : "my-4 bg-fd-card rounded-xl",
@@ -99,8 +128,13 @@ export function CodeBlock({
         props.className,
       )}
     >
-      {title ? (
-        <div className="flex text-fd-muted-foreground items-center gap-2 h-9.5 border-b px-4">
+      {hasHeader ? (
+        <div
+          className={cn(
+            "flex text-fd-muted-foreground items-center gap-2 border-b px-4",
+            title ? "h-9.5" : "h-8",
+          )}
+        >
           {typeof icon === "string" ? (
             <div
               className="[&_svg]:size-3.5"
@@ -112,7 +146,9 @@ export function CodeBlock({
           ) : (
             icon
           )}
-          <figcaption className="flex-1 truncate">{title}</figcaption>
+          <figcaption className={cn("flex-1 truncate", !title && "text-xs")}>
+            {title || languageLabel}
+          </figcaption>
           {Actions({
             className: "-me-2",
             children: allowCopy && <CopyButton containerRef={areaRef} />,
@@ -137,10 +173,8 @@ export function CodeBlock({
         style={
           {
             // space for toolbar
-            "--padding-right": !title ? "calc(var(--spacing) * 8)" : undefined,
-            counterSet: props["data-line-numbers"]
-              ? `line ${Number(props["data-line-numbers-start"] ?? 1) - 1}`
-              : undefined,
+            "--padding-right": !hasHeader ? "calc(var(--spacing) * 8)" : undefined,
+            counterSet: lineNumbers ? `line ${Number(lineNumbersStart ?? 1) - 1}` : undefined,
             ...viewportProps.style,
           } as CSSProperties
         }
@@ -149,6 +183,60 @@ export function CodeBlock({
       </div>
     </figure>
   );
+}
+
+const languageNames: Record<string, string | undefined> = {
+  bash: "Bash",
+  c: "C",
+  "c++": "C++",
+  cpp: "C++",
+  csharp: "C#",
+  cs: "C#",
+  css: "CSS",
+  go: "Go",
+  gql: "GraphQL",
+  graphql: "GraphQL",
+  html: "HTML",
+  java: "Java",
+  js: "JavaScript",
+  javascript: "JavaScript",
+  json: "JSON",
+  jsonc: "JSONC",
+  jsx: "JSX",
+  md: "Markdown",
+  mdx: "MDX",
+  plain: undefined,
+  plaintext: undefined,
+  py: "Python",
+  python: "Python",
+  rb: "Ruby",
+  ruby: "Ruby",
+  rs: "Rust",
+  rust: "Rust",
+  scss: "SCSS",
+  sh: "Shell",
+  shell: "Shell",
+  sql: "SQL",
+  swift: "Swift",
+  text: undefined,
+  toml: "TOML",
+  ts: "TypeScript",
+  tsx: "TSX",
+  txt: undefined,
+  vue: "Vue",
+  xml: "XML",
+  yaml: "YAML",
+  yml: "YAML",
+  zig: "Zig",
+  zsh: "Zsh",
+};
+
+function formatLanguage(language: string | undefined) {
+  if (!language) return undefined;
+
+  const normalized = language.toLowerCase();
+  if (normalized in languageNames) return languageNames[normalized];
+  return language.charAt(0).toUpperCase() + language.slice(1);
 }
 
 function CopyButton({
