@@ -6,7 +6,11 @@ import { defineCollections, defineDocs } from "fumadocs-mdx/macro";
 import { isValidElement, type ReactNode } from "react";
 import { i18n } from "@/lib/i18n";
 import { blogPageSchema } from "./blog";
-import { docusaurusFrontmatterPlugin, docusaurusPageSchema } from "./docusaurus";
+import {
+  docusaurusFrontmatterPlugin,
+  docusaurusPageSchema,
+  docusaurusSidebarLabelPlugin,
+} from "./docusaurus";
 import { resolveIconifyIcon } from "./iconify";
 import { docsRoute } from "./shared";
 
@@ -32,7 +36,7 @@ export const source = loader({
   source: docs.toFumadocsSource(),
   i18n,
   icon: resolveIconifyIcon,
-  plugins: [docusaurusFrontmatterPlugin],
+  plugins: [docusaurusFrontmatterPlugin, docusaurusSidebarLabelPlugin],
   slugs(_file, next) {
     const slugs = next();
     if (slugs.at(-1)?.toLowerCase() === "readme") slugs.pop();

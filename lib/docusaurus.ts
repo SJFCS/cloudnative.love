@@ -26,7 +26,7 @@ export const docusaurusPageSchema = pageSchema.extend({
   authors: z.array(docusaurusAuthorSchema).optional(),
   image: z.string().optional(),
   pin: z.number().finite().optional(),
-  sidebar_label: z.string().optional(),
+  sidebar_label: z.string().trim().min(1).optional(),
   sidebar_position: z.number().optional(),
   displayed_sidebar: z.string().optional(),
   hide_table_of_contents: z.boolean().optional(),
@@ -53,6 +53,10 @@ export const docusaurusFrontmatterPlugin = {
       }
     }
   },
+} satisfies LoaderPlugin;
+
+export const docusaurusSidebarLabelPlugin = {
+  name: "docusaurus:sidebar-label",
   transformPageTree: {
     file(node, filePath) {
       if (!filePath) return node;
@@ -60,12 +64,9 @@ export const docusaurusFrontmatterPlugin = {
       const file = this.storage.read(filePath);
       if (file?.format !== "page") return node;
 
-      const data = file.data as {
-        sidebar_label?: unknown;
-        frontmatter?: { sidebar_label?: unknown };
-      };
-      const label = data.frontmatter?.sidebar_label ?? data.sidebar_label;
-      if (typeof label === "string") node.name = label;
+      if ("sidebar_label" in file.data && typeof file.data.sidebar_label === "string") {
+        node.name = file.data.sidebar_label;
+      }
 
       return node;
     },
