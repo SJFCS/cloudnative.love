@@ -13,7 +13,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
 } from "lucide-react";
-import { createContext, type ReactNode, use, useRef, useState } from "react";
+import { createContext, type ReactNode, use, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { CopyButton, formatLanguage } from "../codeblock";
 import { FilePreviewContext } from "./context";
@@ -58,6 +58,10 @@ export function FileExplorer({
   const [selected, setSelected] = useState(() => defaultValue ?? files[0] ?? "");
   const [sidebarOpen, setSidebarOpen] = useState(() => resolveOpen(defaultOpen));
   const tree = buildTree(files);
+
+  useEffect(() => {
+    setSidebarOpen(resolveOpen(defaultOpen));
+  }, [defaultOpen]);
 
   return (
     <ExplorerContext.Provider value={{ selected, select: setSelected }}>

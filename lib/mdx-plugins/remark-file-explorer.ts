@@ -1,5 +1,5 @@
 import { parseCodeBlockAttributes } from "fumadocs-core/mdx-plugins";
-import { getContentConfig } from "../content-config";
+import { getContentConfig, getContentConfigPath } from "../content-config";
 
 interface MdastNode {
   type: string;
@@ -12,6 +12,14 @@ interface MdastNode {
 
 interface ParentNode extends MdastNode {
   children: MdastNode[];
+}
+
+interface MdxFile {
+  data?: {
+    _compiler?: {
+      addDependency?: (file: string) => void;
+    };
+  };
 }
 
 interface JsxAttribute {
@@ -38,7 +46,9 @@ interface FileGroup {
 }
 
 export function remarkFileExplorer() {
-  return (tree: unknown) => {
+  return (tree: unknown, file: MdxFile) => {
+    file.data?._compiler?.addDependency?.(getContentConfigPath());
+
     if (isParent(tree)) {
       transformChildren(tree, getContentConfig().fileExplorer.sidebarOpen);
     }
