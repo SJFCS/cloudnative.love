@@ -84,7 +84,7 @@
 [tasks."format:markdown"]
   description = "Format Markdown"
   run = [
-    "git ls-files -z --cached --others --exclude-standard -- '*.md' | xargs -0 -n 50 biome format --write",
+    "git ls-files -z --cached --others --exclude-standard -- '*.md' | xargs -0 -n 50 prettier --write",
     "git ls-files -z --cached --others --exclude-standard -- '*.md' | xargs -0 -n 50 zhfmt",
     "git ls-files -z --cached --others --exclude-standard -- '*.md' | xargs -0 -n 50 markdownlint-cli2 --fix",
   ]

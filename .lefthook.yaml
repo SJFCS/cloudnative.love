@@ -49,8 +49,9 @@ pre-commit:
         parallel: true
         jobs:
           # ------------------------------------------------------
-          # JavaScript / TypeScript / CSS / JSON / YAML / Markdown / MDX(biom2.7)
+          # JavaScript / TypeScript / CSS / JSON / YAML
           # ------------------------------------------------------
+          # Markdown(不支持元数据的 yaml 数组格式化) / MDX(biom2.7)
           - name: biome
             glob: "*.{js,jsx,ts,tsx,mjs,cjs,css,scss,json,jsonc,yaml,yml}"
             stage_fixed: true
@@ -90,46 +91,24 @@ pre-commit:
           #     fi
 
           # ------------------------------------------------------
-          # MDX
+          # Markdown/MDX
           # ------------------------------------------------------
           - name: mdx
-            glob: "*.mdx"
+            glob: "*.{md,mdx}"
             group:
               jobs:
-                - name: mdx-format
+                - name: format
                   stage_fixed: true
                   run: mise exec -- prettier --write {staged_files}
                 - name: zhfmt
                   stage_fixed: true
                   run: mise exec -- zhfmt {staged_files}
-                - name: markdown-vale
-                  run: mise exec -- vale --no-global {staged_files}
-                - name: markdown-linkcheck
-                  interactive: true
-                  run: mise exec -- lychee --config .lychee.toml --suggest {staged_files}
-
-          # ------------------------------------------------------
-          # Markdown
-          # ------------------------------------------------------
-          - name: markdown
-            glob: "*.md"
-            group:
-              jobs:
-                - name: markdown-format
-                  stage_fixed: true
-                  run: mise exec -- biome check --write --reporter=concise --error-on-warnings {staged_files}
-
-                - name: zhfmt
-                  stage_fixed: true
-                  run: mise exec -- zhfmt {staged_files}
-
-                - name: markdown-lint
+                - name: markdown-lint # 仅支持 md
+                  glob: "*.md"
                   stage_fixed: true
                   run: mise exec -- markdownlint-cli2 --fix {staged_files}
-
                 - name: markdown-vale
                   run: mise exec -- vale --no-global {staged_files}
-
                 - name: markdown-linkcheck
                   interactive: true
                   run: mise exec -- lychee --config .lychee.toml --suggest {staged_files}
