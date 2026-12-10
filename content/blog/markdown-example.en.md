@@ -1,10 +1,10 @@
 ---
-
 title: Markdown Example Post
 description: A plain Markdown blog example that does not depend on MDX components.
 date: 2026-12-10
 tags: [Markdown, Example]
-authors: [cloudnative]
+authors:
+  - name: CloudNative Love
 ---
 
 This is a plain Markdown example that verifies `.md` files in `content/blog` can participate in the blog list, tags, and article rendering just like `.mdx` files.
@@ -91,7 +91,8 @@ title: Markdown Example Post
 description: A plain Markdown example.
 date: 2026-12-10
 tags: [Markdown, Example]
-authors: [cloudnative]
+authors:
+  - name: CloudNative Love
 ---
 ```
 

@@ -1,7 +1,14 @@
-import { Image } from "fumadocs-core/framework";
+import { Image, type ImageProps } from "fumadocs-core/framework";
 import Link from "fumadocs-core/link";
 import type { TOCItemType } from "fumadocs-core/toc";
-import { ChevronLeftIcon, ChevronRightIcon, CornerLeftUpIcon, TagIcon } from "lucide-react";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CornerLeftUpIcon,
+  PinIcon,
+  TagIcon,
+} from "lucide-react";
+import NextImage from "next/image";
 import type { ComponentProps, ReactNode } from "react";
 import type { BlogAuthor, BlogPost, BlogTag } from "../../lib/blog";
 import { cn } from "../../lib/cn";
@@ -9,6 +16,31 @@ import { TOCProvider } from "../toc";
 import { BlogPanel } from "./panel";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+
+type BlogImageProps = ImageProps & {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
+function BlogImage({ src, alt, width, height, loading = "lazy", ...props }: BlogImageProps) {
+  if (/^(?:https?:)?\/\//.test(src)) {
+    return (
+      <NextImage
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={loading}
+        unoptimized
+        {...props}
+      />
+    );
+  }
+
+  return <Image src={src} alt={alt} width={width} height={height} loading={loading} {...props} />;
+}
 
 export function BlogCards({
   posts,
@@ -34,7 +66,7 @@ export function BlogCard({ post }: { post: BlogPost }) {
       className="group flex flex-col overflow-hidden rounded-2xl border bg-fd-card shadow-sm transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
     >
       {post.image && (
-        <Image
+        <BlogImage
           src={post.image}
           alt=""
           width={1200}
@@ -44,13 +76,16 @@ export function BlogCard({ post }: { post: BlogPost }) {
         />
       )}
       <div className="flex flex-1 flex-col p-4">
-        <p className="font-medium">{post.title}</p>
+        <div className="flex items-start justify-between gap-2">
+          <p className="font-medium">{post.title}</p>
+          <BlogPinBadge pin={post.pin} locale={post.locale} className="shrink-0" />
+        </div>
         <p className="text-sm text-fd-muted-foreground empty:hidden">{post.description}</p>
         <div className="mt-auto flex flex-row items-center pt-4">
           {post.authors.map(
             (author) =>
               author.image && (
-                <Image
+                <BlogImage
                   key={author.name}
                   src={author.image}
                   alt={author.name}
@@ -65,6 +100,31 @@ export function BlogCard({ post }: { post: BlogPost }) {
         </div>
       </div>
     </Link>
+  );
+}
+
+export function BlogPinBadge({
+  pin,
+  locale = "en",
+  className,
+  ...props
+}: ComponentProps<"span"> & { pin?: number; locale?: string }) {
+  if (pin === undefined) return;
+  const label = locale === "zh" ? "置顶" : "Pinned";
+
+  return (
+    <span
+      {...props}
+      role="img"
+      aria-label={label}
+      title={label}
+      className={cn(
+        "inline-flex size-5 items-center justify-center rounded-full bg-fd-primary/10 text-fd-primary",
+        className,
+      )}
+    >
+      <PinIcon className="size-3 fill-current" aria-hidden="true" />
+    </span>
   );
 }
 
@@ -142,7 +202,7 @@ export function BlogAuthors({
         const content = (
           <>
             {author.image && (
-              <Image
+              <BlogImage
                 src={author.image}
                 alt=""
                 width={28}

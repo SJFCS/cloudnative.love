@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { BlogCards, BlogHeader, BlogTitle } from "@/components/blog";
 import { getPosts, getTagPosts, getTags } from "@/lib/blog";
 import { i18n } from "@/lib/i18n";
-import { blogAuthors, blogSource } from "@/lib/source";
+import { blogSource, getBlogAuthorRegistry } from "@/lib/source";
 
 export function generateStaticParams() {
   return i18n.languages.flatMap((lang) =>
-    getTags(getPosts(blogSource.getPages(lang), blogAuthors)).map((tag) => ({
+    getTags(getPosts(blogSource.getPages(lang), getBlogAuthorRegistry())).map((tag) => ({
       lang,
       tag: tag.slug,
     })),
@@ -18,7 +18,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[lang]/blog/tags/[tag]">): Promise<Metadata> {
   const { lang, tag } = await params;
-  const result = getTagPosts(getPosts(blogSource.getPages(lang), blogAuthors), tag);
+  const result = getTagPosts(getPosts(blogSource.getPages(lang), getBlogAuthorRegistry()), tag);
   if (!result) notFound();
 
   return {
@@ -32,7 +32,7 @@ export async function generateMetadata({
 
 export default async function Page({ params }: PageProps<"/[lang]/blog/tags/[tag]">) {
   const { lang, tag } = await params;
-  const result = getTagPosts(getPosts(blogSource.getPages(lang), blogAuthors), tag);
+  const result = getTagPosts(getPosts(blogSource.getPages(lang), getBlogAuthorRegistry()), tag);
   if (!result) notFound();
 
   return (

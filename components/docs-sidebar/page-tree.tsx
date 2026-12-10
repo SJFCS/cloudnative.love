@@ -16,6 +16,8 @@ interface RendererContextValue extends Partial<SidebarPageTreeComponents> {
   components: InternalComponents;
 }
 
+type RootWithStableId = PageTree.Root & { $stableId?: string };
+
 const RendererContext = createContext<RendererContextValue | null>(null);
 
 export type InternalComponents = Pick<
@@ -130,8 +132,10 @@ export function SidebarPageTree({
 }: {
   components: InternalComponents;
 } & Partial<SidebarPageTreeComponents>) {
-  const { root } = useTreeContext();
+  const { root, full } = useTreeContext();
   const pathname = usePathname();
+  const stableRootId =
+    root === full ? ((full as RootWithStableId).$stableId ?? root.$id) : root.$id;
 
   return (
     <RendererContext
@@ -140,7 +144,7 @@ export function SidebarPageTree({
         [Folder, Item, Separator, pathname, components],
       )}
     >
-      <Fragment key={root.$id}>{renderList(root.children)}</Fragment>
+      <Fragment key={stableRootId}>{renderList(root.children)}</Fragment>
     </RendererContext>
   );
 }

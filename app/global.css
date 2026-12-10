@@ -24,6 +24,40 @@ html {
   display: none;
 }
 
+@keyframes brand-wordmark-flow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.brand-wordmark {
+  background-image: linear-gradient(
+    100deg,
+    #2d6dff 0%,
+    #35c9ff 28%,
+    #7a68ff 55%,
+    #2d6dff 80%,
+    #35c9ff 100%
+  );
+  background-size: 280% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: brand-wordmark-flow 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-wordmark {
+    animation: none;
+    background-position: 50% 50%;
+  }
+}
+
 [data-theme-choice="light"] .theme-cycle-icon-light,
 [data-theme-choice="dark"] .theme-cycle-icon-dark,
 [data-theme-choice="system"] .theme-cycle-icon-system {

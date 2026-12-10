@@ -3,7 +3,8 @@ title: How to Add a Blog Post
 description: A copyable example covering frontmatter, tags, and the writing workflow.
 date: 2026-12-09
 tags: [Guide, Fumadocs]
-authors: [cloudnative]
+authors:
+  - name: CloudNative Love
 ---
 
 This post is both an example and the writing guide for this site. Copy the structure below when you add a new article.
@@ -28,7 +29,7 @@ The filename becomes the post URL. For example, `my-post.mdx` is served at `/blo
 | `description` | No       | Summary shown on cards and in the post header    |
 | `date`        | No       | Publish date, used to sort posts newest first    |
 | `tags`        | No       | Tag list, each tag gets its own page             |
-| `authors`     | No       | Author key from `blogAuthors` in `lib/source.ts` |
+| `authors`     | No       | Author object list; defaults to `defaultAuthors` |
 | `image`       | No       | Cover image URL                                  |
 
 Example:
@@ -39,9 +40,28 @@ title: A Kubernetes troubleshooting note
 description: How an alert turned into a root cause.
 date: 2026-12-11
 tags: [Kubernetes, Troubleshooting]
-authors: [cloudnative]
+authors:
+  - name: CloudNative Love
 ---
 ```
+
+## Default author
+
+Posts without `authors` use the top-level `defaultAuthors` array in `content/authors.yaml`:
+
+```yaml
+defaultAuthors:
+  - name: CloudNative Love
+  - name: Joel Marcey
+
+authors:
+  - name: CloudNative Love
+    title: Maintainer
+  - name: Joel Marcey
+    title: Co-creator of Docusaurus 1
+```
+
+Every `name` in the array must match a full name under `authors`; multiple default authors are supported.
 
 ## Writing conventions
 

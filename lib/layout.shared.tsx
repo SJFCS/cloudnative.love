@@ -1,6 +1,7 @@
 import { zhCN } from "@fumadocs/language/zh-cn";
 import { uiTranslations } from "fumadocs-ui/i18n";
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
+import { BrandMark } from "@/components/brand-mark";
 import { ThemeCycleButton } from "@/components/theme-cycle-button";
 import { i18n } from "@/lib/i18n";
 import { appName, docsRoute, gitConfig } from "./shared";
@@ -12,8 +13,12 @@ export function baseOptions(locale: string = i18n.defaultLanguage): BaseLayoutPr
 
   return {
     nav: {
-      // JSX supported
-      title: appName,
+      title: (
+        <span className="inline-flex items-center gap-2.5 whitespace-nowrap text-fd-foreground">
+          <BrandMark className="size-8 shrink-0" />
+          <span className="brand-wordmark">{appName}</span>
+        </span>
+      ),
       url: locale === i18n.defaultLanguage ? "/" : `/${locale}`,
     },
     links: [

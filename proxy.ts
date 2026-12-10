@@ -17,9 +17,14 @@ const markdownRewrites = i18n.languages.map((locale) => {
     .rewrite;
 });
 
+function isPublicAsset(pathname: string) {
+  return pathname.startsWith("/brand/") || pathname === "/icon.svg";
+}
+
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
 
+  if (isPublicAsset(pathname)) return NextResponse.next();
   if (/\.(md|txt)$/.test(pathname)) return NextResponse.next();
 
   // files like `/docs/page.md` are served by the rewrites of the Next.js config

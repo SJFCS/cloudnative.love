@@ -1,16 +1,9 @@
 import { createGetUrl, type Page } from "fumadocs-core/source";
-import { pageSchema } from "fumadocs-core/source/schema";
-import { z } from "zod";
+import type { z } from "zod";
+import { docusaurusPageSchema } from "./docusaurus";
+import { i18n } from "./i18n";
 
-export const blogPageSchema = pageSchema.extend({
-  /** publish date, posts are sorted by it */
-  date: z.iso.date().or(z.date()).optional(),
-  tags: z.array(z.string()).optional(),
-  /** keys of the authors passed to `getPosts()` */
-  authors: z.array(z.string()).optional(),
-  /** cover image URL */
-  image: z.string().optional(),
-});
+export const blogPageSchema = docusaurusPageSchema;
 
 export interface BlogAuthor {
   name: string;
@@ -20,6 +13,26 @@ export interface BlogAuthor {
   url?: string;
   /** avatar URL */
   image?: string;
+}
+
+export interface BlogAuthorRegistry {
+  byName: Record<string, BlogAuthor>;
+  defaultAuthors: BlogAuthor[];
+}
+
+function resolveAuthors(
+  entries: z.output<typeof blogPageSchema>["authors"],
+  registry: BlogAuthorRegistry,
+): BlogAuthor[] {
+  return (entries ?? []).map((entry) => {
+    const author = registry.byName[entry.name] ?? registry.byName[entry.name.toLowerCase()];
+    return {
+      name: entry.name,
+      title: entry.title ?? author?.title,
+      url: entry.url ?? author?.url,
+      image: entry.image ?? entry.image_url ?? author?.image,
+    };
+  });
 }
 
 export interface BlogTag {
@@ -33,23 +46,22 @@ export interface BlogTag {
 
 export interface BlogPost {
   url: string;
+  locale?: string;
   title: string;
   description?: string;
   date?: Date;
   /** cover image URL */
   image?: string;
+  /** pinned posts come first, lower values have higher priority */
+  pin?: number;
   tags: BlogTag[];
   authors: BlogAuthor[];
 }
 
 type BlogPage = Pick<Page<undefined, z.output<typeof blogPageSchema>>, "url" | "locale" | "data">;
 
-/**
- * URL of blog routes, like `getBlogUrl(['tags'], locale)` for the tags page.
- *
- * With i18n, pass your config to it: `createGetUrl('/blog', i18n)`.
- */
-export const getBlogUrl = createGetUrl("/blog");
+/** URL of blog routes, like `getBlogUrl(['tags'], locale)` for the tags page. */
+export const getBlogUrl = createGetUrl("/blog", i18n);
 
 /** lowercase, whitespace replaced by `-` */
 export function tagSlug(tag: string): string {
@@ -57,34 +69,49 @@ export function tagSlug(tag: string): string {
 }
 
 /**
- * Posts of blog pages, newest first, undated posts on top.
+ * Posts of blog pages: pinned posts first by ascending priority, then newest first.
  *
- * @param authors - authors by their keys in frontmatter, unknown keys are shown as names
+ * @param authorRegistry - author lookup by name and the default author list
  */
-export function getPosts(pages: BlogPage[], authors: Record<string, BlogAuthor> = {}): BlogPost[] {
+export function getPosts(
+  pages: BlogPage[],
+  authorRegistry: BlogAuthorRegistry = { byName: {}, defaultAuthors: [] },
+): BlogPost[] {
   const posts: BlogPost[] = [];
 
   for (const { url, locale, data } of pages) {
+    const postAuthors = data.authors?.length
+      ? resolveAuthors(data.authors, authorRegistry)
+      : authorRegistry.defaultAuthors;
     const post: BlogPost = {
       url,
+      locale,
       title: data.title,
       description: data.description,
       date: data.date === undefined ? undefined : new Date(data.date),
       image: data.image,
+      pin: data.pin,
       tags: [],
-      authors: [],
+      authors: postAuthors,
     };
 
     for (const name of data.tags ?? []) {
       const slug = tagSlug(name);
       post.tags.push({ name, slug, url: getBlogUrl(["tags", slug], locale) });
     }
-    for (const id of data.authors ?? []) post.authors.push(authors[id] ?? { name: id });
     posts.push(post);
   }
 
   const now = Date.now();
-  return posts.sort((a, b) => (b.date?.getTime() ?? now) - (a.date?.getTime() ?? now));
+  return posts.sort((a, b) => {
+    if (a.pin !== undefined || b.pin !== undefined) {
+      if (a.pin === undefined) return 1;
+      if (b.pin === undefined) return -1;
+      if (a.pin !== b.pin) return a.pin - b.pin;
+    }
+
+    return (b.date?.getTime() ?? now) - (a.date?.getTime() ?? now);
+  });
 }
 
 /** the post of `url`, and the posts published right after (`newer`) and before (`older`) it */
@@ -92,11 +119,15 @@ export function findPost(
   posts: BlogPost[],
   url: string,
 ): { post: BlogPost; newer?: BlogPost; older?: BlogPost } | undefined {
-  const index = posts.findIndex((post) => post.url === url);
-  const post = posts[index];
+  const now = Date.now();
+  const chronological = [...posts].sort(
+    (a, b) => (b.date?.getTime() ?? now) - (a.date?.getTime() ?? now),
+  );
+  const index = chronological.findIndex((post) => post.url === url);
+  const post = chronological[index];
   if (!post) return;
 
-  return { post, newer: posts[index - 1], older: posts[index + 1] };
+  return { post, newer: chronological[index - 1], older: chronological[index + 1] };
 }
 
 /** tags of posts with their number of posts, most used first */

@@ -3,7 +3,8 @@ title: 如何添加一篇博客文章
 description: 从 frontmatter 到标签页，一篇可以直接复制的写作示例。
 date: 2026-12-09
 tags: [指南, Fumadocs]
-authors: [cloudnative]
+authors:
+  - name: CloudNative Love
 ---
 
 这篇文章既是一篇示例，也是本站的博客写作说明。新建文章时，可以直接复制下面的结构。
@@ -22,14 +23,14 @@ content/blog/
 
 ## Frontmatter 字段
 
-| 字段          | 必填 | 说明                                              |
-| ------------- | ---- | ------------------------------------------------- |
-| `title`       | 是   | 文章标题                                          |
-| `description` | 否   | 卡片和文章头部的摘要                              |
-| `date`        | 否   | 发布日期，文章按它从新到旧排序                    |
-| `tags`        | 否   | 标签数组，每个标签自动生成标签页                  |
-| `authors`     | 否   | 作者 key，对应 `lib/source.ts` 中的 `blogAuthors` |
-| `image`       | 否   | 封面图 URL                                        |
+| 字段          | 必填 | 说明                                      |
+| ------------- | ---- | ----------------------------------------- |
+| `title`       | 是   | 文章标题                                  |
+| `description` | 否   | 卡片和文章头部的摘要                      |
+| `date`        | 否   | 发布日期，文章按它从新到旧排序            |
+| `tags`        | 否   | 标签数组，每个标签自动生成标签页          |
+| `authors`     | 否   | 作者对象数组；不写时使用 `defaultAuthors` |
+| `image`       | 否   | 封面图 URL                                |
 
 示例：
 
@@ -39,9 +40,28 @@ title: 一次 Kubernetes 排障记录
 description: 从告警到定位问题的完整过程。
 date: 2026-12-11
 tags: [Kubernetes, 排障]
-authors: [cloudnative]
+authors:
+  - name: CloudNative Love
 ---
 ```
+
+## 默认作者
+
+没有设置 `authors` 的文章会使用 `content/authors.yaml` 顶层的 `defaultAuthors` 数组：
+
+```yaml
+defaultAuthors:
+  - name: CloudNative Love
+  - name: Joel Marcey
+
+authors:
+  - name: CloudNative Love
+    title: Maintainer
+  - name: Joel Marcey
+    title: Co-creator of Docusaurus 1
+```
+
+数组中的每个 `name` 都必须对应 `authors` 中的某个完整姓名；可以配置多个默认作者。
 
 ## 写作建议
 

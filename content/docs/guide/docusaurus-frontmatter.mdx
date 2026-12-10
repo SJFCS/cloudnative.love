@@ -1,0 +1,69 @@
+---
+title: Docusaurus frontmatter 兼容性
+description: auto
+icon: "streamline-ultimate-color:space-rocket-earth"
+
+date: 2021-09-13T10:00
+tags: [hello, docusaurus-v2]
+pin: 1
+sidebar_label: Docusaurus 字段
+sidebar_position: 2
+displayed_sidebar: tutorial-sidebar
+hide_table_of_contents: true
+authors:
+  - name: Joel Marcey
+    title: Co-creator of Docusaurus 1
+    url: https://github.com/JoelMarcey
+    image_url: https://github.com/JoelMarcey.png
+  - name: Sébastien Lorber
+    title: Docusaurus maintainer
+    url: https://sebastienlorber.com
+    image_url: https://github.com/slorber.png
+---
+
+本页的 frontmatter 同时包含 Docusaurus 常用字段，用来验证兼容层。你现在看到的左侧名称来自
+`sidebar_label`，而页面右侧目录已通过 `hide_table_of_contents` 关闭。
+
+## 字段映射
+
+| 字段                                                   | 行为                                                       |
+| ------------------------------------------------------ | ---------------------------------------------------------- |
+| `title`、`description`、`icon`、`full`、`staticParams` | Fumadocs 原生字段                                          |
+| `date`、`tags`、`authors`、`image`                     | 可解析；博客页面会用于排序、标签、作者和封面               |
+| `authors` 对象                                         | 支持 `name`、`title`、`url`、`image_url`，并映射到博客作者 |
+| `sidebar_label`                                        | 覆盖侧边栏页面名称                                         |
+| `hide_table_of_contents`                               | 同时关闭桌面目录和移动端目录弹层                           |
+| `sidebar_position`                                     | 保留字段；实际顺序仍由 `meta.json` 的 `pages` 决定         |
+| `displayed_sidebar`                                    | 保留字段；多侧边栏由项目布局自行决定                       |
+| `pin`                                                  | 博客置顶优先级；数字越小越靠前，文档中不生效               |
+
+## description 模式
+
+| 写法                | 行为                                                |
+| ------------------- | --------------------------------------------------- |
+| `description: auto` | 自动截取第一个 `##` 标题之前的正文，最长 160 个字符 |
+| 不设置              | 不生成摘要，也不输出页面 description metadata       |
+| 其他字符串          | 原样作为摘要和 metadata description                 |
+
+## 示例
+
+```yaml
+---
+title: demo
+description: 关于此页的简短描述
+date: 2021-09-13T10:00
+tags: [hello, docusaurus-v2]
+pin: 1
+sidebar_label: Docusaurus 字段
+sidebar_position: 2
+displayed_sidebar: tutorial-sidebar
+hide_table_of_contents: true
+authors:
+  - name: Joel Marcey
+    title: Co-creator of Docusaurus 1
+    url: https://github.com/JoelMarcey
+    image_url: https://github.com/JoelMarcey.png
+---
+```
+
+`<!-- truncate -->` 是 Docusaurus 的摘要截断标记，Fumadocs 不会识别它。博客请使用 `description` 字段。

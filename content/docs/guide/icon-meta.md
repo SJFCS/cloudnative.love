@@ -1,5 +1,4 @@
 ---
-
 title: 图标元数据
 description: 使用 Iconify 图标 ID 设置页面图标
 icon: "catppuccin:folder-kubernetes"
@@ -22,16 +21,10 @@ Iconify 的 ID 格式是 `图标集:图标名`。不同图标集的命名不同�
 
 可以在 [Iconify 图标搜索](https://icon-sets.iconify.design/?query=k8s) 中搜索，然后复制图标详情页上的完整 ID。
 
-## 静态打包
+## 在线渲染
 
-本站使用 `@iconify/react/offline`，不会在运行时请求 Iconify API。图标数据通过 `@iconify-icons/*` 中的单个模块导入，并由 `lib/iconify.tsx` 注册：
+文档图标支持任意 Iconify 图标集的完整 ID，不需要安装图标集、生成文件或维护白名单。
 
-```tsx
-import catppuccinFolderKubernetes from "@iconify-icons/catppuccin/folder-kubernetes";
+页面在服务端按需请求 Iconify 的 SVG，并直接内联到首屏 HTML；不会写入项目目录。图标会在当前服务进程内缓存，刷新页面时无需重新请求，也不会出现图标消失后再出现的情况。
 
-export const iconifyIcons = {
-  "catppuccin:folder-kubernetes": catppuccinFolderKubernetes,
-};
-```
-
-只有注册并被打包引用的图标会进入构建产物。要新增图标，先复制 Iconify ID，再安装对应图标集并添加到 `lib/iconify.tsx`。未注册的 ID 不会远程加载，会输出警告并显示为空。
+开发时直接使用 `pnpm dev` 启动 Next.js。Next 的文件监听会触发页面刷新，Fumadocs 会重新生成导航树并读取最新 frontmatter。因此保存 Markdown 后图标会直接更新，不需要手动刷新或重启开发服务器。

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { BlogCards, BlogDescription, BlogHeader, BlogTitle } from "@/components/blog";
 import { getBlogUrl, getPosts } from "@/lib/blog";
 import { i18n } from "@/lib/i18n";
-import { blogAuthors, blogSource } from "@/lib/source";
+import { blogSource, getBlogAuthorRegistry } from "@/lib/source";
 
 export function generateStaticParams() {
   return i18n.languages.map((lang) => ({ lang }));
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog">): P
 
 export default async function Page({ params }: PageProps<"/[lang]/blog">) {
   const { lang } = await params;
-  const posts = getPosts(blogSource.getPages(lang), blogAuthors);
+  const posts = getPosts(blogSource.getPages(lang), getBlogAuthorRegistry());
   const copy =
     lang === "zh"
       ? {

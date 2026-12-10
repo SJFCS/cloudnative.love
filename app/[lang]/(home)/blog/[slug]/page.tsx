@@ -9,13 +9,14 @@ import {
   BlogDescription,
   BlogHeader,
   BlogPage,
+  BlogPinBadge,
   BlogPostNav,
   BlogTags,
   BlogTitle,
 } from "@/components/blog";
 import { createRelativeCard, getMDXComponents } from "@/components/mdx";
 import { findPost, getBlogUrl, getPosts } from "@/lib/blog";
-import { blogAuthors, blogSource } from "@/lib/source";
+import { blogSource, getBlogAuthorRegistry } from "@/lib/source";
 
 export async function generateStaticParams() {
   return blogSource.generateParams().map(({ lang, slug }) => ({
@@ -48,7 +49,8 @@ export async function generateMetadata({
 export default async function Page({ params }: PageProps<"/[lang]/blog/[slug]">) {
   const { lang, slug } = await params;
   const page = blogSource.getPage([slug], lang);
-  const found = page && findPost(getPosts(blogSource.getPages(lang), blogAuthors), page.url);
+  const found =
+    page && findPost(getPosts(blogSource.getPages(lang), getBlogAuthorRegistry()), page.url);
   if (!page || !found) notFound();
 
   const { post, newer, older } = found;
@@ -56,10 +58,13 @@ export default async function Page({ params }: PageProps<"/[lang]/blog/[slug]">)
   const backLabel = lang === "zh" ? "返回博客" : "Back to Blog";
 
   return (
-    <BlogPage toc={toc}>
+    <BlogPage toc={page.data.hide_table_of_contents ? undefined : toc}>
       <BlogHeader>
         <BlogBackLink href={getBlogUrl([], lang)}>{backLabel}</BlogBackLink>
-        <BlogTitle>{post.title}</BlogTitle>
+        <div className="flex w-full items-start justify-between gap-3">
+          <BlogTitle>{post.title}</BlogTitle>
+          <BlogPinBadge pin={post.pin} locale={lang} className="mt-1 shrink-0" />
+        </div>
         <BlogDescription>{post.description}</BlogDescription>
         <BlogAuthors authors={post.authors} />
         <BlogTags tags={post.tags} />

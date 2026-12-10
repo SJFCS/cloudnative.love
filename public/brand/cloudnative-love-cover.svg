@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">CloudNative Love</title>
+  <desc id="desc">A modern dark technology cover with an abstract cloud-native network and an indigo-to-cyan gradient.</desc>
+
+  <defs>
+    <linearGradient id="background" x1="72" y1="30" x2="1118" y2="604" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#070A18"/>
+      <stop offset="0.52" stop-color="#090D20"/>
+      <stop offset="1" stop-color="#050711"/>
+    </linearGradient>
+
+    <linearGradient id="accent" x1="693" y1="158" x2="1030" y2="475" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#69E7FF"/>
+      <stop offset="0.5" stop-color="#6D8BFF"/>
+      <stop offset="1" stop-color="#B06CFF"/>
+    </linearGradient>
+
+    <linearGradient id="wordmark" x1="88" y1="337" x2="590" y2="337" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#69E7FF">
+        <animate attributeName="stop-color" values="#69E7FF;#6D8BFF;#B06CFF;#69E7FF" dur="7s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="0.5" stop-color="#6D8BFF">
+        <animate attributeName="stop-color" values="#6D8BFF;#B06CFF;#69E7FF;#6D8BFF" dur="7s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="1" stop-color="#B06CFF">
+        <animate attributeName="stop-color" values="#B06CFF;#69E7FF;#6D8BFF;#B06CFF" dur="7s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+
+    <linearGradient id="mark-gradient" x1="88" y1="78" x2="136" y2="126" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#69E7FF">
+        <animate attributeName="stop-color" values="#69E7FF;#6D8BFF;#B06CFF;#69E7FF" dur="7s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="0.5" stop-color="#6D8BFF">
+        <animate attributeName="stop-color" values="#6D8BFF;#B06CFF;#69E7FF;#6D8BFF" dur="7s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="1" stop-color="#B06CFF">
+        <animate attributeName="stop-color" values="#B06CFF;#69E7FF;#6D8BFF;#B06CFF" dur="7s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+
+    <linearGradient id="heart-gradient" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FF86B9"/>
+      <stop offset="1" stop-color="#FFB38A"/>
+    </linearGradient>
+
+    <radialGradient id="cyanGlow" cx="0" cy="0" r="1" gradientTransform="translate(920 238) rotate(90) scale(265 330)">
+      <stop stop-color="#42D9FF" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#42D9FF" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="violetGlow" cx="0" cy="0" r="1" gradientTransform="translate(1040 480) rotate(-132) scale(330 430)">
+      <stop stop-color="#8B5CFF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#8B5CFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+      <path d="M 42 0 L 0 0 0 42" stroke="#9CAEFF" stroke-opacity="0.075" stroke-width="1"/>
+    </pattern>
+
+    <clipPath id="frame">
+      <rect x="1" y="1" width="1198" height="628" rx="35"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="630" fill="url(#background)"/>
+    <rect width="1200" height="630" fill="url(#grid)"/>
+    <ellipse cx="920" cy="238" rx="330" ry="265" fill="url(#cyanGlow)"/>
+    <ellipse cx="1040" cy="480" rx="430" ry="330" fill="url(#violetGlow)"/>
+
+    <path d="M0 498C196 414 310 458 482 419C666 377 759 261 930 260C1060 259 1134 315 1200 346V630H0V498Z" fill="#070A17" fill-opacity="0.62"/>
+
+    <g opacity="0.2" stroke="url(#accent)" stroke-width="1">
+      <path d="M755 96H1085"/>
+      <path d="M847 145H1200"/>
+      <path d="M705 540H1035"/>
+      <path d="M980 60V548"/>
+    </g>
+
+    <g opacity="0.5">
+      <circle cx="906" cy="310" r="218" stroke="url(#accent)" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="2 10"/>
+      <circle cx="906" cy="310" r="163" stroke="url(#accent)" stroke-opacity="0.32" stroke-width="1"/>
+      <circle cx="906" cy="310" r="118" stroke="url(#accent)" stroke-opacity="0.12" stroke-width="1"/>
+    </g>
+
+    <g opacity="0.28" stroke="url(#accent)" stroke-width="1.5">
+      <path d="M713 338L803 194L1008 252L1024 432L861 486L713 338Z"/>
+      <path d="M803 194L906 310L713 338"/>
+      <path d="M1008 252L906 310L1024 432"/>
+      <path d="M861 486L906 310"/>
+    </g>
+
+    <g>
+      <circle cx="906" cy="310" r="13" fill="#E9FBFF"/>
+      <circle cx="906" cy="310" r="30" fill="#65E1FF" fill-opacity="0.18"/>
+      <circle cx="803" cy="194" r="8" fill="#67E8FF"/>
+      <circle cx="1008" cy="252" r="8" fill="#8D8CFF"/>
+      <circle cx="1024" cy="432" r="8" fill="#BD76FF"/>
+      <circle cx="861" cy="486" r="8" fill="#727FFF"/>
+      <circle cx="713" cy="338" r="8" fill="#56D7FF"/>
+    </g>
+
+    <g fill="#C8F5FF">
+      <circle cx="803" cy="194" r="2.5"/>
+      <circle cx="1008" cy="252" r="2.5"/>
+      <circle cx="1024" cy="432" r="2.5"/>
+      <circle cx="861" cy="486" r="2.5"/>
+      <circle cx="713" cy="338" r="2.5"/>
+      <circle cx="906" cy="310" r="4"/>
+    </g>
+
+    <g opacity="0.45">
+      <circle cx="906" cy="310" r="62" fill="#4F7CFF"/>
+    </g>
+
+    <g transform="translate(88 78)">
+      <rect width="48" height="48" rx="14" fill="#142B78" stroke="#8FB8FF" stroke-opacity="0.6"/>
+      <g transform="scale(1.5)">
+        <path d="M8.8 25.2C4.5 25.2 1.4 22.2 1.4 18.4C1.4 14.8 4 11.9 7.5 11.4C8.1 7 11.6 3.7 16 3.7C20.1 3.7 23.6 6.8 24.4 11C28.1 11.5 30.8 14.4 30.8 17.8C30.8 21.9 27.3 25.2 22.9 25.2H8.8Z" fill="url(#mark-gradient)"/>
+        <path d="M16 21.2C14.8 19.5 11.9 17.8 11.9 15.8C11.9 14.5 12.8 13.6 14 13.6C14.8 13.6 15.5 14 16 14.6C16.5 14 17.2 13.6 18 13.6C19.2 13.6 20.1 14.5 20.1 15.8C20.1 17.8 17.2 19.5 16 21.2Z" fill="url(#heart-gradient)"/>
+        <circle cx="26.2" cy="7.7" r="2.1" fill="#8DF5FF" fill-opacity="0.18"/>
+        <circle cx="26.2" cy="7.7" r="1.3" fill="#9DF7FF"/>
+      </g>
+    </g>
+
+    <text x="151" y="109" fill="#A8B2D8" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="650" letter-spacing="4.4">CLOUD NATIVE ENGINEERING</text>
+
+    <text x="88" y="337" fill="url(#wordmark)" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="70" font-weight="700" letter-spacing="-3.5" xml:space="preserve">cloudnative.love</text>
+
+    <rect x="90" y="384" width="72" height="2" rx="1" fill="url(#accent)"/>
+    <text x="88" y="431" fill="#A9B2D0" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="20" font-weight="420">Build. Ship. Scale.</text>
+    <text x="88" y="462" fill="#68718F" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="420">Modern infrastructure, practical engineering.</text>
+
+    <g transform="translate(88 545)">
+      <rect width="9" height="9" rx="2.5" fill="#5EE4FF"/>
+      <text x="20" y="9" fill="#98A2C4" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="550" letter-spacing="1.4">cloudnative<tspan fill="#69E7FF">.</tspan>love</text>
+      <text x="904" y="9" fill="#58607D" text-anchor="end" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="550" letter-spacing="2.2">01 / ENGINEERING NOTES</text>
+    </g>
+
+    <rect x="1" y="1" width="1198" height="628" rx="35" stroke="#8EA1FF" stroke-opacity="0.16"/>
+    <path d="M36 1H1164" stroke="url(#accent)" stroke-opacity="0.42"/>
+  </g>
+</svg>

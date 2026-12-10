@@ -1,26 +1,78 @@
-import { Icon, type IconifyIcon } from "@iconify/react/offline";
-import catppuccinFolderKubernetes from "@iconify-icons/catppuccin/folder-kubernetes";
-import catppuccinRocket from "@iconify-icons/catppuccin/rocket";
-import iconmindBookOpen from "@iconify-icons/iconmind/book-open-outline-thin";
-import iconmindServiceK8s from "@iconify-icons/iconmind/service-k8s-outline-thin";
+const iconCache = new Map<string, Promise<IconSvg | null>>();
 
-export const iconifyIcons = {
-  "catppuccin:folder-kubernetes": catppuccinFolderKubernetes,
-  "catppuccin:rocket": catppuccinRocket,
-  "iconmind:book-open-outline-thin": iconmindBookOpen,
-  "iconmind:service-k8s-outline-thin": iconmindServiceK8s,
-} satisfies Record<string, IconifyIcon>;
+interface IconSvg {
+  body: string;
+  prefix: string;
+  viewBox: string;
+}
 
-export type IconifyId = keyof typeof iconifyIcons;
+const iconFallback = (
+  <svg
+    aria-hidden="true"
+    className="inline-block shrink-0"
+    height="1em"
+    viewBox="0 0 1 1"
+    width="1em"
+  />
+);
 
 export function resolveIconifyIcon(name: string | undefined) {
   if (!name) return;
 
-  const icon = iconifyIcons[name as IconifyId];
-  if (!icon) {
-    console.warn(`[iconify] Unknown icon "${name}". Add it to lib/iconify.tsx.`);
-    return;
-  }
+  return <IconifyIcon name={name.trim().toLowerCase()} />;
+}
 
-  return <Icon icon={icon} />;
+async function IconifyIcon({ name }: { name: string }) {
+  const icon = await loadIconSvg(name);
+  if (!icon) return iconFallback;
+
+  return (
+    <svg
+      aria-hidden="true"
+      className={`iconify iconify--${icon.prefix}`}
+      height="1em"
+      role="img"
+      viewBox={icon.viewBox}
+      width="1em"
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: SVG is fetched from the trusted Iconify API
+      dangerouslySetInnerHTML={{ __html: icon.body }}
+    />
+  );
+}
+
+function loadIconSvg(name: string) {
+  const cached = iconCache.get(name);
+  if (cached) return cached;
+
+  const request = fetchIconSvg(name).then((icon) => {
+    if (!icon) iconCache.delete(name);
+    return icon;
+  });
+  iconCache.set(name, request);
+  return request;
+}
+
+async function fetchIconSvg(name: string): Promise<IconSvg | null> {
+  const [prefix, iconName, ...rest] = name.split(":");
+  if (!prefix || !iconName || rest.length > 0) return null;
+
+  try {
+    const response = await fetch(
+      `https://api.iconify.design/${encodeURIComponent(prefix)}/${encodeURIComponent(iconName)}.svg`,
+      { signal: AbortSignal.timeout(5000) },
+    );
+    if (!response.ok) return null;
+
+    const svg = await response.text();
+    const match = /^<svg\b([^>]*)>([\s\S]*)<\/svg>\s*$/.exec(svg);
+    if (!match) return null;
+
+    return {
+      body: match[2],
+      prefix,
+      viewBox: /\bviewBox="([^"]+)"/.exec(match[1])?.[1] ?? "0 0 16 16",
+    };
+  } catch {
+    return null;
+  }
 }

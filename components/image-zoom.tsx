@@ -3,7 +3,7 @@
 import { useDirection } from "@base-ui/react/direction-provider";
 import { useTranslations } from "@fuma-translate/react";
 import * as Ramka from "@ramka/react/lightbox";
-import { Image, type ImageProps } from "fumadocs-core/framework";
+import { Image, type ImageProps, usePathname } from "fumadocs-core/framework";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
 import {
   type ComponentProps,
@@ -85,13 +85,25 @@ function createRegistry() {
 
 export function ImageZoom(props: ImageZoomProps) {
   const registry = use(LightboxContext);
-  if (registry) return <Trigger registry={registry} {...props} />;
+  const pathname = usePathname();
+  const src = resolveRelativeImageSrc(props.src, pathname);
+  const normalizedProps = src === props.src ? props : { ...props, src };
+
+  if (registry) return <Trigger registry={registry} {...normalizedProps} />;
 
   return (
     <Lightbox>
-      <ImageZoom {...props} />
+      <ImageZoom {...normalizedProps} />
     </Lightbox>
   );
+}
+
+function resolveRelativeImageSrc(src: ImageProps["src"], pathname: string) {
+  if (typeof src !== "string" || !(src.startsWith("./") || src.startsWith("../"))) return src;
+
+  const base = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  const url = new URL(src, `https://fumadocs.local${base}`);
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 function Trigger({

@@ -1,0 +1,17 @@
+defaultAuthors:
+  - name: CloudNative Love
+  - name: Joel Marcey
+
+authors:
+  - name: CloudNative Love
+    title: Maintainer
+    url: https://cloudnative.love
+    image_url: https://github.com/SJFCS.png
+  - name: Joel Marcey
+    title: Co-creator of Docusaurus 1
+    url: https://github.com/JoelMarcey
+    image_url: https://github.com/JoelMarcey.png
+  - name: Sébastien Lorber
+    title: Docusaurus maintainer
+    url: https://sebastienlorber.com
+    image_url: https://github.com/slorber.png

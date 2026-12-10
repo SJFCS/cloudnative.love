@@ -1,10 +1,8 @@
 ---
-
 title: Markdown 示例文档
 description: 一篇不依赖 MDX 组件的纯 Markdown 博客示例。
 date: 2026-12-10
 tags: [Markdown, 示例]
-authors: [cloudnative]
 ---
 
 这是一篇纯 Markdown 示例，用来验证 `content/blog` 中的 `.md` 文件可以像 `.mdx` 一样参与列表、标签和文章页渲染。
@@ -91,7 +89,8 @@ title: Markdown 示例文档
 description: 一篇纯 Markdown 示例。
 date: 2026-12-10
 tags: [Markdown, 示例]
-authors: [cloudnative]
+authors:
+  - name: CloudNative Love
 ---
 ```
 
