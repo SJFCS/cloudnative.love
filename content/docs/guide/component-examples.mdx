@@ -259,6 +259,45 @@ pnpm add fumadocs-core fumadocs-ui
 pnpm dev
 ```
 
+### 高亮行
+
+使用代码注释中的 `[!code highlight]` 标记。独立一行的高亮标记会作用于下一行，`:3` 会作用于接下来 3 行。标记行本身不会显示。
+
+```ts title="example.ts"
+// [!code highlight]
+const answer = 42;
+
+// [!code highlight:3]
+const first = 1;
+const second = 2;
+const third = 3;
+```
+
+Go 使用 `//` 注释：
+
+```go title="main.go"
+// [!code highlight]
+fmt.Println("Hello")
+
+// [!code highlight:3]
+fmt.Println("one")
+fmt.Println("two")
+fmt.Println("three")
+```
+
+YAML、Python、Bash 等使用 `#` 注释：
+
+```yaml title="config.yaml"
+# [!code highlight]
+site:
+  name: cloudnative.love
+
+# [!code highlight:2]
+features:
+  docs: true
+  blog: true
+```
+
 ### 在 Tabs 中关闭标题栏
 
 放在 Tabs 里时，用 `noHeader` 关闭整个标题栏。JSX 写法使用 `showHeader={false}`：

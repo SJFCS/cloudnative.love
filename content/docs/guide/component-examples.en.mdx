@@ -259,6 +259,45 @@ When there is no `title`, `showLanguage: true` shows the language icon and name:
 pnpm dev
 ```
 
+### Highlight lines
+
+Use `[!code highlight]` inside a code comment. A standalone marker highlights the next line, while `:3` highlights the next three lines. The marker line itself is hidden.
+
+```ts title="example.ts"
+// [!code highlight]
+const answer = 42;
+
+// [!code highlight:3]
+const first = 1;
+const second = 2;
+const third = 3;
+```
+
+Go uses `//` comments:
+
+```go title="main.go"
+// [!code highlight]
+fmt.Println("Hello")
+
+// [!code highlight:3]
+fmt.Println("one")
+fmt.Println("two")
+fmt.Println("three")
+```
+
+YAML, Python, and Bash use `#` comments:
+
+```yaml title="config.yaml"
+# [!code highlight]
+site:
+  name: cloudnative.love
+
+# [!code highlight:2]
+features:
+  docs: true
+  blog: true
+```
+
 ### Hide the header inside Tabs
 
 Use `noHeader` to hide the entire code block header inside Tabs. The JSX form is `showHeader={false}`:
