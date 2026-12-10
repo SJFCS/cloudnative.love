@@ -14,6 +14,13 @@ const themes = [
   ["system", MonitorIcon],
 ] as const;
 
+type ThemeChoice = (typeof themes)[number][0];
+
+function resolveTheme(theme: ThemeChoice) {
+  if (theme !== "system") return theme;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
 const subscribe = () => () => {};
 
 export function ThemeCycleButton({ className }: { className?: string }) {
@@ -41,14 +48,23 @@ export function ThemeCycleButton({ className }: { className?: string }) {
     document.documentElement.dataset.themeChoice = currentTheme;
   }, [currentTheme, mounted]);
 
-  function applyTheme(nextTheme: (typeof themes)[number][0]) {
-    document.documentElement.dataset.themeChoice = nextTheme;
+  function applyTheme(nextTheme: ThemeChoice) {
+    const currentResolvedTheme = document.documentElement.classList.contains("dark")
+      ? "dark"
+      : "light";
+    const nextResolvedTheme = resolveTheme(nextTheme);
 
-    if (document.startViewTransition) {
-      document.startViewTransition(() => flushSync(() => setTheme(nextTheme)));
+    if (document.startViewTransition && currentResolvedTheme !== nextResolvedTheme) {
+      document.startViewTransition(() =>
+        flushSync(() => {
+          document.documentElement.dataset.themeChoice = nextTheme;
+          setTheme(nextTheme);
+        }),
+      );
       return;
     }
 
+    document.documentElement.dataset.themeChoice = nextTheme;
     setTheme(nextTheme);
   }
 
@@ -63,7 +79,7 @@ export function ThemeCycleButton({ className }: { className?: string }) {
       title={themeOrderHint}
       className={cn(
         buttonVariants({ variant: "ghost", size: "icon-sm" }),
-        "text-fd-muted-foreground",
+        "cursor-pointer text-fd-muted-foreground",
         className,
       )}
       onClick={() => {

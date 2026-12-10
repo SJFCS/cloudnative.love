@@ -43,7 +43,7 @@ export function LanguageSwitchRoot({
 
   if (locales.length > LANGUAGE_DROPDOWN_THRESHOLD) {
     return (
-      <LanguageSelect {...props} className={className} variant={variant}>
+      <LanguageSelect {...props} className={cn("cursor-pointer", className)} variant={variant}>
         <LanguageSwitchIcon />
       </LanguageSelect>
     );
@@ -68,7 +68,7 @@ export function LanguageSwitchRoot({
       {...props}
       aria-label={props["aria-label"] ?? label}
       title={props.title ?? label}
-      className={cn(buttonVariants({ variant }), "p-1.5", className)}
+      className={cn(buttonVariants({ variant }), "cursor-pointer p-1.5", className)}
       onClick={handleClick}
     >
       <LanguageSwitchIcon />
