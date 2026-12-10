@@ -11,8 +11,8 @@ import { type ComponentProps, type MouseEvent, useEffect, useState } from "react
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { i18n } from "@/lib/i18n";
-import { gitConfig } from "@/lib/shared";
 import { LanguageSwitchRoot } from "./language-switch";
+import { useSiteConfig } from "./site-config-provider";
 import { ThemeCycleButton } from "./theme-cycle-button";
 
 let lastActiveSection: "docs" | "blog" | null = null;
@@ -125,8 +125,6 @@ export interface SiteMenuLink {
 }
 
 export const siteMenuLinks: SiteMenuLink[] = [];
-
-const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 
 const menuPopupClass =
   "flex w-56 flex-col gap-0.5 rounded-xl border bg-fd-popover p-1 text-sm text-fd-popover-foreground shadow-lg outline-hidden origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-97 data-ending-style:duration-100 motion-reduce:transition-none";
@@ -317,6 +315,7 @@ function GitHubIcon(props: ComponentProps<"svg">) {
 
 function GitHubLink() {
   const { locale } = useI18n();
+  const { githubUrl } = useSiteConfig();
   const label = locale === "zh" ? "GitHub 仓库" : "GitHub repository";
 
   return (

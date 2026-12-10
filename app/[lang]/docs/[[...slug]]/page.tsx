@@ -13,8 +13,9 @@ import {
   ViewOptionsPopover,
 } from "@/layouts/spacious/page";
 import { getContentConfig } from "@/lib/content-config";
+import { getGitHubFileUrl } from "@/lib/github";
 import { readReadingStats } from "@/lib/reading-stats";
-import { getPageImageUrl, gitConfig } from "@/lib/shared";
+import { getPageImageUrl } from "@/lib/shared";
 import { source } from "@/lib/source";
 
 export default async function Page(props: PageProps<"/[lang]/docs/[[...slug]]">) {
@@ -26,6 +27,7 @@ export default async function Page(props: PageProps<"/[lang]/docs/[[...slug]]">)
   const readingStats = readReadingStats(_exports.readingStats);
   const { pageFooter } = getContentConfig();
   const markdownUrl = `${page.url}.md`;
+  const githubUrl = getGitHubFileUrl(page.absolutePath, "blob");
   const hideToc = page.data.hide_table_of_contents === true;
 
   return (
@@ -46,10 +48,7 @@ export default async function Page(props: PageProps<"/[lang]/docs/[[...slug]]">)
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       <div className="flex flex-wrap flex-row gap-2 items-center border-b pb-6">
         <MarkdownCopyButton markdownUrl={markdownUrl} />
-        <ViewOptionsPopover
-          markdownUrl={markdownUrl}
-          githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${encodeURI(page.path)}`}
-        />
+        <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={githubUrl ?? undefined} />
         {readingStats && (
           <ReadingStatsBadge
             stats={readingStats}

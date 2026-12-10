@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { isAbsolute, relative, sep } from "node:path";
-import { gitConfig } from "./shared";
+import { getGitHubFileUrl, getGitHubRepository } from "./github";
 
 export interface GitFileInfo {
   hash: string;
@@ -25,17 +24,10 @@ export function getGitFileInfo(absolutePath: string | undefined): GitFileInfo | 
 
 function readGitFileInfo(absolutePath: string): GitFileInfo | null {
   try {
-    const relativePath = relative(process.cwd(), absolutePath);
-    if (
-      !relativePath ||
-      isAbsolute(relativePath) ||
-      relativePath === ".." ||
-      relativePath.startsWith(`..${sep}`)
-    ) {
-      return null;
-    }
+    const editUrl = getGitHubFileUrl(absolutePath, "edit");
+    if (!editUrl) return null;
 
-    const output = execFileSync("git", ["log", "-1", "--format=%H%n%cs", "--", relativePath], {
+    const output = execFileSync("git", ["log", "-1", "--format=%H%n%cs", "--", absolutePath], {
       cwd: process.cwd(),
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
@@ -43,15 +35,14 @@ function readGitFileInfo(absolutePath: string): GitFileInfo | null {
     const [hash, date] = output.split("\n");
     if (!hash || !date || !/^[0-9a-f]{40}$/.test(hash)) return null;
 
-    const repoPath = relativePath.split(sep).map(encodeURIComponent).join("/");
-    const repoUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
+    const repository = getGitHubRepository();
 
     return {
       hash,
       shortHash: hash.slice(0, 7),
       date,
-      editUrl: `${repoUrl}/edit/${gitConfig.branch}/${repoPath}`,
-      commitUrl: `${repoUrl}/commit/${hash}`,
+      editUrl,
+      commitUrl: `${repository.url}/commit/${hash}`,
     };
   } catch {
     return null;

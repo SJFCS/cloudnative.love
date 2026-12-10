@@ -9,6 +9,20 @@ const codeBlockConfigSchema = z.object({
   noHeader: z.boolean().default(false),
 });
 
+const siteConfigSchema = z.object({
+  name: z.string().trim().min(1),
+  github: z.object({
+    url: z
+      .string()
+      .url()
+      .refine((value) => {
+        const url = new URL(value);
+        return url.hostname === "github.com" && url.pathname.split("/").filter(Boolean).length >= 2;
+      }, "Expected a GitHub repository URL"),
+    branch: z.string().trim().min(1).default("main"),
+  }),
+});
+
 const fileExplorerConfigSchema = z.object({
   sidebarOpen: z.boolean().default(true),
 });
@@ -18,6 +32,7 @@ const pageFooterConfigSchema = z.object({
 });
 
 const contentConfigSchema = z.object({
+  site: siteConfigSchema,
   codeBlock: codeBlockConfigSchema.default({
     lineNumbers: false,
     showLanguage: true,

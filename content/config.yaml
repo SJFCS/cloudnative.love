@@ -1,3 +1,10 @@
+# Site identity and repository links.
+site:
+  name: cloudnative.love
+  github:
+    url: https://github.com/SJFCS/cloudnative.love
+    branch: main
+
 # Global defaults for fenced code blocks.
 codeBlock:
   # Show line numbers by default. Override per block with lineNumbers or lineNumbers=false.

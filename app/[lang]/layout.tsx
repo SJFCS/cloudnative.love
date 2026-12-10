@@ -5,6 +5,8 @@ import { InlineScript } from "@/components/inline-script";
 import { AppRootProvider } from "@/components/root-provider";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { tagSlug } from "@/lib/blog";
+import { getContentConfig } from "@/lib/content-config";
+import { getGitHubRepository } from "@/lib/github";
 import { translations } from "@/lib/layout.shared";
 import { siteUrl } from "@/lib/shared";
 import { blogSource } from "@/lib/source";
@@ -30,6 +32,7 @@ export const metadata: Metadata = {
 
 export default async function Layout({ params, children }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
+  const site = getContentConfig().site;
   const DevThemePanel =
     process.env.NODE_ENV === "development"
       ? (await import("@/components/dev-theme-panel")).DevThemePanel
@@ -46,7 +49,11 @@ export default async function Layout({ params, children }: LayoutProps<"/[lang]"
     <html lang={lang} className={inter.className} suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
         <InlineScript html={themeChoiceScript} />
-        <AppRootProvider i18n={i18nProvider(translations, lang)} blogTags={blogTags}>
+        <AppRootProvider
+          i18n={i18nProvider(translations, lang)}
+          blogTags={blogTags}
+          site={{ name: site.name, githubUrl: getGitHubRepository().url }}
+        >
           <SmoothScroll />
           {children}
           {DevThemePanel && <DevThemePanel />}

@@ -1,7 +1,8 @@
 import { generateOGImage } from "fumadocs-ui/og";
 import { notFound } from "next/navigation";
+import { getContentConfig } from "@/lib/content-config";
 import { i18n } from "@/lib/i18n";
-import { appName, getPageImageUrl } from "@/lib/shared";
+import { getPageImageUrl } from "@/lib/shared";
 import { source } from "@/lib/source";
 
 export const revalidate = false;
@@ -14,7 +15,7 @@ export async function GET(_req: Request, { params }: RouteContext<"/[lang]/og/do
   return generateOGImage({
     title: page.data.title,
     description: page.data.description,
-    site: appName,
+    site: getContentConfig().site.name,
   });
 }
 
