@@ -91,11 +91,13 @@ export function DocsPage({
 
   return (
     <PageContext value={{ full, slots }}>
-      <slots.toc.provider single={single} toc={tocEnabled || tocPopoverEnabled ? toc : []}>
-        <div className="sticky top-[calc(var(--fd-banner-height,0px)+var(--fd-header-height))] z-30 [grid-area:toc-popover] self-start md:hidden">
-          {tocPopoverEnabled && <slots.toc.popover {...tocPopoverProps} />}
-          <div className="absolute inset-x-2 top-full h-[calc(var(--fd-layout-height)-var(--fd-header-height)-100%)] rounded-t-2xl border-x border-t outline-8 outline-fd-card [clip-path:inset(0_-8px_-8px)] bg-origin-border bg-linear-to-b from-fd-background to-transparent to-[16px] pointer-events-none" />
-        </div>
+      <slots.toc.provider single={single} toc={toc}>
+        {tocPopoverEnabled && (
+          <div className="sticky top-[calc(var(--fd-banner-height,0px)+var(--fd-header-height))] z-30 [grid-area:toc-popover] self-start md:hidden">
+            <slots.toc.popover {...tocPopoverProps} />
+            <div className="absolute inset-x-2 top-full h-[calc(var(--fd-layout-height)-var(--fd-header-height)-100%)] rounded-t-2xl border-x border-t outline-8 outline-fd-card [clip-path:inset(0_-8px_-8px)] bg-origin-border bg-linear-to-b from-fd-background to-transparent to-[16px] pointer-events-none" />
+          </div>
+        )}
         <main
           id="nd-page-panel"
           className="@container flex flex-col min-w-0 [grid-area:main] mx-2 bg-fd-background md:ms-0 md:my-2 md:border"

@@ -1,17 +1,56 @@
 ---
-title: How to Add a Blog Post
-description: A copyable example covering frontmatter, tags, and the writing workflow.
+title: "From Draft to Publish: A Technical Blog Writing Workflow"
+description: A repeatable process for turning rough notes into a reviewed bilingual technical post.
 date: 2026-12-09
-tags: [Guide, Fumadocs]
+tags: [Guide, Blog, Writing, Fumadocs]
 authors:
   - name: CloudNative Love
 ---
 
-This post is both an example and the writing guide for this site. Copy the structure below when you add a new article.
+Most technical posts start with "what should I write?" A better starting point is "what should the reader be able to do after reading this?" This post describes the workflow I use on this site, from rough notes to a published bilingual article. Frontmatter fields are documented separately, so this is about the writing process rather than another field reference.
 
-## Create the file
+## Start with one verifiable goal
 
-Create an `.mdx` file under `content/blog`. Use the plain filename for the default language and the `.en.mdx` suffix for English:
+Before opening an editor, write one sentence that describes the reader's outcome:
+
+> After reading this post, the reader can diagnose a CrashLoopBackOff caused by a bad readiness probe.
+
+That sentence does three things:
+
+- It defines the audience and the problem.
+- It prevents the post from becoming a general tutorial.
+- It gives the final draft a clear stopping point.
+
+If the sentence needs three "and"s, split the idea into several posts.
+
+## Outline around decisions, not features
+
+I usually start with the decisions a reader has to make, then turn each decision into a heading. A useful outline often looks like this:
+
+1. What is the symptom?
+2. How do we narrow down the cause?
+3. What evidence confirms the diagnosis?
+4. What change fixes it without creating a new problem?
+5. How do we verify the fix?
+
+Keep headings short and use level-two and level-three headings for the main flow. Deeper headings make the table of contents hard to scan and usually mean the section is doing too much.
+
+## Make the evidence reproducible
+
+A technical post becomes trustworthy when the reader can repeat the observation. I try to include:
+
+- The command or query that produced the evidence.
+- The relevant output, trimmed to the useful lines.
+- Versions or environment assumptions when they change the result.
+- The failed attempt when it explains why the obvious fix is not enough.
+
+For a long command, show the complete command once and then annotate the important parts. Avoid screenshots when selectable text will do.
+
+## Treat the second language as a rewrite
+
+The Chinese and English versions should share the same structure, examples, commands, filenames, and publish date, but they should not be sentence-by-sentence replacements. I write the second version for a reader who is reading only that version.
+
+This means preserving concrete facts such as commands, field names, URLs, and error messages, while changing the explanation to sound natural in the target language. The file pair stays together:
 
 ```text
 content/blog/
@@ -19,64 +58,32 @@ content/blog/
 └── my-post.en.mdx
 ```
 
-The filename becomes the post URL. For example, `my-post.mdx` is served at `/blog/my-post`.
+Using the same base filename makes translations easy to find and keeps their URLs related.
 
-## Frontmatter
+## Review the reading path
 
-| Field         | Required | Description                                      |
-| ------------- | -------- | ------------------------------------------------ |
-| `title`       | Yes      | Post title                                       |
-| `description` | No       | Summary shown on cards and in the post header    |
-| `date`        | No       | Publish date, used to sort posts newest first    |
-| `tags`        | No       | Tag list, each tag gets its own page             |
-| `authors`     | No       | Author object list; defaults to `defaultAuthors` |
-| `image`       | No       | Cover image URL                                  |
+Before publishing, I read the post as a visitor would: title, summary, first screen, headings, code blocks, and links. The review is mostly about navigation:
 
-Example:
+- Does the first paragraph say what problem the post solves?
+- Can the table of contents be scanned without reading every heading?
+- Does every code block have enough context to be useful?
+- Do relative links point to pages that still exist?
+- Does the English page link to the English version of the reference it mentions?
 
-```yaml
----
-title: A Kubernetes troubleshooting note
-description: How an alert turned into a root cause.
-date: 2026-12-11
-tags: [Kubernetes, Troubleshooting]
-authors:
-  - name: CloudNative Love
----
-```
+The best technical explanation is usually the one that lets the reader stop reading sooner.
 
-## Default author
+## Publish with a boring checklist
 
-Posts without `authors` use the top-level `defaultAuthors` array in `content/authors.yaml`:
-
-```yaml
-defaultAuthors:
-  - name: CloudNative Love
-  - name: Joel Marcey
-
-authors:
-  - name: CloudNative Love
-    title: Maintainer
-  - name: Joel Marcey
-    title: Co-creator of Docusaurus 1
-```
-
-Every `name` in the array must match a full name under `authors`; multiple default authors are supported.
-
-## Writing conventions
-
-- Use level-two through level-four headings to build a multi-level table of contents
-- Prefer short lowercase filenames separated by hyphens
-- Keep drafts outside `content/blog` so they are not built into the site
-- Use the same filename and publish date for translated posts
-
-For a long table-of-contents example, open [the Kubernetes restart troubleshooting walkthrough](./kubernetes-restart-debugging.mdx).
-
-## Before publishing
-
-Run the type check and build to verify that the post, tag pages, and navigation all generate correctly:
+The final pass is deliberately uncreative:
 
 ```bash
+pnpm dev
 pnpm types:check
 pnpm build
 ```
+
+Check the page in both languages, open the generated tag pages, and confirm that the article appears in the blog index with the expected date and author. If a command or link is wrong, fix it before writing a polished introduction; a broken example is more damaging than a plain sentence.
+
+## Project references
+
+The complete field and scope reference is in [Frontmatter fields and scopes](../docs/guide/docusaurus-frontmatter.mdx). For a copyable post skeleton, see the [Markdown Frontmatter Example Post](./markdown-example.md). Keep this article focused on process and let those pages own the field details.

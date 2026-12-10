@@ -5,19 +5,17 @@ import { metaSchema } from "fumadocs-core/source/schema";
 import { defineCollections, defineDocs } from "fumadocs-mdx/macro";
 import { isValidElement, type ReactNode } from "react";
 import { i18n } from "@/lib/i18n";
-import { blogPageSchema } from "./blog";
-import {
-  docusaurusFrontmatterPlugin,
-  docusaurusPageSchema,
-  docusaurusSidebarLabelPlugin,
-} from "./docusaurus";
+import { README_INDEX } from "./folder-index";
+import { folderMetaPlugin } from "./folder-meta";
+import { autoDescriptionPlugin, sidebarLabelPlugin } from "./frontmatter/plugins";
+import { blogPageSchema, docsPageSchema } from "./frontmatter/schemas";
 import { resolveIconifyIcon } from "./iconify";
 import { docsRoute } from "./shared";
 
 const docs = defineDocs({
   dir: "content/docs",
   docs: {
-    schema: docusaurusPageSchema,
+    schema: docsPageSchema,
   },
   meta: {
     schema: metaSchema,
@@ -36,10 +34,10 @@ export const source = loader({
   source: docs.toFumadocsSource(),
   i18n,
   icon: resolveIconifyIcon,
-  plugins: [docusaurusFrontmatterPlugin, docusaurusSidebarLabelPlugin],
+  plugins: [autoDescriptionPlugin, sidebarLabelPlugin, folderMetaPlugin],
   slugs(_file, next) {
     const slugs = next();
-    if (slugs.at(-1)?.toLowerCase() === "readme") slugs.pop();
+    if (slugs.at(-1)?.toLowerCase() === README_INDEX) slugs.pop();
     return slugs;
   },
 });
@@ -128,7 +126,7 @@ export const blogSource = loader({
   baseUrl: "/blog",
   source: blog.toFumadocsSource(),
   i18n,
-  plugins: [docusaurusFrontmatterPlugin],
+  plugins: [autoDescriptionPlugin],
 });
 
 export { getBlogAuthorRegistry } from "./authors";

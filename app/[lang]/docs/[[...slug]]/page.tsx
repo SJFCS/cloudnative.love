@@ -21,10 +21,21 @@ export default async function Page(props: PageProps<"/[lang]/docs/[[...slug]]">)
   const { body: MDX, toc } = await page.data.load();
   const markdownUrl = `${page.url}.md`;
   const hideToc = page.data.hide_table_of_contents === true;
-  const tocItems = hideToc ? [] : toc;
 
   return (
-    <DocsPage toc={tocItems} full={page.data.full} tableOfContentPopover={{ enabled: !hideToc }}>
+    <DocsPage
+      toc={toc}
+      full={page.data.full}
+      tableOfContent={
+        hideToc
+          ? {
+              enabled: !page.data.full,
+              container: { className: "invisible" },
+            }
+          : undefined
+      }
+      tableOfContentPopover={{ enabled: !hideToc }}
+    >
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       <div className="flex flex-row gap-2 items-center border-b pb-6">

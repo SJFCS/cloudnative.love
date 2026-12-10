@@ -1,24 +1,8 @@
 import { createGetUrl, type Page } from "fumadocs-core/source";
 import type { z } from "zod";
-import { docusaurusPageSchema } from "./docusaurus";
+import type { BlogAuthor, BlogAuthorRegistry } from "./authors";
+import type { blogPageSchema } from "./frontmatter/schemas";
 import { i18n } from "./i18n";
-
-export const blogPageSchema = docusaurusPageSchema;
-
-export interface BlogAuthor {
-  name: string;
-  /** role or job title */
-  title?: string;
-  /** link to profile or website */
-  url?: string;
-  /** avatar URL */
-  image?: string;
-}
-
-export interface BlogAuthorRegistry {
-  byName: Record<string, BlogAuthor>;
-  defaultAuthors: BlogAuthor[];
-}
 
 function resolveAuthors(
   entries: z.output<typeof blogPageSchema>["authors"],
@@ -30,7 +14,7 @@ function resolveAuthors(
       name: entry.name,
       title: entry.title ?? author?.title,
       url: entry.url ?? author?.url,
-      image: entry.image ?? entry.image_url ?? author?.image,
+      image: entry.image ?? author?.image,
     };
   });
 }

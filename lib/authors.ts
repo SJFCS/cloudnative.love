@@ -2,19 +2,24 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { z } from "zod";
-import type { BlogAuthor, BlogAuthorRegistry } from "./blog";
 
-const authorEntrySchema = z.object({
+export const authorSchema = z.object({
   name: z.string().min(1),
   title: z.string().optional(),
   url: z.string().optional(),
   image: z.string().optional(),
-  image_url: z.string().optional(),
 });
 
+export type BlogAuthor = z.infer<typeof authorSchema>;
+
+export interface BlogAuthorRegistry {
+  byName: Record<string, BlogAuthor>;
+  defaultAuthors: BlogAuthor[];
+}
+
 const authorsFileSchema = z.object({
-  defaultAuthors: z.array(authorEntrySchema).optional(),
-  authors: z.array(authorEntrySchema),
+  defaultAuthors: z.array(authorSchema).optional(),
+  authors: z.array(authorSchema),
 });
 
 let productionCache: BlogAuthorRegistry | undefined;
@@ -33,7 +38,7 @@ export function getBlogAuthorRegistry(): BlogAuthorRegistry {
       name: author.name,
       title: author.title,
       url: author.url,
-      image: author.image ?? author.image_url,
+      image: author.image,
     };
     entries[author.name] = value;
     entries[author.name.toLowerCase()] = value;
@@ -51,7 +56,7 @@ export function getBlogAuthorRegistry(): BlogAuthorRegistry {
       name: entry.name,
       title: entry.title ?? author.title,
       url: entry.url ?? author.url,
-      image: entry.image ?? entry.image_url ?? author.image,
+      image: entry.image ?? author.image,
     };
   });
 

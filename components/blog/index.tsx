@@ -10,7 +10,8 @@ import {
 } from "lucide-react";
 import NextImage from "next/image";
 import type { ComponentProps, ReactNode } from "react";
-import type { BlogAuthor, BlogPost, BlogTag } from "../../lib/blog";
+import type { BlogAuthor } from "../../lib/authors";
+import type { BlogPost, BlogTag } from "../../lib/blog";
 import { cn } from "../../lib/cn";
 import { TOCProvider } from "../toc";
 import { BlogPanel } from "./panel";

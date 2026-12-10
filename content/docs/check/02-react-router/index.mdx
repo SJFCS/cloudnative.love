@@ -1,0 +1,34 @@
+---
+title: 02 · index 索引
+description: 使用 index.mdx 作为目录索引
+sidebar_label: 02 · index
+sidebar_position: 1
+folder:
+  root: false
+  defaultOpen: true
+  collapsible: true
+  pages:
+    - getting-started
+    - "..."
+---
+
+这是 `index.mdx` 索引示例。
+
+目录中没有 `meta.json`。`index.mdx` 由 Fumadocs 原生识别为目录索引，不需要额外的 `pagesIndex`。目录配置同样来自本页的 `folder` frontmatter。
+
+## 最终行为
+
+- 目录链接：`/docs/check/02-react-router`
+- 目录名称：来自本页 `sidebar_label`
+- 默认展开：`folder.defaultOpen`
+- 是否可折叠：`folder.collapsible`
+- 子页面顺序：`folder.pages`
+- 磁盘 meta 文件：不存在
+
+## 子页面
+
+- [快速开始](./getting-started.mdx)
+- [配置参考](./reference.mdx)
+- [进阶配置](./advanced.mdx)
+
+目录顺序与 `01-nextjs` 完全一致，证明 `index.mdx` 和提升后的 `readme.mdx` 使用相同的显式前缀、通配符和 `sidebar_position` 排序规则。
