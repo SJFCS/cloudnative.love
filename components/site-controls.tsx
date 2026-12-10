@@ -6,7 +6,8 @@ import Link from "fumadocs-core/link";
 import { useI18n } from "fumadocs-ui/contexts/i18n";
 import { EllipsisIcon, ExternalLinkIcon } from "lucide-react";
 import NextLink from "next/link";
-import { type ComponentProps, type MouseEvent, useEffect, useState, ViewTransition } from "react";
+import { useRouter } from "next/navigation";
+import { type ComponentProps, type MouseEvent, useEffect, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { i18n } from "@/lib/i18n";
@@ -15,6 +16,107 @@ import { LanguageSwitchRoot } from "./language-switch";
 import { ThemeCycleButton } from "./theme-cycle-button";
 
 let lastActiveSection: "docs" | "blog" | null = null;
+
+type SiteSection = "docs" | "blog";
+
+interface SectionLocation {
+  href: string;
+  scrollY: number;
+}
+
+const sectionMemoryKey = "cloudnative-love:section-memory";
+const sectionRestoreKey = "cloudnative-love:section-restore";
+
+function sectionKey(locale: string, section: SiteSection) {
+  return `${locale}:${section}`;
+}
+
+function readSectionMemory(): Record<string, SectionLocation> {
+  try {
+    const value: unknown = JSON.parse(sessionStorage.getItem(sectionMemoryKey) ?? "{}");
+    return typeof value === "object" && value !== null
+      ? (value as Record<string, SectionLocation>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+function readSectionLocation(locale: string, section: SiteSection): SectionLocation | null {
+  const location = readSectionMemory()[sectionKey(locale, section)];
+  if (
+    typeof location?.href !== "string" ||
+    typeof location.scrollY !== "number" ||
+    !Number.isFinite(location.scrollY)
+  ) {
+    return null;
+  }
+
+  return {
+    href: location.href,
+    scrollY: Math.max(0, location.scrollY),
+  };
+}
+
+function writeSectionLocation(locale: string, section: SiteSection, location: SectionLocation) {
+  try {
+    sessionStorage.setItem(
+      sectionMemoryKey,
+      JSON.stringify({
+        ...readSectionMemory(),
+        [sectionKey(locale, section)]: location,
+      }),
+    );
+  } catch {
+    // Navigation still works when storage is unavailable.
+  }
+}
+
+function currentLocation(): SectionLocation {
+  return {
+    href: `${window.location.pathname}${window.location.search}${window.location.hash}`,
+    scrollY: window.scrollY,
+  };
+}
+
+function readPendingRestore(): SectionLocation | null {
+  try {
+    const value: unknown = JSON.parse(sessionStorage.getItem(sectionRestoreKey) ?? "null");
+    if (typeof value !== "object" || value === null) return null;
+
+    const location = value as Partial<SectionLocation>;
+    if (
+      typeof location.href !== "string" ||
+      typeof location.scrollY !== "number" ||
+      !Number.isFinite(location.scrollY)
+    ) {
+      return null;
+    }
+
+    return {
+      href: location.href,
+      scrollY: Math.max(0, location.scrollY),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writePendingRestore(location: SectionLocation) {
+  try {
+    sessionStorage.setItem(sectionRestoreKey, JSON.stringify(location));
+  } catch {
+    // Navigation still works when storage is unavailable.
+  }
+}
+
+function clearPendingRestore() {
+  try {
+    sessionStorage.removeItem(sectionRestoreKey);
+  } catch {
+    // Ignore unavailable storage.
+  }
+}
 
 export interface SiteMenuLink {
   label: string | { zh: string; en: string };
@@ -34,8 +136,10 @@ const menuItemClass =
 
 function SiteSectionSwitch() {
   const pathname = usePathname();
+  const router = useRouter();
   const { locale } = useI18n();
-  const localePrefix = locale === i18n.defaultLanguage ? "" : `/${locale}`;
+  const currentLocale = locale ?? i18n.defaultLanguage;
+  const localePrefix = currentLocale === i18n.defaultLanguage ? "" : `/${currentLocale}`;
   const docsUrl = `${localePrefix}/docs`;
   const blogUrl = `${localePrefix}/blog`;
   const docsActive = pathname === docsUrl || pathname.startsWith(`${docsUrl}/`);
@@ -47,8 +151,9 @@ function SiteSectionSwitch() {
       ? lastActiveSection
       : null,
   );
+  const [sectionHrefs, setSectionHrefs] = useState({ docs: docsUrl, blog: blogUrl });
   const copy =
-    locale === "zh"
+    currentLocale === "zh"
       ? { docs: "文档", blog: "博客", label: "切换文档与博客" }
       : { docs: "Docs", blog: "Blog", label: "Switch between docs and blog" };
   const flow =
@@ -62,12 +167,81 @@ function SiteSectionSwitch() {
     if (activeSection) lastActiveSection = activeSection;
   }, [activeSection]);
 
+  useEffect(() => {
+    setSectionHrefs({
+      docs: readSectionLocation(currentLocale, "docs")?.href ?? docsUrl,
+      blog: readSectionLocation(currentLocale, "blog")?.href ?? blogUrl,
+    });
+  }, [currentLocale, docsUrl, blogUrl]);
+
+  useEffect(() => {
+    const pending = readPendingRestore();
+    if (!pending) return;
+    const pendingLocation = pending;
+
+    const target = new URL(pendingLocation.href, window.location.origin);
+    if (
+      target.origin !== window.location.origin ||
+      target.pathname !== pathname ||
+      target.search !== window.location.search
+    ) {
+      return;
+    }
+
+    let frame = 0;
+    let attempts = 0;
+    let cancelled = false;
+
+    function restore() {
+      if (cancelled) return;
+
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (maxScroll < pendingLocation.scrollY && attempts < 120) {
+        attempts += 1;
+        frame = requestAnimationFrame(restore);
+        return;
+      }
+
+      window.scrollTo(0, Math.min(pendingLocation.scrollY, maxScroll));
+      clearPendingRestore();
+    }
+
+    frame = requestAnimationFrame(restore);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [pathname]);
+
   function preventActiveNavigation(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
     }
 
     event.preventDefault();
+  }
+
+  function switchSection(event: MouseEvent<HTMLAnchorElement>, section: SiteSection) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    event.preventDefault();
+    if (activeSection) {
+      writeSectionLocation(currentLocale, activeSection, currentLocation());
+    }
+
+    const remembered = readSectionLocation(currentLocale, section);
+    const target = remembered ?? {
+      href: section === "docs" ? docsUrl : blogUrl,
+      scrollY: 0,
+    };
+
+    writePendingRestore(target);
+    router.push(target.href, {
+      scroll: false,
+      transitionTypes: [section === "docs" ? "to-docs" : "to-blog"],
+    });
   }
 
   return (
@@ -92,10 +266,17 @@ function SiteSectionSwitch() {
         />
       )}
       <NextLink
-        href={docsUrl}
+        href={sectionHrefs.docs}
+        scroll={false}
         transitionTypes={["to-docs"]}
         aria-current={docsActive ? "page" : undefined}
-        onClick={docsActive ? preventActiveNavigation : undefined}
+        onClick={
+          docsActive
+            ? preventActiveNavigation
+            : (event) => {
+                switchSection(event, "docs");
+              }
+        }
         className={cn(
           "relative z-10 flex h-full items-center justify-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring",
           docsActive ? "text-fd-primary-foreground" : "hover:text-fd-accent-foreground",
@@ -104,10 +285,17 @@ function SiteSectionSwitch() {
         {copy.docs}
       </NextLink>
       <NextLink
-        href={blogUrl}
+        href={sectionHrefs.blog}
+        scroll={false}
         transitionTypes={["to-blog"]}
         aria-current={blogActive ? "page" : undefined}
-        onClick={blogActive ? preventActiveNavigation : undefined}
+        onClick={
+          blogActive
+            ? preventActiveNavigation
+            : (event) => {
+                switchSection(event, "blog");
+              }
+        }
         className={cn(
           "relative z-10 flex h-full items-center justify-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring",
           blogActive ? "text-fd-primary-foreground" : "hover:text-fd-accent-foreground",
@@ -197,14 +385,12 @@ function SiteMoreMenu() {
 
 export function SiteControls({ className }: { className?: string }) {
   return (
-    <ViewTransition name="site-actions" share="morph" default="none">
-      <div data-site-actions="" className={cn("inline-flex items-center gap-1", className)}>
-        <SiteSectionSwitch />
-        <ThemeCycleButton />
-        <LanguageSwitchRoot className="size-7.5 p-1.5 text-fd-muted-foreground" />
-        <GitHubLink />
-        <SiteMoreMenu />
-      </div>
-    </ViewTransition>
+    <div data-site-actions="" className={cn("inline-flex items-center gap-1", className)}>
+      <SiteSectionSwitch />
+      <ThemeCycleButton />
+      <LanguageSwitchRoot className="size-7.5 p-1.5 text-fd-muted-foreground" />
+      <GitHubLink />
+      <SiteMoreMenu />
+    </div>
   );
 }
