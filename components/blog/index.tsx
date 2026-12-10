@@ -14,7 +14,7 @@ import type { BlogAuthor } from "../../lib/authors";
 import type { BlogPost, BlogTag } from "../../lib/blog";
 import { cn } from "../../lib/cn";
 import { TOCProvider } from "../toc";
-import { BlogPanel } from "./panel";
+import { BlogPanel, BlogTOCSidebar } from "./panel";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -130,27 +130,30 @@ export function BlogPinBadge({
 }
 
 export interface BlogPageProps extends ComponentProps<"article"> {
-  /** shows a floating panel with the table of contents */
+  /** shows a side TOC on wide screens and a floating panel on narrow screens */
   toc?: TOCItemType[];
 }
 
 export function BlogPage({ toc, className, ...props }: BlogPageProps) {
+  const hasTOC = Boolean(toc?.length);
   const article = (
     <article
       {...props}
       className={cn(
-        "mx-auto flex w-full max-w-[900px] flex-col gap-6 px-4 py-8",
-        // room for the panel
-        toc && "pb-24",
+        "flex w-full max-w-[900px] flex-col gap-6 px-4 py-8",
+        hasTOC ? "min-w-0 pb-24 xl:pb-8" : "mx-auto",
         className,
       )}
     />
   );
-  if (!toc) return article;
+  if (!toc || !hasTOC) return article;
 
   return (
     <TOCProvider toc={toc}>
-      {article}
+      <div className="mx-auto flex w-full max-w-[1200px] items-start justify-center gap-8 xl:pe-4">
+        {article}
+        <BlogTOCSidebar />
+      </div>
       <BlogPanel />
     </TOCProvider>
   );

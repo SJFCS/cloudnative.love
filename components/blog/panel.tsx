@@ -1,6 +1,7 @@
 "use client";
+import { useTranslations } from "@fuma-translate/react";
 import { useCopyButton } from "fumadocs-ui/utils/use-copy-button";
-import { ChevronDown, ShareIcon } from "lucide-react";
+import { ChevronDown, ShareIcon, TextAlignStart } from "lucide-react";
 import { useState } from "react";
 import { cn } from "../../lib/cn";
 import { TOCScrollArea, useTOCItems } from "../toc";
@@ -10,21 +11,27 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/colla
 const buttonClass =
   "inline-flex items-center gap-2 rounded-lg px-3 py-2 font-medium transition-all duration-150 hover:bg-fd-accent hover:text-fd-accent-foreground active:scale-95";
 
-/** the table of contents and share button of a post, floating at the bottom */
-export function BlogPanel() {
-  const items = useTOCItems();
-  const [open, setOpen] = useState(false);
+function useSharePost() {
   const [shared, onShare] = useCopyButton(() =>
     navigator.share
       ? navigator.share({ title: document.title, url: location.href })
       : navigator.clipboard.writeText(location.href),
   );
 
+  return { shared, onShare };
+}
+
+/** the table of contents and share button of a post, floating at the bottom on narrow screens */
+export function BlogPanel() {
+  const items = useTOCItems();
+  const [open, setOpen] = useState(false);
+  const { shared, onShare } = useSharePost();
+
   return (
     <Collapsible
       open={open}
       onOpenChange={setOpen}
-      className="fixed bottom-2 left-1/2 z-20 w-full max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-xl border bg-fd-secondary/80 p-1 text-sm shadow-md backdrop-blur-sm sm:bottom-4 sm:max-w-[400px]"
+      className="fixed bottom-2 left-1/2 z-20 w-full max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-xl border bg-fd-secondary/80 p-1 text-sm shadow-md backdrop-blur-sm sm:bottom-4 sm:max-w-[400px] xl:hidden"
     >
       <CollapsibleContent>
         <TOCScrollArea className="max-h-[min(600px,calc(100vh-7.5rem))]">
@@ -57,5 +64,43 @@ export function BlogPanel() {
         </button>
       </div>
     </Collapsible>
+  );
+}
+
+/** the table of contents of a post, sticky at the top right of wide screens */
+export function BlogTOCSidebar() {
+  const items = useTOCItems();
+  const t = useTranslations({ note: "table of contents" });
+  const { shared, onShare } = useSharePost();
+
+  if (items.length === 0) return null;
+
+  return (
+    <aside
+      aria-label="Table of contents"
+      className="hidden w-52 shrink-0 self-start xl:sticky xl:top-20 xl:block xl:pt-8"
+    >
+      <div className="flex max-h-[calc(100dvh-10rem)] flex-col rounded-2xl border bg-fd-card/70 p-3 text-sm shadow-sm backdrop-blur-sm">
+        <h2 className="flex items-center gap-1.5 px-1 text-sm text-fd-muted-foreground">
+          <TextAlignStart className="size-4 shrink-0" />
+          {t("On this page")}
+        </h2>
+        <TOCScrollArea className="min-h-0 flex-1">
+          <TOCItems>
+            {items.map((item) => (
+              <TOCItem key={item.url} item={item} />
+            ))}
+          </TOCItems>
+        </TOCScrollArea>
+        <button
+          type="button"
+          className="mt-1 inline-flex items-center gap-1.5 border-t px-1 pt-2 text-xs text-fd-muted-foreground transition-colors hover:text-fd-primary"
+          onClick={onShare}
+        >
+          <ShareIcon className="size-3.5 shrink-0" />
+          {shared ? "Copied" : "Share"}
+        </button>
+      </div>
+    </aside>
   );
 }
