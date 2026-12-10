@@ -1,25 +1,30 @@
-export const searchSections = ["guide", "framework", "headless"] as const;
+export const searchSections = ["docs", "blog", "guide", "framework", "headless"] as const;
 export const searchVariants = ["nextjs", "react-router"] as const;
+export const searchFilterModes = ["and", "or"] as const;
 
 export type SearchSection = (typeof searchSections)[number];
 export type SearchVariant = (typeof searchVariants)[number];
+export type SearchFilterMode = (typeof searchFilterModes)[number];
 
 export const searchSectionVariants: Record<SearchSection, readonly SearchVariant[]> = {
+  docs: [],
+  blog: [],
   guide: [],
   framework: searchVariants,
   headless: searchVariants,
 };
 
-const sectionTags = new Set<string>(searchSections);
+const docsSectionTags = new Set<string>(["guide", "framework", "headless"]);
 const variantTags = new Set<string>(searchVariants);
 
 export function getSearchTags(slugs: readonly string[]): string[] {
-  const sectionIndex = slugs.findIndex((slug) => sectionTags.has(slug));
-  if (sectionIndex === -1) return [];
+  const tags = ["docs"];
+  const sectionIndex = slugs.findIndex((slug) => docsSectionTags.has(slug));
+  if (sectionIndex === -1) return tags;
 
   const section = slugs[sectionIndex];
   const variant = slugs[sectionIndex + 1];
-  const tags = [section];
+  tags.push(section);
 
   if (variant && variantTags.has(variant)) tags.push(variant);
   return tags;
@@ -28,7 +33,7 @@ export function getSearchTags(slugs: readonly string[]): string[] {
 export interface SearchFilterOption {
   name: string;
   description: string;
-  value?: SearchSection | SearchVariant;
+  value?: string;
 }
 
 export function getSearchFilterConfig(locale?: string) {
@@ -37,12 +42,22 @@ export function getSearchFilterConfig(locale?: string) {
   return {
     label: isZh ? "筛选" : "Filter",
     section: {
-      label: isZh ? "文档" : "Docs",
+      label: isZh ? "范围" : "Scope",
       options: [
         {
           name: isZh ? "全部" : "All",
-          description: isZh ? "显示全部文档" : "Search all documentation",
+          description: isZh ? "显示全部文档与博客" : "Search docs and blog posts",
           value: undefined,
+        },
+        {
+          name: isZh ? "文档" : "Docs",
+          description: isZh ? "搜索全部文档" : "Search all documentation",
+          value: "docs",
+        },
+        {
+          name: isZh ? "博客" : "Blog",
+          description: isZh ? "搜索全部博客文章" : "Search all blog posts",
+          value: "blog",
         },
         {
           name: isZh ? "指南" : "Guides",

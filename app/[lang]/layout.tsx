@@ -4,8 +4,10 @@ import { Inter } from "next/font/google";
 import { InlineScript } from "@/components/inline-script";
 import { AppRootProvider } from "@/components/root-provider";
 import { SmoothScroll } from "@/components/smooth-scroll";
+import { tagSlug } from "@/lib/blog";
 import { translations } from "@/lib/layout.shared";
 import { siteUrl } from "@/lib/shared";
+import { blogSource } from "@/lib/source";
 import "../global.css";
 
 const inter = Inter({
@@ -32,12 +34,19 @@ export default async function Layout({ params, children }: LayoutProps<"/[lang]"
     process.env.NODE_ENV === "development"
       ? (await import("@/components/dev-theme-panel")).DevThemePanel
       : null;
+  const blogTags = Array.from(
+    blogSource
+      .getPages(lang)
+      .flatMap((page) => page.data.tags ?? [])
+      .reduce((tags, name) => tags.set(tagSlug(name), name), new Map<string, string>()),
+    ([slug, name]) => ({ name, slug }),
+  ).sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <html lang={lang} className={inter.className} suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
         <InlineScript html={themeChoiceScript} />
-        <AppRootProvider i18n={i18nProvider(translations, lang)}>
+        <AppRootProvider i18n={i18nProvider(translations, lang)} blogTags={blogTags}>
           <SmoothScroll />
           {children}
           {DevThemePanel && <DevThemePanel />}
