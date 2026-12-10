@@ -79,7 +79,3 @@ export function ThemeCycleButton({ className }: { className?: string }) {
     </button>
   );
 }
-
-export function HomeThemeCycleButton() {
-  return <ThemeCycleButton className="text-fd-foreground" />;
-}

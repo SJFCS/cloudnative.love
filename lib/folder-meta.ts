@@ -215,10 +215,10 @@ export const folderMetaPlugin = {
       if (!source) continue;
 
       const folder = folderData(source);
-      if (!folder && (entry.index || !entry.readme)) continue;
+      if (!folder && (entry.index || !entry.readme || !directory)) continue;
 
       const data = { ...folder };
-      if (!data.pagesIndex && !entry.index) data.pagesIndex = README_INDEX;
+      if (!data.pagesIndex && !entry.index && directory) data.pagesIndex = README_INDEX;
 
       const path = directory ? `${directory}/meta.json` : "meta.json";
       const file: ContentStorageMetaFile = {

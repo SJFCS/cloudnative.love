@@ -51,10 +51,65 @@ html {
   animation: brand-wordmark-flow 7s ease-in-out infinite;
 }
 
+.site-switch-indicator {
+  animation: site-switch-edge 7.8s ease-in-out infinite;
+}
+
+.site-switch-indicator[data-flow="from-blog"] {
+  animation:
+    site-switch-flow-to-docs 700ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    site-switch-edge 7.8s ease-in-out infinite;
+}
+
+.site-switch-indicator[data-flow="from-docs"] {
+  animation:
+    site-switch-flow-to-blog 700ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    site-switch-edge 7.8s ease-in-out infinite;
+}
+
+@keyframes site-switch-edge {
+  0%,
+  100% {
+    border-radius: 999px;
+  }
+  25% {
+    border-radius: 14px 10px 12px 11px;
+  }
+  50% {
+    border-radius: 10px 13px 11px 14px;
+  }
+  75% {
+    border-radius: 12px 14px 10px 13px;
+  }
+}
+
+@keyframes site-switch-flow-to-docs {
+  from {
+    translate: 100% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes site-switch-flow-to-blog {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brand-wordmark {
     animation: none;
     background-position: 50% 50%;
+  }
+
+  .site-switch-indicator,
+  .site-switch-indicator[data-flow] {
+    animation: none;
   }
 }
 
