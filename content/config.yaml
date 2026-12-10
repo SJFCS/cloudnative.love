@@ -6,3 +6,8 @@ codeBlock:
   showLanguage: true
   # Hide code block headers globally.
   noHeader: false
+
+# Global defaults for File Explorer.
+fileExplorer:
+  # Show the file tree by default. Override per group with sidebarOpen=true/false.
+  sidebarOpen: true

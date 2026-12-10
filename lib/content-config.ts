@@ -9,11 +9,18 @@ const codeBlockConfigSchema = z.object({
   noHeader: z.boolean().default(false),
 });
 
+const fileExplorerConfigSchema = z.object({
+  sidebarOpen: z.boolean().default(true),
+});
+
 const contentConfigSchema = z.object({
   codeBlock: codeBlockConfigSchema.default({
     lineNumbers: false,
     showLanguage: true,
     noHeader: false,
+  }),
+  fileExplorer: fileExplorerConfigSchema.default({
+    sidebarOpen: true,
   }),
 });
 

@@ -6,13 +6,13 @@ import type { FC } from "react";
 import { Accordion, Accordions } from "@/components/accordion";
 import { Callout, CalloutContainer, CalloutDescription, CalloutTitle } from "@/components/callout";
 import {
-  CodeBlock,
   CodeBlockTab,
   CodeBlockTabs,
   CodeBlockTabsList,
   CodeBlockTabsTrigger,
-  Pre,
 } from "@/components/codeblock";
+import { FileExplorer, FilePreview } from "@/components/file-explorer";
+import { MarkdownPre } from "@/components/markdown-pre";
 import { Tab, Tabs, TabsList, TabsTrigger } from "@/components/tabs";
 import { getContentConfig } from "@/lib/content-config";
 
@@ -36,6 +36,8 @@ export function getMDXComponents(components?: MDXComponents) {
     CalloutContainer,
     CalloutDescription,
     CalloutTitle,
+    FileExplorer,
+    FilePreview,
     CodeBlockTab,
     CodeBlockTabs,
     CodeBlockTabsList,
@@ -44,37 +46,9 @@ export function getMDXComponents(components?: MDXComponents) {
     Tabs,
     TabsList,
     TabsTrigger,
-    pre: (props) => {
-      const lineNumbers = resolveLineNumbers(
-        (props as { "data-line-numbers"?: unknown })["data-line-numbers"],
-        codeBlockConfig.lineNumbers,
-      );
-      const language = (props as { "data-language"?: string })["data-language"];
-      const noHeader =
-        codeBlockConfig.noHeader ||
-        (props as { showHeader?: unknown }).showHeader === false ||
-        (props as { showHeader?: unknown }).showHeader === "false";
-
-      return (
-        <CodeBlock
-          {...props}
-          data-line-numbers={lineNumbers}
-          language={language}
-          showHeader={!noHeader}
-          showLanguage={codeBlockConfig.showLanguage}
-        >
-          <Pre>{props.children}</Pre>
-        </CodeBlock>
-      );
-    },
+    pre: (props) => <MarkdownPre {...props} codeBlock={codeBlockConfig} />,
     ...components,
   } satisfies MDXComponents;
-}
-
-function resolveLineNumbers(value: unknown, fallback: boolean) {
-  if (value === false || value === "false" || value === 0 || value === "0") return false;
-  if (value === true || value === "true") return true;
-  return fallback;
 }
 
 export const useMDXComponents = getMDXComponents;

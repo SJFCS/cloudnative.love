@@ -231,7 +231,7 @@ const languageNames: Record<string, string | undefined> = {
   zsh: "Zsh",
 };
 
-function formatLanguage(language: string | undefined) {
+export function formatLanguage(language: string | undefined) {
   if (!language) return undefined;
 
   const normalized = language.toLowerCase();
@@ -239,7 +239,7 @@ function formatLanguage(language: string | undefined) {
   return language.charAt(0).toUpperCase() + language.slice(1);
 }
 
-function CopyButton({
+export function CopyButton({
   className,
   containerRef,
   ...props

@@ -5,6 +5,7 @@ import { codeblockLanguageTransformer } from "./lib/codeblock-language-transform
 import { parseCodeBlockMeta } from "./lib/codeblock-meta";
 import { remarkDirectiveAccordion } from "./lib/mdx-plugins/remark-directive-accordion";
 import { remarkDirectiveTabs } from "./lib/mdx-plugins/remark-directive-tabs";
+import { remarkFileExplorer } from "./lib/mdx-plugins/remark-file-explorer";
 
 export default defineConfig({
   mdxOptions: {
@@ -32,6 +33,7 @@ export default defineConfig({
       ],
       remarkDirectiveAccordion,
       remarkDirectiveTabs,
+      remarkFileExplorer,
     ],
   },
 });
