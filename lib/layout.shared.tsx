@@ -2,6 +2,7 @@ import { zhCN } from "@fumadocs/language/zh-cn";
 import { uiTranslations } from "fumadocs-ui/i18n";
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
 import { BrandMark } from "@/components/brand-mark";
+import { LanguageSwitchRoot, LanguageSwitchText } from "@/components/language-switch";
 import { SiteControls } from "@/components/site-controls";
 import { i18n } from "@/lib/i18n";
 import { appName, gitConfig } from "./shared";
@@ -22,6 +23,10 @@ export function baseOptions(locale: string = i18n.defaultLanguage): BaseLayoutPr
     githubUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
     slots: {
       themeSwitch: SiteControls,
+      languageSelect: {
+        root: LanguageSwitchRoot,
+        text: LanguageSwitchText,
+      },
     },
   };
 }

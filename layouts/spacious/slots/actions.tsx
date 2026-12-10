@@ -9,10 +9,13 @@ import {
   CheckIcon,
   ChevronsUpDownIcon,
   EllipsisIcon,
-  LanguagesIcon,
   MessageCircleIcon,
 } from "lucide-react";
 import type { ComponentProps } from "react";
+import {
+  LANGUAGE_DROPDOWN_THRESHOLD,
+  LanguageSwitchIcon,
+} from "../../../components/language-switch";
 import { buttonVariants } from "../../../components/ui/button";
 import { cn } from "../../../lib/cn";
 import { useSpaciousLayout } from "./..";
@@ -69,9 +72,7 @@ export function HeaderActions({ className, ...props }: ComponentProps<"div">) {
       )}
       {slots.themeSwitch && <slots.themeSwitch />}
       {slots.languageSelect && (
-        <slots.languageSelect.root className="size-7.5 p-1.5 text-fd-muted-foreground max-lg:hidden">
-          <LanguagesIcon className="size-4" />
-        </slots.languageSelect.root>
+        <slots.languageSelect.root className="size-7.5 p-1.5 text-fd-muted-foreground max-lg:hidden" />
       )}
       <IconLinks className="text-fd-muted-foreground max-lg:hidden" />
       <OptionsMenu />
@@ -142,11 +143,37 @@ function Languages({ className }: { className?: string }) {
   const { locale, locales = [], onChange } = useI18n();
   const t = useTranslations({ note: "language switcher" });
 
+  if (locales.length <= LANGUAGE_DROPDOWN_THRESHOLD) {
+    const currentIndex = locales.findIndex((item) => item.locale === locale);
+    const nextLocale = locales[(currentIndex + 1) % locales.length];
+    const label =
+      locale === "zh"
+        ? `切换至 ${nextLocale?.name ?? "其他语言"}`
+        : `Switch to ${nextLocale?.name ?? "another language"}`;
+
+    return (
+      <div className={cn("p-1", className)}>
+        <Menu.Item
+          closeOnClick
+          aria-label={label}
+          className={itemClass}
+          onClick={() => {
+            if (nextLocale && nextLocale.locale !== locale) onChange?.(nextLocale.locale);
+          }}
+        >
+          <LanguageSwitchIcon className="text-fd-muted-foreground" />
+          <span className="flex-1 whitespace-nowrap">{t("Language")}</span>
+          <span className="truncate text-fd-muted-foreground">{nextLocale?.name}</span>
+        </Menu.Item>
+      </div>
+    );
+  }
+
   return (
     <div className={cn("p-1", className)}>
       <Menu.SubmenuRoot>
         <Menu.SubmenuTrigger className={cn(itemClass, "data-popup-open:bg-fd-accent")}>
-          <LanguagesIcon className="text-fd-muted-foreground" />
+          <LanguageSwitchIcon className="text-fd-muted-foreground" />
           <span className="flex-1 whitespace-nowrap">{t("Language")}</span>
           <span className="truncate text-fd-muted-foreground">
             {locales.find((item) => item.locale === locale)?.name}

@@ -7,13 +7,7 @@ import { usePathname } from "fumadocs-core/framework";
 import Link from "fumadocs-core/link";
 import { type TabsGroup, useTabsGroups, useTreePath } from "fumadocs-ui/contexts/tree";
 import { isLayoutTabActive, type LayoutTab, LinkItem } from "fumadocs-ui/layouts/shared";
-import {
-  CheckIcon,
-  ChevronsUpDownIcon,
-  LanguagesIcon,
-  MessageCircleIcon,
-  SidebarIcon,
-} from "lucide-react";
+import { CheckIcon, ChevronsUpDownIcon, MessageCircleIcon, SidebarIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 import * as Base from "../../../components/docs-sidebar/base";
 import { getLinkItemKey, SidebarLinkItem } from "../../../components/docs-sidebar/link-item";
@@ -173,10 +167,7 @@ export function SidebarDrawer() {
             )}
           </div>
           {slots.languageSelect && (
-            <slots.languageSelect.root>
-              <LanguagesIcon className="size-4.5" />
-              <slots.languageSelect.text />
-            </slots.languageSelect.root>
+            <slots.languageSelect.root className="text-fd-muted-foreground" />
           )}
           {slots.themeSwitch && <slots.themeSwitch className="p-0" />}
           <Base.SidebarTrigger
