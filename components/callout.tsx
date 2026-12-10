@@ -32,9 +32,7 @@ export interface CalloutContainerProps extends ComponentProps<"div"> {
 }
 
 function resolveAlias(type: CalloutType) {
-  if (type === "warn") return "warning";
-  if ((type as unknown) === "tip") return "info";
-  return type;
+  return type === "warn" ? "warning" : type;
 }
 
 export function CalloutContainer({
