@@ -6,7 +6,7 @@ import Link from "fumadocs-core/link";
 import { useI18n } from "fumadocs-ui/contexts/i18n";
 import { EllipsisIcon, ExternalLinkIcon } from "lucide-react";
 import NextLink from "next/link";
-import { type ComponentProps, useEffect, useState, ViewTransition } from "react";
+import { type ComponentProps, type MouseEvent, useEffect, useState, ViewTransition } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { i18n } from "@/lib/i18n";
@@ -62,6 +62,14 @@ function SiteSectionSwitch() {
     if (activeSection) lastActiveSection = activeSection;
   }, [activeSection]);
 
+  function preventActiveNavigation(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    event.preventDefault();
+  }
+
   return (
     <nav
       aria-label={copy.label}
@@ -87,6 +95,7 @@ function SiteSectionSwitch() {
         href={docsUrl}
         transitionTypes={["to-docs"]}
         aria-current={docsActive ? "page" : undefined}
+        onClick={docsActive ? preventActiveNavigation : undefined}
         className={cn(
           "relative z-10 flex h-full items-center justify-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring",
           docsActive ? "text-fd-primary-foreground" : "hover:text-fd-accent-foreground",
@@ -98,6 +107,7 @@ function SiteSectionSwitch() {
         href={blogUrl}
         transitionTypes={["to-blog"]}
         aria-current={blogActive ? "page" : undefined}
+        onClick={blogActive ? preventActiveNavigation : undefined}
         className={cn(
           "relative z-10 flex h-full items-center justify-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring",
           blogActive ? "text-fd-primary-foreground" : "hover:text-fd-accent-foreground",
