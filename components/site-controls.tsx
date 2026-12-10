@@ -1,14 +1,36 @@
 "use client";
 
+import { Menu } from "@base-ui/react/menu";
 import { usePathname } from "fumadocs-core/framework";
 import Link from "fumadocs-core/link";
 import { useI18n } from "fumadocs-ui/contexts/i18n";
-import { useEffect, useState } from "react";
+import { EllipsisIcon, ExternalLinkIcon } from "lucide-react";
+import NextLink from "next/link";
+import { type ComponentProps, useEffect, useState, ViewTransition } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { i18n } from "@/lib/i18n";
+import { gitConfig } from "@/lib/shared";
+import { LanguageSwitchRoot } from "./language-switch";
 import { ThemeCycleButton } from "./theme-cycle-button";
 
 let lastActiveSection: "docs" | "blog" | null = null;
+
+export interface SiteMenuLink {
+  label: string | { zh: string; en: string };
+  href: string;
+  external?: boolean;
+}
+
+export const siteMenuLinks: SiteMenuLink[] = [];
+
+const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
+
+const menuPopupClass =
+  "flex w-56 flex-col gap-0.5 rounded-xl border bg-fd-popover p-1 text-sm text-fd-popover-foreground shadow-lg outline-hidden origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-97 data-ending-style:duration-100 motion-reduce:transition-none";
+
+const menuItemClass =
+  "flex min-h-9 w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-start outline-hidden transition-colors duration-100 data-highlighted:bg-fd-accent data-highlighted:text-fd-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0";
 
 function SiteSectionSwitch() {
   const pathname = usePathname();
@@ -61,8 +83,9 @@ function SiteSectionSwitch() {
           className="pointer-events-none absolute left-1/2 top-1/2 h-4 w-px -translate-x-1/2 -translate-y-1/2 -skew-x-6 bg-fd-border"
         />
       )}
-      <Link
+      <NextLink
         href={docsUrl}
+        transitionTypes={["to-docs"]}
         aria-current={docsActive ? "page" : undefined}
         className={cn(
           "relative z-10 flex h-full items-center justify-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring",
@@ -70,9 +93,10 @@ function SiteSectionSwitch() {
         )}
       >
         {copy.docs}
-      </Link>
-      <Link
+      </NextLink>
+      <NextLink
         href={blogUrl}
+        transitionTypes={["to-blog"]}
         aria-current={blogActive ? "page" : undefined}
         className={cn(
           "relative z-10 flex h-full items-center justify-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring",
@@ -80,16 +104,97 @@ function SiteSectionSwitch() {
         )}
       >
         {copy.blog}
-      </Link>
+      </NextLink>
     </nav>
+  );
+}
+
+function GitHubIcon(props: ComponentProps<"svg">) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" {...props}>
+      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+    </svg>
+  );
+}
+
+function GitHubLink() {
+  const { locale } = useI18n();
+  const label = locale === "zh" ? "GitHub 仓库" : "GitHub repository";
+
+  return (
+    <Link
+      href={githubUrl}
+      external
+      aria-label={label}
+      title={label}
+      className={cn(
+        buttonVariants({ variant: "ghost", size: "icon-sm" }),
+        "text-fd-muted-foreground",
+      )}
+    >
+      <GitHubIcon />
+    </Link>
+  );
+}
+
+function SiteMoreMenu() {
+  const { locale } = useI18n();
+  const copy =
+    locale === "zh"
+      ? { label: "更多入口", empty: "更多自定义入口将在这里出现" }
+      : { label: "More links", empty: "Custom links will appear here" };
+
+  return (
+    <Menu.Root>
+      <Menu.Trigger
+        aria-label={copy.label}
+        title={copy.label}
+        className={cn(
+          buttonVariants({ variant: "ghost", size: "icon-sm" }),
+          "text-fd-muted-foreground data-popup-open:bg-fd-accent data-popup-open:text-fd-accent-foreground",
+        )}
+      >
+        <EllipsisIcon />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner align="end" sideOffset={8} positionMethod="fixed" className="z-50">
+          <Menu.Popup className={menuPopupClass}>
+            {siteMenuLinks.length > 0 ? (
+              siteMenuLinks.map((item) => (
+                <Menu.LinkItem
+                  key={item.href}
+                  closeOnClick
+                  render={<Link href={item.href} external={item.external} />}
+                  className={menuItemClass}
+                >
+                  <span className="flex-1">
+                    {typeof item.label === "string"
+                      ? item.label
+                      : item.label[locale === "zh" ? "zh" : "en"]}
+                  </span>
+                  {item.external && <ExternalLinkIcon className="text-fd-muted-foreground" />}
+                </Menu.LinkItem>
+              ))
+            ) : (
+              <p className="px-2.5 py-3 text-fd-muted-foreground">{copy.empty}</p>
+            )}
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }
 
 export function SiteControls({ className }: { className?: string }) {
   return (
-    <div className={cn("inline-flex items-center gap-1", className)}>
-      <SiteSectionSwitch />
-      <ThemeCycleButton />
-    </div>
+    <ViewTransition name="site-actions" share="morph" default="none">
+      <div data-site-actions="" className={cn("inline-flex items-center gap-1", className)}>
+        <SiteSectionSwitch />
+        <ThemeCycleButton />
+        <LanguageSwitchRoot className="size-7.5 p-1.5 text-fd-muted-foreground" />
+        <GitHubLink />
+        <SiteMoreMenu />
+      </div>
+    </ViewTransition>
   );
 }

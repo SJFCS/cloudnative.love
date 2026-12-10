@@ -2,6 +2,7 @@
 import { SidebarIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 import { SidebarTrigger } from "../../../components/docs-sidebar/base";
+import { SiteLogoProvider } from "../../../components/site-logo";
 import { buttonVariants } from "../../../components/ui/button";
 import { cn } from "../../../lib/cn";
 import { useSpaciousLayout } from "./..";
@@ -19,7 +20,9 @@ export function Header({ className, ...props }: ComponentProps<"header">) {
       )}
       {...props}
     >
-      <slots.navTitle className="inline-flex items-center gap-2.5 me-auto font-semibold" />
+      <SiteLogoProvider placement="mobile-header">
+        <slots.navTitle className="inline-flex items-center gap-2.5 me-auto font-semibold" />
+      </SiteLogoProvider>
       {slots.searchTrigger && <slots.searchTrigger.sm hideIfDisabled className="p-2" />}
       <SidebarTrigger
         className={buttonVariants({ variant: "ghost", size: "icon-sm", className: "p-2" })}

@@ -176,7 +176,7 @@ export function SidebarContent({
     if (collapsed) setHover(false);
   });
 
-  if (mode !== "full") return;
+  if (mode === "drawer") return;
 
   function shouldIgnoreHover(e: PointerEvent): boolean {
     const element = ref.current;

@@ -67,6 +67,61 @@ html {
     site-switch-edge 7.8s ease-in-out infinite;
 }
 
+::view-transition-group(.morph) {
+  animation-duration: 560ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html:active-view-transition-type(to-docs)::view-transition-image-pair(.morph),
+html:active-view-transition-type(to-blog)::view-transition-image-pair(.morph) {
+  animation-name: site-chrome-morph;
+  animation-duration: 560ms;
+}
+
+@keyframes site-chrome-morph {
+  35% {
+    filter: blur(1.2px);
+  }
+}
+
+::view-transition-old(root) {
+  animation: site-content-out 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: site-content-in 260ms 60ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:active-view-transition-type(to-docs) #nd-sidebar {
+    animation: site-sidebar-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes site-sidebar-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes site-content-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes site-content-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes site-switch-edge {
   0%,
   100% {
@@ -110,6 +165,14 @@ html {
   .site-switch-indicator,
   .site-switch-indicator[data-flow] {
     animation: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s;
+    animation-delay: 0s;
   }
 }
 
