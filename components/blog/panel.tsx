@@ -1,8 +1,7 @@
 "use client";
 import { useTranslations } from "@fuma-translate/react";
-import { useCopyButton } from "fumadocs-ui/utils/use-copy-button";
 import { ChevronDown, ShareIcon, TextAlignStart } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "../../lib/cn";
 import { TOCScrollArea, useTOCItems } from "../toc";
 import { TOCItem, TOCItems } from "../toc/default";
@@ -11,12 +10,45 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/colla
 const buttonClass =
   "inline-flex items-center gap-2 rounded-lg px-3 py-2 font-medium transition-all duration-150 hover:bg-fd-accent hover:text-fd-accent-foreground active:scale-95";
 
-function useSharePost() {
-  const [shared, onShare] = useCopyButton(() =>
-    navigator.share
-      ? navigator.share({ title: document.title, url: location.href })
-      : navigator.clipboard.writeText(location.href),
+function isAbortError(error: unknown) {
+  return (
+    typeof error === "object" && error !== null && "name" in error && error.name === "AbortError"
   );
+}
+
+function useSharePost() {
+  const [shared, setShared] = useState(false);
+  const timeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  const onShare = useCallback(() => {
+    if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
+    setShared(false);
+
+    const share = async () => {
+      if (navigator.share) {
+        await navigator.share({ title: document.title, url: location.href });
+      } else {
+        await navigator.clipboard.writeText(location.href);
+      }
+
+      setShared(true);
+      timeoutRef.current = window.setTimeout(() => {
+        setShared(false);
+        timeoutRef.current = null;
+      }, 1500);
+    };
+
+    void share().catch((error: unknown) => {
+      if (isAbortError(error)) return;
+      console.error("Failed to share post", error);
+    });
+  }, []);
 
   return { shared, onShare };
 }
