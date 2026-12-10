@@ -1,3 +1,5 @@
+import { readdir, readFile, stat } from "node:fs/promises";
+import path from "node:path";
 import { parseCodeBlockAttributes } from "fumadocs-core/mdx-plugins";
 import { getContentConfig, getContentConfigPath } from "../content-config";
 
@@ -15,6 +17,8 @@ interface ParentNode extends MdastNode {
 }
 
 interface MdxFile {
+  dirname?: string;
+  cwd?: string;
   data?: {
     _compiler?: {
       addDependency?: (file: string) => void;
@@ -30,7 +34,8 @@ interface JsxAttribute {
 
 interface FileBlock {
   node: MdastNode;
-  path: string;
+  path?: string;
+  ref?: string;
   group?: string;
   title?: string;
   language?: string;
@@ -40,24 +45,28 @@ interface FileBlock {
   meta: string;
 }
 
+interface ResolvedFileBlock extends FileBlock {
+  path: string;
+}
+
 interface FileGroup {
   group?: string;
-  files: FileBlock[];
+  files: ResolvedFileBlock[];
 }
 
 export function remarkFileExplorer() {
-  return (tree: unknown, file: MdxFile) => {
+  return async (tree: unknown, file: MdxFile) => {
     file.data?._compiler?.addDependency?.(getContentConfigPath());
 
     if (isParent(tree)) {
-      transformChildren(tree, getContentConfig().fileExplorer.sidebarOpen);
+      await transformChildren(tree, file, getContentConfig().fileExplorer.sidebarOpen);
     }
   };
 }
 
-function transformChildren(parent: ParentNode, defaultOpen: boolean) {
+async function transformChildren(parent: ParentNode, mdxFile: MdxFile, defaultOpen: boolean) {
   for (const child of parent.children) {
-    if (isParent(child)) transformChildren(child, defaultOpen);
+    if (isParent(child)) await transformChildren(child, mdxFile, defaultOpen);
   }
 
   let index = 0;
@@ -71,10 +80,14 @@ function transformChildren(parent: ParentNode, defaultOpen: boolean) {
     let end = index + 1;
     while (end < parent.children.length && readFileBlock(parent.children[end])) end++;
 
-    const blocks = parent.children
-      .slice(index, end)
-      .map(readFileBlock)
-      .filter((block): block is FileBlock => Boolean(block));
+    const blocks = (
+      await Promise.all(
+        parent.children.slice(index, end).map((node) => {
+          const block = readFileBlock(node);
+          return block ? resolveFileBlocks(block, mdxFile) : [];
+        }),
+      )
+    ).flat();
     const replacements = groupFiles(blocks).map((group, groupIndex) =>
       toFileExplorer(group, defaultOpen, groupIndex > 0 ? "mt-4" : undefined),
     );
@@ -90,18 +103,21 @@ function readFileBlock(node: MdastNode): FileBlock | undefined {
   const meta = normalizeFileMeta(node.meta);
   const { attributes, rest } = parseCodeBlockAttributes(meta, [
     "file",
+    "ref",
     "group",
     "default",
     "title",
     "noHeader",
     "sidebarOpen",
   ]);
-  const path = readString(attributes.file);
-  if (!path) return;
+  const filePath = readString(attributes.file);
+  const ref = readString(attributes.ref);
+  if (!filePath && !ref) return;
 
   return {
     node,
-    path: normalizePath(path),
+    path: filePath ? normalizePath(filePath) : undefined,
+    ref,
     group: readString(attributes.group),
     title: readString(attributes.title),
     language: typeof node.lang === "string" ? node.lang : undefined,
@@ -112,7 +128,212 @@ function readFileBlock(node: MdastNode): FileBlock | undefined {
   };
 }
 
-function groupFiles(files: FileBlock[]): FileGroup[] {
+async function resolveFileBlocks(block: FileBlock, mdxFile: MdxFile): Promise<ResolvedFileBlock[]> {
+  if (!block.ref) {
+    return block.path ? [{ ...block, path: block.path }] : [];
+  }
+
+  const baseDir = mdxFile.dirname ?? mdxFile.cwd ?? process.cwd();
+  const target = path.resolve(baseDir, block.ref);
+
+  const stats = await stat(target).catch(() => undefined);
+  if (!stats) {
+    throw new Error(`Cannot find the file or folder referenced by ref="${block.ref}".`);
+  }
+
+  if (stats.isDirectory()) {
+    const referenced = await collectReferencedFiles(target, mdxFile);
+    if (referenced.length === 0) {
+      throw new Error(`The folder referenced by ref="${block.ref}" contains no text files.`);
+    }
+
+    const displayRoot = block.path ?? referencedDisplayPath(target, block.ref, mdxFile);
+    return referenced.map((file, index) => {
+      const language = languageForPath(file.absolutePath) ?? block.language;
+      return {
+        ...block,
+        node: codeNode(file.content, language, block.meta),
+        path: joinDisplayPath(displayRoot, file.relativePath),
+        title: undefined,
+        language,
+        default: block.default && index === 0,
+      };
+    });
+  }
+
+  if (!stats.isFile()) {
+    throw new Error(`ref="${block.ref}" must point to a file or folder.`);
+  }
+
+  mdxFile.data?._compiler?.addDependency?.(target);
+  const content = trimTrailingNewline(await readFile(target, "utf8"));
+  const language = languageForPath(target) ?? block.language;
+  const displayPath = block.path ?? referencedDisplayPath(target, block.ref, mdxFile);
+  block.node.value = content;
+  block.node.lang = language ?? null;
+  block.node.meta = block.meta;
+
+  return [{ ...block, path: displayPath, language }];
+}
+
+interface ReferencedFile {
+  absolutePath: string;
+  relativePath: string;
+  content: string;
+}
+
+const ignoredDirectoryNames = new Set([
+  ".git",
+  ".next",
+  ".turbo",
+  "build",
+  "dist",
+  "node_modules",
+  "out",
+]);
+
+async function collectReferencedFiles(root: string, mdxFile: MdxFile) {
+  const files: ReferencedFile[] = [];
+
+  async function visit(directory: string) {
+    const entries = await readdir(directory, { withFileTypes: true });
+
+    for (const entry of entries) {
+      if (entry.name.startsWith(".") || ignoredDirectoryNames.has(entry.name)) continue;
+
+      const absolutePath = path.join(directory, entry.name);
+      if (entry.isDirectory()) {
+        await visit(absolutePath);
+        continue;
+      }
+      if (!entry.isFile()) continue;
+
+      mdxFile.data?._compiler?.addDependency?.(absolutePath);
+      const content = trimTrailingNewline(await readFile(absolutePath, "utf8"));
+      if (content.includes("\0")) continue;
+
+      files.push({
+        absolutePath,
+        relativePath: normalizePath(path.relative(root, absolutePath)),
+        content,
+      });
+    }
+  }
+
+  await visit(root);
+  return files.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
+}
+
+function codeNode(value: string, language: string | undefined, meta: string): MdastNode {
+  return {
+    type: "code",
+    lang: language ?? null,
+    meta: meta || null,
+    value,
+  };
+}
+
+function referencedDisplayPath(target: string, ref: string, mdxFile: MdxFile) {
+  const root = mdxFile.cwd ?? process.cwd();
+  const relative = normalizePath(path.relative(root, target));
+
+  if (relative && !relative.startsWith("../") && !path.isAbsolute(relative)) return relative;
+  return normalizePath(ref);
+}
+
+function joinDisplayPath(root: string, relativePath: string) {
+  return normalizePath([root.replace(/\/+$/, ""), relativePath].filter(Boolean).join("/"));
+}
+
+function trimTrailingNewline(value: string) {
+  return value.replace(/\r?\n$/, "");
+}
+
+const languageByExtension: Record<string, string> = {
+  astro: "astro",
+  bash: "bash",
+  bat: "bat",
+  c: "c",
+  cc: "cpp",
+  cjs: "js",
+  clj: "clojure",
+  cljc: "clojure",
+  cljs: "clojure",
+  cmd: "bat",
+  conf: "ini",
+  cpp: "cpp",
+  cs: "csharp",
+  cts: "ts",
+  css: "css",
+  dart: "dart",
+  edn: "clojure",
+  erl: "erlang",
+  ex: "elixir",
+  exs: "elixir",
+  fish: "fish",
+  gql: "graphql",
+  go: "go",
+  gradle: "groovy",
+  graphql: "graphql",
+  groovy: "groovy",
+  h: "c",
+  hcl: "hcl",
+  hpp: "cpp",
+  html: "html",
+  ini: "ini",
+  java: "java",
+  js: "js",
+  json: "json",
+  jsonc: "jsonc",
+  jsx: "jsx",
+  jl: "julia",
+  kt: "kotlin",
+  kts: "kotlin",
+  less: "less",
+  lua: "lua",
+  md: "md",
+  mdx: "mdx",
+  mjs: "js",
+  mts: "ts",
+  nim: "nim",
+  php: "php",
+  prisma: "prisma",
+  properties: "properties",
+  proto: "protobuf",
+  ps1: "powershell",
+  py: "py",
+  r: "r",
+  rb: "ruby",
+  rs: "rs",
+  sc: "scala",
+  scala: "scala",
+  scss: "scss",
+  sh: "bash",
+  sql: "sql",
+  svelte: "svelte",
+  swift: "swift",
+  tf: "terraform",
+  toml: "toml",
+  ts: "ts",
+  tsx: "tsx",
+  vue: "vue",
+  xml: "xml",
+  yaml: "yaml",
+  yml: "yaml",
+  zig: "zig",
+  zsh: "bash",
+};
+
+function languageForPath(filePath: string) {
+  const name = path.basename(filePath).toLowerCase();
+  if (name === "dockerfile" || name.startsWith("dockerfile.")) return "docker";
+  if (name === "makefile") return "make";
+
+  const extension = path.extname(filePath).slice(1).toLowerCase();
+  return languageByExtension[extension];
+}
+
+function groupFiles(files: ResolvedFileBlock[]): FileGroup[] {
   const groups: FileGroup[] = [];
 
   for (const file of files) {
@@ -169,7 +390,7 @@ function toFileExplorer(group: FileGroup, defaultOpen: boolean, className?: stri
   };
 }
 
-function toFilePreview(file: FileBlock): MdastNode {
+function toFilePreview(file: ResolvedFileBlock): MdastNode {
   const attributes: JsxAttribute[] = [stringAttribute("path", file.path)];
 
   if (file.title) attributes.push(stringAttribute("title", file.title));
@@ -187,13 +408,14 @@ function toFilePreview(file: FileBlock): MdastNode {
 function normalizePath(path: string) {
   return path
     .trim()
+    .replace(/\\/g, "/")
     .replace(/^\.?\/+/, "")
     .replace(/\/+/g, "/");
 }
 
 function normalizeFileMeta(meta: string) {
   return meta.replace(
-    /(^|\s)(file|group|title|default|noHeader|sidebarOpen)=([^\s"']+)/g,
+    /(^|\s)(file|ref|group|title|default|noHeader|sidebarOpen)=([^\s"']+)/g,
     (_match, prefix: string, name: string, value: string) => `${prefix}${name}="${value}"`,
   );
 }
