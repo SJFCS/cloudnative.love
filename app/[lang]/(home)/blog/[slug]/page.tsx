@@ -15,8 +15,10 @@ import {
   BlogTitle,
 } from "@/components/blog";
 import { createRelativeCard, getMDXComponents } from "@/components/mdx";
+import { PageGitInfo } from "@/components/page-git-info";
 import { ReadingStatsBadge } from "@/components/reading-stats";
 import { findPost, getBlogUrl, getPosts } from "@/lib/blog";
+import { getContentConfig } from "@/lib/content-config";
 import { readReadingStats } from "@/lib/reading-stats";
 import { blogSource, getBlogAuthorRegistry } from "@/lib/source";
 
@@ -58,6 +60,7 @@ export default async function Page({ params }: PageProps<"/[lang]/blog/[slug]">)
   const { post, newer, older } = found;
   const { body: MDX, toc, _exports } = await page.data.load();
   const readingStats = readReadingStats(_exports.readingStats);
+  const { pageFooter } = getContentConfig();
   const backLabel = lang === "zh" ? "返回博客" : "Back to Blog";
 
   return (
@@ -86,6 +89,7 @@ export default async function Page({ params }: PageProps<"/[lang]/blog/[slug]">)
           })}
         />
       </BlogBody>
+      {pageFooter.gitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={lang} />}
       <BlogPostNav newer={newer} older={older} />
     </BlogPage>
   );

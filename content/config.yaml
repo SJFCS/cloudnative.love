@@ -11,3 +11,8 @@ codeBlock:
 fileExplorer:
   # Show the file tree by default. Override per group with sidebarOpen=true/false.
   sidebarOpen: true
+
+# Footer metadata for documentation pages and blog posts.
+pageFooter:
+  # Show the GitHub edit link, last updated date, and commit hash.
+  gitInfo: true

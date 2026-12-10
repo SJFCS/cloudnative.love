@@ -13,6 +13,10 @@ const fileExplorerConfigSchema = z.object({
   sidebarOpen: z.boolean().default(true),
 });
 
+const pageFooterConfigSchema = z.object({
+  gitInfo: z.boolean().default(true),
+});
+
 const contentConfigSchema = z.object({
   codeBlock: codeBlockConfigSchema.default({
     lineNumbers: false,
@@ -21,6 +25,9 @@ const contentConfigSchema = z.object({
   }),
   fileExplorer: fileExplorerConfigSchema.default({
     sidebarOpen: true,
+  }),
+  pageFooter: pageFooterConfigSchema.default({
+    gitInfo: true,
   }),
 });
 

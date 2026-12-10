@@ -2,6 +2,7 @@ import { createRelativeLink } from "fumadocs-ui/mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createRelativeCard, getMDXComponents } from "@/components/mdx";
+import { PageGitInfo } from "@/components/page-git-info";
 import { ReadingStatsBadge } from "@/components/reading-stats";
 import {
   DocsBody,
@@ -11,6 +12,7 @@ import {
   MarkdownCopyButton,
   ViewOptionsPopover,
 } from "@/layouts/spacious/page";
+import { getContentConfig } from "@/lib/content-config";
 import { readReadingStats } from "@/lib/reading-stats";
 import { getPageImageUrl, gitConfig } from "@/lib/shared";
 import { source } from "@/lib/source";
@@ -22,6 +24,7 @@ export default async function Page(props: PageProps<"/[lang]/docs/[[...slug]]">)
 
   const { body: MDX, toc, _exports } = await page.data.load();
   const readingStats = readReadingStats(_exports.readingStats);
+  const { pageFooter } = getContentConfig();
   const markdownUrl = `${page.url}.md`;
   const hideToc = page.data.hide_table_of_contents === true;
 
@@ -63,6 +66,7 @@ export default async function Page(props: PageProps<"/[lang]/docs/[[...slug]]">)
           })}
         />
       </DocsBody>
+      {pageFooter.gitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={params.lang} />}
     </DocsPage>
   );
 }
