@@ -2,6 +2,7 @@ import { createRelativeLink } from "fumadocs-ui/mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createRelativeCard, getMDXComponents } from "@/components/mdx";
+import { ReadingStatsBadge } from "@/components/reading-stats";
 import {
   DocsBody,
   DocsDescription,
@@ -10,6 +11,7 @@ import {
   MarkdownCopyButton,
   ViewOptionsPopover,
 } from "@/layouts/spacious/page";
+import { readReadingStats } from "@/lib/reading-stats";
 import { getPageImageUrl, gitConfig } from "@/lib/shared";
 import { source } from "@/lib/source";
 
@@ -18,7 +20,8 @@ export default async function Page(props: PageProps<"/[lang]/docs/[[...slug]]">)
   const page = source.getPage(params.slug, params.lang);
   if (!page) notFound();
 
-  const { body: MDX, toc } = await page.data.load();
+  const { body: MDX, toc, _exports } = await page.data.load();
+  const readingStats = readReadingStats(_exports.readingStats);
   const markdownUrl = `${page.url}.md`;
   const hideToc = page.data.hide_table_of_contents === true;
 
@@ -38,12 +41,19 @@ export default async function Page(props: PageProps<"/[lang]/docs/[[...slug]]">)
     >
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
-      <div className="flex flex-row gap-2 items-center border-b pb-6">
+      <div className="flex flex-wrap flex-row gap-2 items-center border-b pb-6">
         <MarkdownCopyButton markdownUrl={markdownUrl} />
         <ViewOptionsPopover
           markdownUrl={markdownUrl}
           githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${encodeURI(page.path)}`}
         />
+        {readingStats && (
+          <ReadingStatsBadge
+            stats={readingStats}
+            locale={params.lang}
+            className="ms-auto text-xs"
+          />
+        )}
       </div>
       <DocsBody>
         <MDX

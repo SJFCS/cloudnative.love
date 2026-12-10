@@ -47,6 +47,9 @@ importers:
       lucide-react:
         specifier: ^1.87.0
         version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+      minread:
+        specifier: ^1.1.1
+        version: 1.1.1(react@19.3.1)
       next:
         specifier: 16.5.0
         version: 16.5.0(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1486,6 +1489,15 @@ packages:
 
   micromark@4.0.3:
     resolution: {integrity: sha512-oGYfQzHSG5dOMovQcJ3fyTmZlWAWpi0XA0sJwJs+i6OT88o1+Jtw/8z0CmdowSLxGhhFK89rQ/oXph/wN02PNw==}
+
+  minread@1.1.1:
+    resolution: {integrity: sha512-mifnDFmREp09M2iBDH9CP05hF7ON4e2Zt1MyK6aAo+B+QVV45p6ZjCYS2OZqS5jUWGAV+lriPtBBKz8GTIUdLA==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      react: '>=16.8.0'
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
@@ -3212,6 +3224,10 @@ snapshots:
       micromark-util-types: 2.0.3
     transitivePeerDependencies:
       - supports-color
+
+  minread@1.1.1(react@19.3.1):
+    optionalDependencies:
+      react: 19.3.1
 
   ms@2.1.3: {}
 

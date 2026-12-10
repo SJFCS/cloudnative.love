@@ -15,7 +15,9 @@ import {
   BlogTitle,
 } from "@/components/blog";
 import { createRelativeCard, getMDXComponents } from "@/components/mdx";
+import { ReadingStatsBadge } from "@/components/reading-stats";
 import { findPost, getBlogUrl, getPosts } from "@/lib/blog";
+import { readReadingStats } from "@/lib/reading-stats";
 import { blogSource, getBlogAuthorRegistry } from "@/lib/source";
 
 export async function generateStaticParams() {
@@ -54,7 +56,8 @@ export default async function Page({ params }: PageProps<"/[lang]/blog/[slug]">)
   if (!page || !found) notFound();
 
   const { post, newer, older } = found;
-  const { body: MDX, toc } = await page.data.load();
+  const { body: MDX, toc, _exports } = await page.data.load();
+  const readingStats = readReadingStats(_exports.readingStats);
   const backLabel = lang === "zh" ? "返回博客" : "Back to Blog";
 
   return (
@@ -68,7 +71,12 @@ export default async function Page({ params }: PageProps<"/[lang]/blog/[slug]">)
         <BlogDescription>{post.description}</BlogDescription>
         <BlogAuthors authors={post.authors} />
         <BlogTags tags={post.tags} />
-        {post.date && <BlogDate date={post.date} />}
+        {(post.date || readingStats) && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fd-muted-foreground">
+            {post.date && <BlogDate date={post.date} />}
+            {readingStats && <ReadingStatsBadge stats={readingStats} locale={lang} />}
+          </div>
+        )}
       </BlogHeader>
       <BlogBody>
         <MDX
