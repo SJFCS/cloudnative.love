@@ -7,6 +7,7 @@ const withMDX = createMDX();
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
+  allowedDevOrigins: ["dev.cloudnative.love"],
   turbopack: {
     root: dirname(fileURLToPath(import.meta.url)),
   },
