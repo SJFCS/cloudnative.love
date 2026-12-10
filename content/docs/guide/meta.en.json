@@ -3,5 +3,13 @@
   "description": "Guides for using and maintaining this site",
   "defaultOpen": true,
   "pagesIndex": "readme",
-  "pages": ["markdown", "icon-meta", "components", "i18n", "search", "docusaurus-frontmatter"]
+  "pages": [
+    "markdown",
+    "component-examples",
+    "icon-meta",
+    "components",
+    "i18n",
+    "search",
+    "docusaurus-frontmatter"
+  ]
 }

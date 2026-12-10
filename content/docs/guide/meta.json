@@ -3,5 +3,13 @@
   "description": "站点使用与内容维护指南",
   "defaultOpen": true,
   "pagesIndex": "readme",
-  "pages": ["markdown", "icon-meta", "components", "i18n", "search", "docusaurus-frontmatter"]
+  "pages": [
+    "markdown",
+    "component-examples",
+    "icon-meta",
+    "components",
+    "i18n",
+    "search",
+    "docusaurus-frontmatter"
+  ]
 }

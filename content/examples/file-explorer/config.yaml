@@ -1,0 +1,6 @@
+site:
+  name: cloudnative.love
+  locale: zh
+  features:
+    docs: true
+    blog: true
