@@ -13,6 +13,7 @@ import {
   CodeBlockTabsTrigger,
   Pre,
 } from "@/components/codeblock";
+import { Tab, Tabs, TabsList, TabsTrigger } from "@/components/tabs";
 
 export function createRelativeCard<C extends LoaderConfig>(
   source: LoaderOutput<C>,
@@ -36,6 +37,10 @@ export function getMDXComponents(components?: MDXComponents) {
     CodeBlockTabs,
     CodeBlockTabsList,
     CodeBlockTabsTrigger,
+    Tab,
+    Tabs,
+    TabsList,
+    TabsTrigger,
     pre: (props) => (
       <CodeBlock {...props}>
         <Pre>{props.children}</Pre>

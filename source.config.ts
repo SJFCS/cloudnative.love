@@ -2,6 +2,7 @@ import { remarkDirectiveAdmonition } from "fumadocs-core/mdx-plugins";
 import { defineConfig } from "fumadocs-mdx/config";
 import remarkDirective from "remark-directive";
 import { remarkDirectiveAccordion } from "./lib/mdx-plugins/remark-directive-accordion";
+import { remarkDirectiveTabs } from "./lib/mdx-plugins/remark-directive-tabs";
 
 export default defineConfig({
   mdxOptions: {
@@ -21,6 +22,7 @@ export default defineConfig({
         },
       ],
       remarkDirectiveAccordion,
+      remarkDirectiveTabs,
     ],
   },
 });
