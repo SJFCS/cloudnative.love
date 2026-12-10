@@ -3,6 +3,7 @@ import { Card, type CardProps } from "fumadocs-ui/components/card";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
 import type { FC } from "react";
+import { Accordion, Accordions } from "@/components/accordion";
 import { Callout, CalloutContainer, CalloutDescription, CalloutTitle } from "@/components/callout";
 import {
   CodeBlock,
@@ -25,6 +26,8 @@ export function createRelativeCard<C extends LoaderConfig>(
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
+    Accordion,
+    Accordions,
     Callout,
     CalloutContainer,
     CalloutDescription,

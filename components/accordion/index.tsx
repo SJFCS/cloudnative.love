@@ -20,6 +20,7 @@ export function Accordions({
   ref,
   className,
   defaultValue,
+  multiple = true,
   ...props
 }: ComponentProps<typeof Root>) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -49,6 +50,7 @@ export function Accordions({
       ref={composedRef}
       value={value}
       onValueChange={setValue}
+      multiple={multiple}
       className={(s) =>
         cn(
           "divide-y divide-fd-border overflow-hidden rounded-lg border bg-fd-card",
