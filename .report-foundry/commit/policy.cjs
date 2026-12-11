@@ -135,7 +135,6 @@ const pathRules = {
       files: ["app/**", "components/**", "lib/**", "proxy.ts"],
       type: "feat",
       defaultSubject: "新增特性",
-      markBreaking: false,
       skip: ["scope", "footerPrefix", "footer"],
     },
     {
@@ -143,7 +142,13 @@ const pathRules = {
       files: ["app/**", "components/**", "lib/**", "proxy.ts"],
       type: "fix",
       defaultSubject: "修复缺陷",
-      markBreaking: false,
+      skip: ["scope", "footerPrefix", "footer"],
+    },
+    {
+      name: "refactor",
+      files: ["app/**", "components/**", "lib/**", "proxy.ts"],
+      type: "refactor",
+      defaultSubject: "重构",
       skip: ["scope", "footerPrefix", "footer"],
     },
     {
