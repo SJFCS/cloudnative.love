@@ -136,7 +136,7 @@ const pathRules = {
       type: "feat",
       defaultSubject: "新增特性",
       markBreaking: false,
-      skip: ["scope", "breaking", "footerPrefix", "footer"],
+      skip: ["scope", "footerPrefix", "footer"],
     },
     {
       name: "fix",
@@ -144,7 +144,7 @@ const pathRules = {
       type: "fix",
       defaultSubject: "修复缺陷",
       markBreaking: false,
-      skip: ["scope", "breaking", "footerPrefix", "footer"],
+      skip: ["scope", "footerPrefix", "footer"],
     },
     {
       name: "dependencies",
