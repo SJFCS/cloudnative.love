@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/lib/default-colors.css";
 @import "fumadocs-ui/css/preset.css";
 @import "./dev-themes.css";
 @import "./brand-themes.css";
@@ -114,13 +114,6 @@ figure[data-command-hover="true"] .ap-marker-container[data-command-active="true
 ::view-transition-group(.morph) {
   animation-duration: 560ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html:active-view-transition-type(to-docs)::view-transition-group(site-search-sm),
-html:active-view-transition-type(to-blog)::view-transition-group(site-search-sm),
-html:active-view-transition-type(to-docs)::view-transition-group(site-search-full),
-html:active-view-transition-type(to-blog)::view-transition-group(site-search-full) {
-  animation: none;
 }
 
 html:active-view-transition-type(to-docs) #nd-subnav [data-mobile-menu],
