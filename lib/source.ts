@@ -129,8 +129,6 @@ export const blogSource = loader({
   plugins: [autoDescriptionPlugin],
 });
 
-export { getBlogAuthorRegistry } from "./authors";
-
 export const docsLlms = llms(source, {
   renderPage: async (page) => `# ${page.data.title} (${page.url})
 

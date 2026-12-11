@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { parse } from "yaml";
 import { z } from "zod";
 
 export const authorSchema = z.object({
@@ -17,20 +14,15 @@ export interface BlogAuthorRegistry {
   defaultAuthors: BlogAuthor[];
 }
 
-const authorsFileSchema = z.object({
+export const authorsFileSchema = z.object({
   defaultAuthors: z.array(authorSchema).optional(),
   authors: z.array(authorSchema),
 });
 
-let productionCache: BlogAuthorRegistry | undefined;
+type AuthorsFile = z.infer<typeof authorsFileSchema>;
 
-export function getBlogAuthorRegistry(): BlogAuthorRegistry {
-  if (productionCache) return productionCache;
-
-  const file = join(process.cwd(), "content/authors.yaml");
-  const { authors, defaultAuthors: defaultAuthorEntries } = authorsFileSchema.parse(
-    parse(readFileSync(file, "utf8")),
-  );
+export function createBlogAuthorRegistry(config: AuthorsFile): BlogAuthorRegistry {
+  const { authors, defaultAuthors: defaultAuthorEntries } = config;
   const entries: Record<string, BlogAuthor> = {};
 
   for (const author of authors) {
@@ -60,7 +52,5 @@ export function getBlogAuthorRegistry(): BlogAuthorRegistry {
     };
   });
 
-  const registry = { byName: entries, defaultAuthors };
-  if (process.env.NODE_ENV === "production") productionCache = registry;
-  return registry;
+  return { byName: entries, defaultAuthors };
 }

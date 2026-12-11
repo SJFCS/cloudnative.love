@@ -1,7 +1,7 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { parseCodeBlockAttributes } from "fumadocs-core/mdx-plugins";
-import { getContentConfig, getContentConfigPath } from "../content-config";
+import { getContentConfig, getContentConfigPath } from "../content-config-node";
 
 interface MdastNode {
   type: string;

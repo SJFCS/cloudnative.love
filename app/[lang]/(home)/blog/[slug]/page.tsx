@@ -17,10 +17,11 @@ import {
 import { createRelativeCard, getMDXComponents } from "@/components/mdx";
 import { PageGitInfo } from "@/components/page-git-info";
 import { ReadingStatsBadge } from "@/components/reading-stats";
+import { getBlogAuthorRegistry } from "@/lib/authors-config";
 import { findPost, getBlogUrl, getPosts } from "@/lib/blog";
 import { getContentConfig } from "@/lib/content-config";
 import { readReadingStats } from "@/lib/reading-stats";
-import { blogSource, getBlogAuthorRegistry } from "@/lib/source";
+import { blogSource } from "@/lib/source";
 
 export async function generateStaticParams() {
   return blogSource.generateParams().map(({ lang, slug }) => ({

@@ -4,13 +4,12 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { useEffect } from "react";
 import {
-  defaultScrollMode,
-  readScrollMode,
   resolveScrollConfig,
-  subscribeScrollMode,
+  type ScrollSettings,
+  subscribeScrollSettings,
 } from "@/lib/smooth-scroll-settings";
 
-export function SmoothScroll() {
+export function SmoothScroll({ mode, value }: ScrollSettings) {
   useEffect(() => {
     let lenis: Lenis | null = null;
 
@@ -21,12 +20,11 @@ export function SmoothScroll() {
       }
     }
 
-    function applyMode() {
+    function applySettings({ mode: nextMode, value: nextValue }: ScrollSettings) {
       lenis?.destroy();
       lenis = null;
 
-      const mode = process.env.NODE_ENV === "development" ? readScrollMode() : defaultScrollMode;
-      const config = resolveScrollConfig(mode);
+      const config = resolveScrollConfig(nextMode, nextValue);
       if (!config) return;
 
       lenis = new Lenis({
@@ -42,8 +40,8 @@ export function SmoothScroll() {
 
     window.addEventListener("pointerdown", stopInertia, { capture: true, passive: true });
     window.addEventListener("click", stopInertia, { capture: true });
-    applyMode();
-    const unsubscribe = subscribeScrollMode(applyMode);
+    applySettings({ mode, value });
+    const unsubscribe = subscribeScrollSettings(applySettings);
 
     return () => {
       window.removeEventListener("pointerdown", stopInertia, { capture: true });
@@ -51,7 +49,7 @@ export function SmoothScroll() {
       unsubscribe();
       lenis?.destroy();
     };
-  }, []);
+  }, [mode, value]);
 
   return null;
 }

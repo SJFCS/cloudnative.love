@@ -10,6 +10,16 @@ const config = {
   allowedDevOrigins: ["dev.cloudnative.love"],
   turbopack: {
     root: dirname(fileURLToPath(import.meta.url)),
+    rules: {
+      "**/content/config.yaml": {
+        loaders: ["yaml-loader"],
+        as: "*.js",
+      },
+      "**/content/authors.yaml": {
+        loaders: ["yaml-loader"],
+        as: "*.js",
+      },
+    },
   },
   async rewrites() {
     return [

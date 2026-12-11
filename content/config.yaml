@@ -9,6 +9,13 @@ site:
   # Animated wordmark gradient; independent from the site theme.
   brandTheme: classic
 
+# Smooth scrolling. Change it from the dev panel and click save.
+smoothScroll:
+  # Only one mode is active: off | lerp | duration
+  mode: lerp
+  # lerp: interpolation range 0.01–1; duration: time in seconds, 0.1–5
+  value: 0.12
+
 # Global defaults for fenced code blocks.
 codeBlock:
   # Show line numbers by default. Override per block with lineNumbers or lineNumbers=false.

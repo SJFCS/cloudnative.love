@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { BlogHeader, BlogTagCards, BlogTitle } from "@/components/blog";
+import { getBlogAuthorRegistry } from "@/lib/authors-config";
 import { getPosts, getTags } from "@/lib/blog";
 import { i18n } from "@/lib/i18n";
-import { blogSource, getBlogAuthorRegistry } from "@/lib/source";
+import { blogSource } from "@/lib/source";
 
 export function generateStaticParams() {
   return i18n.languages.map((lang) => ({ lang }));
