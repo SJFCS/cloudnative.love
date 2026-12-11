@@ -2,15 +2,17 @@
 
 import {
   CheckIcon,
-  CopyIcon,
-  PowerIcon,
-  RotateCcwIcon,
+  ChevronDownIcon,
+  PaletteIcon,
+  SaveIcon,
   SlidersHorizontalIcon,
   XIcon,
 } from "lucide-react";
-import { useTheme } from "next-themes";
-import { type CSSProperties, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { type BrandThemeId, brandThemes, isBrandThemeId } from "@/lib/brand-themes";
 import { cn } from "@/lib/cn";
+import { type DevThemeId, devThemes, isDevThemeId } from "@/lib/dev-themes";
 import {
   defaultScrollMode,
   readScrollMode,
@@ -19,177 +21,197 @@ import {
   writeScrollMode,
 } from "@/lib/smooth-scroll-settings";
 
-const storageKey = "cloudnative-love:dev-theme";
-const cssVariables = [
-  "--color-fd-primary",
-  "--color-fd-primary-foreground",
-  "--color-fd-ring",
-  "--color-fd-accent",
-] as const;
+type SaveState = "idle" | "saving" | "saved" | "error";
 
-type Tuning = {
-  hue: number;
-  chroma: number;
-  light: number;
-  dark: number;
-};
+const saveButtonClassName =
+  "flex w-full items-center justify-center gap-1.5 rounded-lg bg-fd-primary px-2 py-2 text-xs text-fd-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60";
 
-const defaults: Tuning = {
-  hue: 265,
-  chroma: 0.18,
-  light: 0.52,
-  dark: 0.78,
-};
-
-const presets = [
-  { name: "中性", hue: 0, chroma: 0, light: 0.09, dark: 0.98 },
-  { name: "靛蓝", hue: 265, chroma: 0.18, light: 0.52, dark: 0.78 },
-  { name: "海洋", hue: 230, chroma: 0.16, light: 0.55, dark: 0.8 },
-  { name: "翡翠", hue: 165, chroma: 0.15, light: 0.5, dark: 0.78 },
-  { name: "琥珀", hue: 75, chroma: 0.15, light: 0.58, dark: 0.82 },
-  { name: "玫红", hue: 15, chroma: 0.18, light: 0.55, dark: 0.8 },
-] satisfies Array<Tuning & { name: string }>;
-
-function color(lightness: number, tuning: Tuning) {
-  return `oklch(${lightness.toFixed(3)} ${tuning.chroma.toFixed(3)} ${tuning.hue})`;
+function applyThemeToDocument(theme: DevThemeId) {
+  document.documentElement.dataset.devTheme = theme;
 }
 
-function foreground(lightness: number) {
-  return lightness > 0.68 ? "oklch(0.145 0 0)" : "oklch(0.985 0 0)";
+function applyBrandThemeToDocument(theme: BrandThemeId) {
+  document.documentElement.dataset.brandTheme = theme;
 }
 
-function variables(lightness: number, tuning: Tuning, dark: boolean) {
-  const primary = color(lightness, tuning);
-
-  return {
-    "--color-fd-primary": primary,
-    "--color-fd-primary-foreground": foreground(lightness),
-    "--color-fd-ring": `oklch(${lightness.toFixed(3)} ${tuning.chroma.toFixed(3)} ${tuning.hue} / 0.55)`,
-    "--color-fd-accent": `oklch(${lightness.toFixed(3)} ${tuning.chroma.toFixed(3)} ${tuning.hue} / ${dark ? 0.22 : 0.12})`,
-  } as CSSProperties;
-}
-
-function cssBlock(selector: string, lightness: number, tuning: Tuning, dark: boolean) {
-  const values = variables(lightness, tuning, dark);
-
-  return `${selector} {\n${Object.entries(values)
-    .map(([name, value]) => `  ${name}: ${String(value)};`)
-    .join("\n")}\n}`;
-}
-
-function SliderField({
-  label,
-  value,
-  min,
-  max,
-  step,
-  display,
-  onChange,
+export function DevThemePanel({
+  initialTheme,
+  initialBrandTheme,
 }: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  display: string;
-  onChange: (value: number) => void;
+  initialTheme: DevThemeId;
+  initialBrandTheme: BrandThemeId;
 }) {
-  return (
-    <label className="grid gap-1.5">
-      <span className="flex items-center justify-between text-xs">
-        <span>{label}</span>
-        <span className="font-mono text-fd-muted-foreground">{display}</span>
-      </span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="h-1.5 w-full cursor-pointer accent-fd-primary"
-      />
-    </label>
-  );
-}
-
-export function DevThemePanel() {
-  const { resolvedTheme } = useTheme();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [tuning, setTuning] = useState<Tuning>(defaults);
+  const [preset, setPreset] = useState<DevThemeId>(initialTheme);
+  const [savedTheme, setSavedTheme] = useState<DevThemeId>(initialTheme);
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const [brandPreset, setBrandPreset] = useState<BrandThemeId>(initialBrandTheme);
+  const [savedBrandTheme, setSavedBrandTheme] = useState<BrandThemeId>(initialBrandTheme);
+  const [brandSaveState, setBrandSaveState] = useState<SaveState>("idle");
   const [scrollMode, setScrollMode] = useState<ScrollModeId>(defaultScrollMode);
+  const [showBrandHint, setShowBrandHint] = useState(false);
+  const [showCustomHint, setShowCustomHint] = useState(false);
+  const configVersion = useRef<string | null>(null);
 
   useEffect(() => {
     setScrollMode(readScrollMode());
-
-    const stored = window.localStorage.getItem(storageKey);
-    if (!stored) return;
-
-    try {
-      setTuning({ ...defaults, ...JSON.parse(stored) });
-      setActive(true);
-    } catch {
-      window.localStorage.removeItem(storageKey);
-    }
   }, []);
 
   useEffect(() => {
-    const style = document.documentElement.style;
-    if (!active) {
-      for (const name of cssVariables) style.removeProperty(name);
-      return;
+    setPreset(initialTheme);
+    setSavedTheme(initialTheme);
+    setSaveState("idle");
+    applyThemeToDocument(initialTheme);
+    setBrandPreset(initialBrandTheme);
+    setSavedBrandTheme(initialBrandTheme);
+    setBrandSaveState("idle");
+    applyBrandThemeToDocument(initialBrandTheme);
+  }, [initialTheme, initialBrandTheme]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function checkConfig() {
+      try {
+        const response = await fetch("/api/dev-theme", { cache: "no-store" });
+        if (!response.ok) return;
+
+        const data: unknown = await response.json();
+        if (
+          !data ||
+          typeof data !== "object" ||
+          !("theme" in data) ||
+          !("brandTheme" in data) ||
+          !("version" in data) ||
+          typeof data.theme !== "string" ||
+          !isDevThemeId(data.theme) ||
+          typeof data.brandTheme !== "string" ||
+          !isBrandThemeId(data.brandTheme) ||
+          typeof data.version !== "string" ||
+          cancelled
+        ) {
+          return;
+        }
+
+        if (configVersion.current === null) {
+          configVersion.current = data.version;
+          if (data.theme !== initialTheme || data.brandTheme !== initialBrandTheme) {
+            applyThemeToDocument(data.theme);
+            applyBrandThemeToDocument(data.brandTheme);
+            setPreset(data.theme);
+            setSavedTheme(data.theme);
+            setBrandPreset(data.brandTheme);
+            setSavedBrandTheme(data.brandTheme);
+            router.refresh();
+          }
+          return;
+        }
+
+        if (configVersion.current === data.version) return;
+
+        configVersion.current = data.version;
+        applyThemeToDocument(data.theme);
+        applyBrandThemeToDocument(data.brandTheme);
+        setPreset(data.theme);
+        setSavedTheme(data.theme);
+        setSaveState("idle");
+        setBrandPreset(data.brandTheme);
+        setSavedBrandTheme(data.brandTheme);
+        setBrandSaveState("idle");
+        router.refresh();
+      } catch {
+        // Ignore transient errors while the config file is being written.
+      }
     }
 
-    const dark = resolvedTheme === "dark";
-    const lightness = dark ? tuning.dark : tuning.light;
-
-    for (const [name, value] of Object.entries(variables(lightness, tuning, dark))) {
-      style.setProperty(name, String(value));
-    }
-
-    window.localStorage.setItem(storageKey, JSON.stringify(tuning));
+    void checkConfig();
+    const timer = window.setInterval(checkConfig, 1000);
 
     return () => {
-      for (const name of cssVariables) style.removeProperty(name);
+      cancelled = true;
+      window.clearInterval(timer);
     };
-  }, [active, resolvedTheme, tuning]);
+  }, [initialBrandTheme, initialTheme, router]);
 
-  async function copyCss() {
-    const css = [
-      cssBlock(":root", tuning.light, tuning, false),
-      cssBlock(".dark", tuning.dark, tuning, true),
-    ].join("\n\n");
+  function applyPreset(nextPreset: DevThemeId) {
+    applyThemeToDocument(nextPreset);
 
-    await navigator.clipboard.writeText(css);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
+    setPreset(nextPreset);
+    setSaveState("idle");
+    setShowCustomHint(false);
   }
 
-  function reset() {
-    setTuning(defaults);
-  }
+  async function saveTheme() {
+    setSaveState("saving");
+    const themeToSave = preset;
 
-  function toggleOverrides() {
-    if (active) {
-      setActive(false);
-      window.localStorage.removeItem(storageKey);
-      return;
+    try {
+      const response = await fetch(`/api/dev-theme/${encodeURIComponent(themeToSave)}`, {
+        cache: "no-store",
+        method: "POST",
+      });
+
+      if (!response.ok) throw new Error("Failed to save theme");
+      const data: unknown = await response.json();
+
+      setSavedTheme(themeToSave);
+      setSaveState("saved");
+      if (
+        data &&
+        typeof data === "object" &&
+        "version" in data &&
+        typeof data.version === "string"
+      ) {
+        configVersion.current = data.version;
+      }
+    } catch {
+      setSaveState("error");
     }
-
-    setActive(true);
   }
 
-  function updateTuning(update: (current: Tuning) => Tuning) {
-    setActive(true);
-    setTuning(update);
+  function applyBrandPreset(nextPreset: BrandThemeId) {
+    applyBrandThemeToDocument(nextPreset);
+    setBrandPreset(nextPreset);
+    setBrandSaveState("idle");
+    setShowBrandHint(false);
+  }
+
+  async function saveBrandTheme() {
+    setBrandSaveState("saving");
+    const themeToSave = brandPreset;
+
+    try {
+      const response = await fetch(`/api/dev-brand-theme/${encodeURIComponent(themeToSave)}`, {
+        cache: "no-store",
+        method: "POST",
+      });
+
+      if (!response.ok) throw new Error("Failed to save brand theme");
+      const data: unknown = await response.json();
+
+      setSavedBrandTheme(themeToSave);
+      setBrandSaveState("saved");
+      if (
+        data &&
+        typeof data === "object" &&
+        "version" in data &&
+        typeof data.version === "string"
+      ) {
+        configVersion.current = data.version;
+      }
+    } catch {
+      setBrandSaveState("error");
+    }
   }
 
   return (
     <div className="fixed end-4 bottom-4 z-[100] print:hidden">
       {open ? (
-        <div className="w-[min(22rem,calc(100vw-2rem))] rounded-2xl border bg-fd-popover/95 p-4 text-fd-popover-foreground shadow-2xl backdrop-blur-xl">
+        <div
+          data-lenis-prevent
+          className="max-h-[calc(100dvh-2rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border bg-fd-popover/95 p-4 text-fd-popover-foreground shadow-2xl backdrop-blur-xl"
+        >
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 text-sm font-semibold">
@@ -198,7 +220,9 @@ export function DevThemePanel() {
                   DEV
                 </span>
               </div>
-              <p className="mt-1 text-xs text-fd-muted-foreground">调整滚动模式与 OKLCH 主题色。</p>
+              <p className="mt-1 text-xs text-fd-muted-foreground">
+                切换滚动模式、站点主题、标题渐变，或查看自定义主题写法。
+              </p>
             </div>
             <button
               type="button"
@@ -235,112 +259,237 @@ export function DevThemePanel() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-1.5">
-            {presets.map((preset) => (
+          <div className="mb-4 border-b pb-4">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-xs font-medium">标题渐变</span>
+              <span className="font-mono text-[10px] text-fd-muted-foreground">{brandPreset}</span>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {brandThemes.map((brandTheme) => (
+                <button
+                  key={brandTheme.id}
+                  type="button"
+                  aria-pressed={brandPreset === brandTheme.id}
+                  onClick={() => applyBrandPreset(brandTheme.id)}
+                  className={cn(
+                    "flex min-w-0 items-center gap-2 rounded-lg border px-2 py-2 text-start transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground",
+                    brandPreset === brandTheme.id
+                      ? "border-fd-primary/40 bg-fd-primary/10 text-fd-primary"
+                      : "text-fd-muted-foreground",
+                  )}
+                >
+                  <span
+                    className="size-5 shrink-0 rounded-full border border-black/10"
+                    style={{
+                      backgroundImage: `linear-gradient(135deg, ${brandTheme.swatches.join(", ")})`,
+                    }}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-xs font-medium">{brandTheme.name}</span>
+                    <span className="block truncate font-mono text-[10px] text-fd-muted-foreground">
+                      {brandTheme.id}
+                    </span>
+                  </span>
+                  {brandPreset === brandTheme.id && <CheckIcon className="size-3.5 shrink-0" />}
+                </button>
+              ))}
               <button
-                key={preset.name}
                 type="button"
-                onClick={() => {
-                  setActive(true);
-                  setTuning(preset);
-                }}
+                aria-expanded={showBrandHint}
+                aria-controls="dev-brand-theme-hint"
+                onClick={() => setShowBrandHint((visible) => !visible)}
                 className={cn(
-                  "rounded-md border px-2 py-1.5 text-xs transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground",
-                  tuning.hue === preset.hue && tuning.chroma === preset.chroma
+                  "flex min-w-0 items-center gap-2 rounded-lg border px-2 py-2 text-start transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground",
+                  showBrandHint
+                    ? "bg-fd-accent text-fd-accent-foreground"
+                    : "text-fd-muted-foreground",
+                )}
+              >
+                <span className="grid size-5 shrink-0 place-items-center rounded-full border bg-fd-muted">
+                  <PaletteIcon className="size-3" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-xs font-medium">自定义</span>
+                  <span className="block truncate font-mono text-[10px] text-fd-muted-foreground">
+                    how to
+                  </span>
+                </span>
+                <ChevronDownIcon
+                  className={cn(
+                    "size-3.5 shrink-0 transition-transform",
+                    showBrandHint && "rotate-180",
+                  )}
+                />
+              </button>
+            </div>
+            {showBrandHint && (
+              <div
+                id="dev-brand-theme-hint"
+                className="mt-3 rounded-lg border bg-fd-muted/40 p-3 text-[11px] leading-relaxed text-fd-muted-foreground"
+              >
+                <div className="mb-1.5 font-medium text-fd-foreground">如何添加标题渐变</div>
+                <ol className="list-decimal space-y-1.5 ps-4">
+                  <li>
+                    在 <code className="font-mono text-fd-foreground">lib/brand-themes.ts</code>的{" "}
+                    <code className="font-mono text-fd-foreground">brandThemes</code> 添加
+                    id、名称和预览色。
+                  </li>
+                  <li>
+                    在 <code className="font-mono text-fd-foreground">app/brand-themes.css</code>{" "}
+                    添加 <code className="font-mono text-fd-foreground">--brand-gradient</code>
+                    的浅色和 <code className="font-mono text-fd-foreground">.dark</code> 版本。
+                  </li>
+                  <li>
+                    选择新渐变后点“保存标题主题”，写入{" "}
+                    <code className="font-mono text-fd-foreground">site.brandTheme</code>。
+                  </li>
+                </ol>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={saveBrandTheme}
+              disabled={brandSaveState === "saving"}
+              className={cn(saveButtonClassName, "mt-2")}
+            >
+              {brandSaveState === "saved" && brandPreset === savedBrandTheme ? (
+                <CheckIcon className="size-3.5" />
+              ) : (
+                <SaveIcon className="size-3.5" />
+              )}
+              {brandSaveState === "saving"
+                ? "保存中…"
+                : brandSaveState === "saved" && brandPreset === savedBrandTheme
+                  ? "已保存标题主题"
+                  : brandSaveState === "error"
+                    ? "保存失败，重试"
+                    : "保存标题主题"}
+            </button>
+          </div>
+
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="text-xs font-medium">主题</span>
+            <span className="font-mono text-[10px] text-fd-muted-foreground">{preset}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {devThemes.map((theme) => (
+              <button
+                key={theme.id}
+                type="button"
+                aria-pressed={preset === theme.id}
+                onClick={() => applyPreset(theme.id)}
+                className={cn(
+                  "flex min-w-0 items-center gap-2 rounded-lg border px-2 py-2 text-start transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground",
+                  preset === theme.id
                     ? "border-fd-primary/40 bg-fd-primary/10 text-fd-primary"
                     : "text-fd-muted-foreground",
                 )}
               >
-                {preset.name}
+                <span className="flex shrink-0 -space-x-1">
+                  <span
+                    className="size-5 rounded-full border border-black/10"
+                    style={{ backgroundColor: theme.primary.light }}
+                  />
+                  <span
+                    className="size-5 rounded-full border border-white/20"
+                    style={{ backgroundColor: theme.primary.dark }}
+                  />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-xs font-medium">{theme.name}</span>
+                  <span className="block truncate font-mono text-[10px] text-fd-muted-foreground">
+                    {theme.id}
+                  </span>
+                </span>
+                {preset === theme.id && <CheckIcon className="size-3.5 shrink-0" />}
               </button>
             ))}
-          </div>
-
-          <div className="my-4 flex gap-2">
-            {[
-              ["浅色", tuning.light, false],
-              ["深色", tuning.dark, true],
-            ].map(([label, lightness, dark]) => (
-              <div
-                key={String(label)}
-                className="flex-1 rounded-lg border p-2 text-xs font-medium"
-                style={{
-                  background: color(lightness as number, tuning),
-                  color: foreground(lightness as number),
-                  borderColor: `oklch(${Number(lightness).toFixed(3)} ${tuning.chroma.toFixed(3)} ${tuning.hue} / 0.35)`,
-                  opacity: dark && resolvedTheme !== "dark" ? 0.65 : 1,
-                }}
-              >
-                {String(label)}
-              </div>
-            ))}
-          </div>
-
-          <div className="grid gap-3">
-            <SliderField
-              label="Hue"
-              value={tuning.hue}
-              min={0}
-              max={360}
-              step={1}
-              display={`${tuning.hue}°`}
-              onChange={(hue) => updateTuning((current) => ({ ...current, hue }))}
-            />
-            <SliderField
-              label="Chroma"
-              value={tuning.chroma}
-              min={0}
-              max={0.3}
-              step={0.005}
-              display={tuning.chroma.toFixed(3)}
-              onChange={(chroma) => updateTuning((current) => ({ ...current, chroma }))}
-            />
-            <SliderField
-              label="Lightness · 浅色"
-              value={tuning.light}
-              min={0.05}
-              max={0.95}
-              step={0.01}
-              display={tuning.light.toFixed(2)}
-              onChange={(light) => updateTuning((current) => ({ ...current, light }))}
-            />
-            <SliderField
-              label="Lightness · 深色"
-              value={tuning.dark}
-              min={0.05}
-              max={0.98}
-              step={0.01}
-              display={tuning.dark.toFixed(2)}
-              onChange={(dark) => updateTuning((current) => ({ ...current, dark }))}
-            />
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={reset}
-              className="flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+              aria-expanded={showCustomHint}
+              aria-controls="dev-custom-theme-hint"
+              onClick={() => setShowCustomHint((visible) => !visible)}
+              className={cn(
+                "flex min-w-0 items-center gap-2 rounded-lg border px-2 py-2 text-start transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground",
+                showCustomHint
+                  ? "bg-fd-accent text-fd-accent-foreground"
+                  : "text-fd-muted-foreground",
+              )}
             >
-              <RotateCcwIcon className="size-3.5" />
-              重置
-            </button>
-            <button
-              type="button"
-              onClick={copyCss}
-              className="flex items-center justify-center gap-1.5 rounded-lg bg-fd-primary px-2 py-2 text-xs text-fd-primary-foreground transition-opacity hover:opacity-90"
-            >
-              {copied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
-              {copied ? "已复制" : "复制 CSS"}
+              <span className="grid size-5 shrink-0 place-items-center rounded-full border bg-fd-muted">
+                <PaletteIcon className="size-3" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-xs font-medium">自定义</span>
+                <span className="block truncate font-mono text-[10px] text-fd-muted-foreground">
+                  how to
+                </span>
+              </span>
+              <ChevronDownIcon
+                className={cn(
+                  "size-3.5 shrink-0 transition-transform",
+                  showCustomHint && "rotate-180",
+                )}
+              />
             </button>
           </div>
+          {showCustomHint && (
+            <div
+              id="dev-custom-theme-hint"
+              className="mt-3 rounded-lg border bg-fd-muted/40 p-3 text-[11px] leading-relaxed text-fd-muted-foreground"
+            >
+              <div className="mb-1.5 font-medium text-fd-foreground">如何添加自定义主题</div>
+              <ol className="list-decimal space-y-1.5 ps-4">
+                <li>
+                  颜色变量写到{" "}
+                  <code className="font-mono text-fd-foreground">app/dev-themes.css</code>：
+                  <code className="font-mono text-fd-foreground">
+                    :root[data-dev-theme=&quot;my-theme&quot;]
+                  </code>
+                  和{" "}
+                  <code className="font-mono text-fd-foreground">
+                    :root[data-dev-theme=&quot;my-theme&quot;].dark
+                  </code>
+                  。
+                </li>
+                <li>
+                  主题卡片写到{" "}
+                  <code className="font-mono text-fd-foreground">lib/dev-themes.ts</code>的{" "}
+                  <code className="font-mono text-fd-foreground">devThemes</code>，id 要与 CSS
+                  选择器一致。
+                </li>
+                <li>
+                  选择新主题后点“保存到配置”，写入{" "}
+                  <code className="font-mono text-fd-foreground">site.theme</code>。
+                </li>
+              </ol>
+            </div>
+          )}
+          <p className="mt-3 text-[11px] leading-relaxed text-fd-muted-foreground">
+            使用 16.20.0 的完整颜色 token。`shadcn` 依赖项目自身的 shadcn 变量，未作为独立色板列出。
+          </p>
           <button
             type="button"
-            onClick={toggleOverrides}
-            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+            onClick={saveTheme}
+            disabled={saveState === "saving"}
+            className={cn(saveButtonClassName, "mt-3")}
           >
-            <PowerIcon className="size-3.5" />
-            {active ? "关闭主题覆盖" : "启用主题覆盖"}
+            {saveState === "saved" && preset === savedTheme ? (
+              <CheckIcon className="size-3.5" />
+            ) : (
+              <SaveIcon className="size-3.5" />
+            )}
+            {saveState === "saving"
+              ? "保存中…"
+              : saveState === "saved" && preset === savedTheme
+                ? "已保存到配置"
+                : saveState === "error"
+                  ? "保存失败，重试"
+                  : "保存到配置"}
           </button>
+          <p className="mt-2 text-[11px] leading-relaxed text-fd-muted-foreground">
+            未保存的选择会在刷新后恢复为 `content/config.yaml` 中的主题；直接修改配置也会自动刷新。
+          </p>
         </div>
       ) : (
         <button

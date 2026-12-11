@@ -1,0 +1,213 @@
+/*
+ * Independent gradients for the animated cloudnative.love wordmark.
+ * Select one with `site.brandTheme` in content/config.yaml.
+ */
+
+:root {
+  --brand-gradient: linear-gradient(
+    100deg,
+    var(--color-fd-primary) 0%,
+    color-mix(in oklab, var(--color-fd-primary) 55%, var(--color-fd-ring)) 28%,
+    color-mix(in oklab, var(--color-fd-primary) 70%, var(--color-fd-foreground)) 55%,
+    var(--color-fd-primary) 80%,
+    color-mix(in oklab, var(--color-fd-primary) 55%, var(--color-fd-ring)) 100%
+  );
+}
+
+:root[data-brand-theme="classic"] {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #2d6dff 0%,
+    #35c9ff 28%,
+    #7a68ff 55%,
+    #2d6dff 80%,
+    #35c9ff 100%
+  );
+}
+
+:root[data-brand-theme="classic"].dark {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #5f8dff 0%,
+    #7de3ff 28%,
+    #a58dff 55%,
+    #5f8dff 80%,
+    #7de3ff 100%
+  );
+}
+
+:root[data-brand-theme="blue-gold"] {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #2d6dff 0%,
+    #35c9ff 28%,
+    #e8b923 55%,
+    #2d6dff 80%,
+    #f5d04c 100%
+  );
+}
+
+:root[data-brand-theme="blue-gold"].dark {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #79a4ff 0%,
+    #7de6ff 28%,
+    #f5c542 55%,
+    #79a4ff 80%,
+    #fde68a 100%
+  );
+}
+
+:root[data-brand-theme="emerald"] {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #0f766e 0%,
+    #10b981 28%,
+    #84cc16 55%,
+    #0f766e 80%,
+    #22c55e 100%
+  );
+}
+
+:root[data-brand-theme="emerald"].dark {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #34d399 0%,
+    #86efac 28%,
+    #bef264 55%,
+    #34d399 80%,
+    #a3e635 100%
+  );
+}
+
+:root[data-brand-theme="sunset"] {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #f97316 0%,
+    #fb7185 28%,
+    #facc15 55%,
+    #f97316 80%,
+    #f43f5e 100%
+  );
+}
+
+:root[data-brand-theme="sunset"].dark {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #fb923c 0%,
+    #fda4af 28%,
+    #fde047 55%,
+    #fb923c 80%,
+    #fb7185 100%
+  );
+}
+
+:root[data-brand-theme="aurora"] {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #00c2a8 0%,
+    #4cc9f0 28%,
+    #b388ff 55%,
+    #00c2a8 80%,
+    #38bdf8 100%
+  );
+}
+
+:root[data-brand-theme="aurora"].dark {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #5eead4 0%,
+    #7dd3fc 28%,
+    #c4b5fd 55%,
+    #5eead4 80%,
+    #38bdf8 100%
+  );
+}
+
+:root[data-brand-theme="cyber"] {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #00f5d4 0%,
+    #00bbf9 28%,
+    #f15bb5 55%,
+    #00f5d4 80%,
+    #9b5de5 100%
+  );
+}
+
+:root[data-brand-theme="cyber"].dark {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #5eead4 0%,
+    #38bdf8 28%,
+    #f472b6 55%,
+    #5eead4 80%,
+    #c084fc 100%
+  );
+}
+
+:root[data-brand-theme="candy"] {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #ff6ec7 0%,
+    #ffd166 28%,
+    #6ee7ff 55%,
+    #ff6ec7 80%,
+    #a78bfa 100%
+  );
+}
+
+:root[data-brand-theme="candy"].dark {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #f9a8d4 0%,
+    #fde68a 28%,
+    #67e8f9 55%,
+    #f9a8d4 80%,
+    #c4b5fd 100%
+  );
+}
+
+:root[data-brand-theme="red-gold"] {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #b91c1c 0%,
+    #f97316 28%,
+    #facc15 55%,
+    #b91c1c 80%,
+    #ef4444 100%
+  );
+}
+
+:root[data-brand-theme="red-gold"].dark {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #f87171 0%,
+    #fb923c 28%,
+    #fde047 55%,
+    #f87171 80%,
+    #fca5a5 100%
+  );
+}
+
+:root[data-brand-theme="violet"] {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #7c3aed 0%,
+    #c084fc 28%,
+    #f0abfc 55%,
+    #7c3aed 80%,
+    #a855f7 100%
+  );
+}
+
+:root[data-brand-theme="violet"].dark {
+  --brand-gradient: linear-gradient(
+    100deg,
+    #a78bfa 0%,
+    #d8b4fe 28%,
+    #f5d0fe 55%,
+    #a78bfa 80%,
+    #c084fc 100%
+  );
+}

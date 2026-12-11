@@ -4,6 +4,10 @@ site:
   github:
     url: https://github.com/SJFCS/cloudnative.love
     branch: main
+  # Active official theme. Change it from the dev theme panel and click save.
+  theme: ocean
+  # Animated wordmark gradient; independent from the site theme.
+  brandTheme: classic
 
 # Global defaults for fenced code blocks.
 codeBlock:

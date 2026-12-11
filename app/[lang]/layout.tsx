@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 
 export default async function Layout({ params, children }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
-  const site = getContentConfig().site;
+  const { site } = getContentConfig();
   const DevThemePanel =
     process.env.NODE_ENV === "development"
       ? (await import("@/components/dev-theme-panel")).DevThemePanel
@@ -46,7 +46,13 @@ export default async function Layout({ params, children }: LayoutProps<"/[lang]"
   ).sort((a, b) => a.name.localeCompare(b.name));
 
   return (
-    <html lang={lang} className={inter.className} suppressHydrationWarning>
+    <html
+      lang={lang}
+      className={inter.className}
+      data-dev-theme={site.theme}
+      data-brand-theme={site.brandTheme}
+      suppressHydrationWarning
+    >
       <body className="flex flex-col min-h-screen">
         <InlineScript html={themeChoiceScript} />
         <AppRootProvider
@@ -56,7 +62,9 @@ export default async function Layout({ params, children }: LayoutProps<"/[lang]"
         >
           <SmoothScroll />
           {children}
-          {DevThemePanel && <DevThemePanel />}
+          {DevThemePanel && (
+            <DevThemePanel initialTheme={site.theme} initialBrandTheme={site.brandTheme} />
+          )}
         </AppRootProvider>
       </body>
     </html>

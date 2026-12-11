@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { z } from "zod";
+import { type BrandThemeId, isBrandThemeId } from "./brand-themes";
+import { type DevThemeId, isDevThemeId } from "./dev-themes";
 
 const codeBlockConfigSchema = z.object({
   lineNumbers: z.boolean().default(false),
@@ -21,6 +23,16 @@ const siteConfigSchema = z.object({
       }, "Expected a GitHub repository URL"),
     branch: z.string().trim().min(1).default("main"),
   }),
+  theme: z
+    .custom<DevThemeId>((value) => typeof value === "string" && isDevThemeId(value), {
+      message: "Expected a valid theme id",
+    })
+    .default("neutral"),
+  brandTheme: z
+    .custom<BrandThemeId>((value) => typeof value === "string" && isBrandThemeId(value), {
+      message: "Expected a valid brand theme id",
+    })
+    .default("classic"),
 });
 
 const fileExplorerConfigSchema = z.object({
