@@ -27,8 +27,36 @@ interface SectionLocation {
 const sectionMemoryKey = "cloudnative-love:section-memory";
 const sectionRestoreKey = "cloudnative-love:section-restore";
 
-function sectionKey(locale: string, section: SiteSection) {
-  return `${locale}:${section}`;
+function sectionKey(section: SiteSection) {
+  return section;
+}
+
+function localizeHref(href: string, locale: string) {
+  const url = new URL(href, "http://localhost");
+  let pathname = url.pathname;
+
+  for (const language of i18n.languages) {
+    if (language === i18n.defaultLanguage) continue;
+
+    const prefix = `/${language}`;
+    if (pathname === prefix) {
+      pathname = "/";
+      break;
+    }
+    if (pathname.startsWith(`${prefix}/`)) {
+      pathname = pathname.slice(prefix.length);
+      break;
+    }
+  }
+
+  const localizedPathname =
+    locale === i18n.defaultLanguage
+      ? pathname
+      : pathname === "/"
+        ? `/${locale}`
+        : `/${locale}${pathname}`;
+
+  return `${localizedPathname}${url.search}${url.hash}`;
 }
 
 function readSectionMemory(): Record<string, SectionLocation> {
@@ -42,8 +70,8 @@ function readSectionMemory(): Record<string, SectionLocation> {
   }
 }
 
-function readSectionLocation(locale: string, section: SiteSection): SectionLocation | null {
-  const location = readSectionMemory()[sectionKey(locale, section)];
+function readSectionLocation(section: SiteSection, locale: string): SectionLocation | null {
+  const location = readSectionMemory()[sectionKey(section)];
   if (
     typeof location?.href !== "string" ||
     typeof location.scrollY !== "number" ||
@@ -53,18 +81,18 @@ function readSectionLocation(locale: string, section: SiteSection): SectionLocat
   }
 
   return {
-    href: location.href,
+    href: localizeHref(location.href, locale),
     scrollY: Math.max(0, location.scrollY),
   };
 }
 
-function writeSectionLocation(locale: string, section: SiteSection, location: SectionLocation) {
+function writeSectionLocation(section: SiteSection, location: SectionLocation) {
   try {
     sessionStorage.setItem(
       sectionMemoryKey,
       JSON.stringify({
         ...readSectionMemory(),
-        [sectionKey(locale, section)]: location,
+        [sectionKey(section)]: location,
       }),
     );
   } catch {
@@ -167,8 +195,8 @@ function SiteSectionSwitch() {
 
   useEffect(() => {
     setSectionHrefs({
-      docs: readSectionLocation(currentLocale, "docs")?.href ?? docsUrl,
-      blog: readSectionLocation(currentLocale, "blog")?.href ?? blogUrl,
+      docs: readSectionLocation("docs", currentLocale)?.href ?? docsUrl,
+      blog: readSectionLocation("blog", currentLocale)?.href ?? blogUrl,
     });
   }, [currentLocale, docsUrl, blogUrl]);
 
@@ -220,7 +248,7 @@ function SiteSectionSwitch() {
     const href = section === "docs" ? docsUrl : blogUrl;
     const target = { href, scrollY: 0 };
 
-    writeSectionLocation(currentLocale, section, target);
+    writeSectionLocation(section, target);
     writePendingRestore(target);
 
     if (pathname === href && !window.location.search && !window.location.hash) {
@@ -242,10 +270,10 @@ function SiteSectionSwitch() {
 
     event.preventDefault();
     if (activeSection) {
-      writeSectionLocation(currentLocale, activeSection, currentLocation());
+      writeSectionLocation(activeSection, currentLocation());
     }
 
-    const remembered = readSectionLocation(currentLocale, section);
+    const remembered = readSectionLocation(section, currentLocale);
     const target = remembered ?? {
       href: section === "docs" ? docsUrl : blogUrl,
       scrollY: 0,
