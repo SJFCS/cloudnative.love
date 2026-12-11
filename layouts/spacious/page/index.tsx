@@ -4,7 +4,14 @@ import type { TOCItemType } from "fumadocs-core/toc";
 import { useI18n } from "fumadocs-ui/contexts/i18n";
 import { ArrowLeftIcon, EditIcon, SidebarIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type ComponentProps, createContext, type FC, use, useSyncExternalStore } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  type FC,
+  type ReactNode,
+  use,
+  useSyncExternalStore,
+} from "react";
 import { SidebarCollapseTrigger, useSidebar } from "../../../components/docs-sidebar/base";
 import { buttonVariants } from "../../../components/ui/button";
 import { cn } from "../../../lib/cn";
@@ -43,6 +50,8 @@ export interface DocsPageProps extends ComponentProps<"article"> {
   full?: boolean;
   slots?: Partial<DocsPageSlots>;
   footer?: FooterProps & { enabled?: boolean };
+  /** Content rendered after the built-in previous/next footer. */
+  afterFooter?: ReactNode;
   breadcrumb?: BreadcrumbProps & { enabled?: boolean };
   tableOfContent?: TOCProps & Pick<TOCProviderProps, "single"> & { enabled?: boolean };
   tableOfContentPopover?: TOCPopoverProps & { enabled?: boolean };
@@ -69,6 +78,7 @@ export function DocsPage({
   tableOfContentPopover: { enabled: tocPopoverEnabled, ...tocPopoverProps } = {},
   breadcrumb: { enabled: breadcrumbEnabled = true, ...breadcrumb } = {},
   footer: { enabled: footerEnabled = true, ...footer } = {},
+  afterFooter,
   slots: customSlots = {},
   className,
   children,
@@ -152,6 +162,7 @@ export function DocsPage({
               )}
               {children}
               {footerEnabled && <slots.footer {...footer} />}
+              {afterFooter}
             </article>
             {tocEnabled && <slots.toc.main {...tocProps} />}
           </div>

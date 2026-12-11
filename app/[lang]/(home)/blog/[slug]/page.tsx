@@ -106,6 +106,8 @@ export default async function Page({ params }: PageProps<"/[lang]/blog/[slug]">)
           })}
         />
       </BlogBody>
+      {pageFooter.gitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={lang} />}
+      <BlogPostNav newer={newer} older={older} />
       {giscus.enabled && (giscus.pages === "blog" || giscus.pages === "all") && (
         <GiscusComments
           config={giscus}
@@ -113,8 +115,6 @@ export default async function Page({ params }: PageProps<"/[lang]/blog/[slug]">)
           discussionKey={getGiscusDiscussionKey("blog", page.slugs)}
         />
       )}
-      {pageFooter.gitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={lang} />}
-      <BlogPostNav newer={newer} older={older} />
     </BlogPage>
   );
 }

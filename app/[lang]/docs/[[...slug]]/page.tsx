@@ -31,11 +31,21 @@ export default async function Page(props: PageProps<"/[lang]/docs/[[...slug]]">)
   const markdownUrl = `${page.url}.md`;
   const githubUrl = getGitHubFileUrl(page.absolutePath, "blob");
   const hideToc = page.data.hide_table_of_contents === true;
+  const showGiscus = giscus.enabled && (giscus.pages === "docs" || giscus.pages === "all");
 
   return (
     <DocsPage
       toc={toc}
       full={page.data.full}
+      afterFooter={
+        showGiscus ? (
+          <GiscusComments
+            config={giscus}
+            locale={params.lang}
+            discussionKey={getGiscusDiscussionKey("docs", page.slugs)}
+          />
+        ) : undefined
+      }
       tableOfContent={
         hideToc
           ? {
@@ -67,13 +77,6 @@ export default async function Page(props: PageProps<"/[lang]/docs/[[...slug]]">)
           })}
         />
       </DocsBody>
-      {giscus.enabled && (giscus.pages === "docs" || giscus.pages === "all") && (
-        <GiscusComments
-          config={giscus}
-          locale={params.lang}
-          discussionKey={getGiscusDiscussionKey("docs", page.slugs)}
-        />
-      )}
       {pageFooter.gitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={params.lang} />}
     </DocsPage>
   );
