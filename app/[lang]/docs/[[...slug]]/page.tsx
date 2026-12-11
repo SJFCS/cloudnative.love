@@ -1,6 +1,7 @@
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { GiscusComments } from "@/components/giscus";
 import { createRelativeCard, getMDXComponents } from "@/components/mdx";
 import { PageGitInfo } from "@/components/page-git-info";
 import { ReadingStatsBadge } from "@/components/reading-stats";
@@ -13,6 +14,7 @@ import {
   ViewOptionsPopover,
 } from "@/layouts/spacious/page";
 import { getContentConfig } from "@/lib/content-config";
+import { getGiscusDiscussionKey } from "@/lib/giscus";
 import { getGitHubFileUrl } from "@/lib/github";
 import { readReadingStats } from "@/lib/reading-stats";
 import { getPageImageUrl } from "@/lib/shared";
@@ -25,7 +27,7 @@ export default async function Page(props: PageProps<"/[lang]/docs/[[...slug]]">)
 
   const { body: MDX, toc, _exports } = await page.data.load();
   const readingStats = readReadingStats(_exports.readingStats);
-  const { pageFooter } = getContentConfig();
+  const { pageFooter, giscus } = getContentConfig();
   const markdownUrl = `${page.url}.md`;
   const githubUrl = getGitHubFileUrl(page.absolutePath, "blob");
   const hideToc = page.data.hide_table_of_contents === true;
@@ -65,6 +67,13 @@ export default async function Page(props: PageProps<"/[lang]/docs/[[...slug]]">)
           })}
         />
       </DocsBody>
+      {giscus.enabled && (giscus.pages === "docs" || giscus.pages === "all") && (
+        <GiscusComments
+          config={giscus}
+          locale={params.lang}
+          discussionKey={getGiscusDiscussionKey("docs", page.slugs)}
+        />
+      )}
       {pageFooter.gitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={params.lang} />}
     </DocsPage>
   );

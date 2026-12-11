@@ -66,6 +66,52 @@ const terminalConfigSchema = z.object({
     .refine((value) => value.length > 0, "Expected a terminal font size"),
 });
 
+const giscusConfigSchema = z
+  .object({
+    enabled: z.boolean().default(false),
+    pages: z.enum(["blog", "docs", "all"]).default("blog"),
+    repo: z.string().trim().min(1).default("SJFCS/cloudnative.love"),
+    repoId: z.string().trim().default(""),
+    category: z.string().trim().min(1).default("General"),
+    categoryId: z.string().trim().default(""),
+    mapping: z
+      .enum(["pathname", "url", "title", "og:title", "specific", "number"])
+      .default("pathname"),
+    strict: z.boolean().default(false),
+    reactionsEnabled: z.boolean().default(true),
+    emitMetadata: z.boolean().default(false),
+    inputPosition: z.enum(["top", "bottom"]).default("bottom"),
+    theme: z
+      .object({
+        light: z.string().trim().min(1).default("light"),
+        dark: z.string().trim().min(1).default("dark"),
+      })
+      .default({
+        light: "light",
+        dark: "dark",
+      }),
+    lang: z.string().trim().default(""),
+    loading: z.enum(["lazy", "eager"]).default("lazy"),
+  })
+  .superRefine((config, context) => {
+    if (!config.enabled) return;
+
+    if (!config.repoId) {
+      context.addIssue({
+        code: "custom",
+        path: ["repoId"],
+        message: "repoId is required when Giscus is enabled",
+      });
+    }
+    if (!config.categoryId) {
+      context.addIssue({
+        code: "custom",
+        path: ["categoryId"],
+        message: "categoryId is required when Giscus is enabled",
+      });
+    }
+  });
+
 const blogArticleNavConfigSchema = z.object({
   placement: z.enum(articleNavPlacements).default(defaultArticleNavPlacement),
   defaultTab: z.enum(articleNavTabs).default(defaultArticleNavTab),
@@ -120,6 +166,25 @@ export const contentConfigSchema = z.object({
     fit: "width",
     theme: "monokai",
     terminalFontSize: "medium",
+  }),
+  giscus: giscusConfigSchema.default({
+    enabled: false,
+    pages: "blog",
+    repo: "SJFCS/cloudnative.love",
+    repoId: "",
+    category: "General",
+    categoryId: "",
+    mapping: "pathname",
+    strict: false,
+    reactionsEnabled: true,
+    emitMetadata: false,
+    inputPosition: "bottom",
+    theme: {
+      light: "light",
+      dark: "dark",
+    },
+    lang: "",
+    loading: "lazy",
   }),
   blog: blogConfigSchema.default({
     articleNav: {

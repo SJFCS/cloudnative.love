@@ -14,6 +14,7 @@ import {
   BlogTags,
   BlogTitle,
 } from "@/components/blog";
+import { GiscusComments } from "@/components/giscus";
 import { createRelativeCard, getMDXComponents } from "@/components/mdx";
 import { PageGitInfo } from "@/components/page-git-info";
 import { ReadingStatsBadge } from "@/components/reading-stats";
@@ -22,6 +23,7 @@ import { findPost, getBlogUrl } from "@/lib/blog";
 import { getBlogNavPosts, getRelatedPosts } from "@/lib/blog-navigation";
 import { resolveArticleNavPlacement } from "@/lib/blog-navigation-shared";
 import { getContentConfig } from "@/lib/content-config";
+import { getGiscusDiscussionKey } from "@/lib/giscus";
 import { readReadingStats } from "@/lib/reading-stats";
 import { blogSource } from "@/lib/source";
 
@@ -58,7 +60,7 @@ export default async function Page({ params }: PageProps<"/[lang]/blog/[slug]">)
   const page = blogSource.getPage([slug], lang);
   if (!page) notFound();
 
-  const { pageFooter, blog } = getContentConfig();
+  const { pageFooter, blog, giscus } = getContentConfig();
   const posts = await getBlogNavPosts(blogSource.getPages(lang), getBlogAuthorRegistry());
   const found = findPost(posts, page.url);
   if (!found) notFound();
@@ -104,6 +106,13 @@ export default async function Page({ params }: PageProps<"/[lang]/blog/[slug]">)
           })}
         />
       </BlogBody>
+      {giscus.enabled && (giscus.pages === "blog" || giscus.pages === "all") && (
+        <GiscusComments
+          config={giscus}
+          locale={lang}
+          discussionKey={getGiscusDiscussionKey("blog", page.slugs)}
+        />
+      )}
       {pageFooter.gitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={lang} />}
       <BlogPostNav newer={newer} older={older} />
     </BlogPage>

@@ -289,6 +289,29 @@ terminal:
   <BlogDate date="2026-12-10" />
 </BlogHeader>
 
+## 评论
+
+博客和文档页面支持 [Giscus](https://giscus.app)，在 `content/config.yaml` 中配置：
+
+```yaml title="config.yaml"
+giscus:
+  enabled: true
+  pages: blog # blog | docs | all
+  repo: SJFCS/cloudnative.love
+  repoId: your-repo-id
+  category: General
+  categoryId: your-category-id
+  mapping: specific
+  reactionsEnabled: true
+  inputPosition: bottom
+  theme:
+    light: light
+    dark: dark
+  lang: "" # 留空时跟随页面语言
+```
+
+请先在 GitHub 仓库启用 Discussions，再从 [giscus.app](https://giscus.app) 获取 `repoId` 和 `categoryId`。`pages` 默认只在博客文章下显示评论；设置为 `docs` 或 `all` 可以扩展到文档页面。`mapping: specific` 使用构建时的内容 slug 作为讨论 key，因此同一页面的不同语言版本会共享评论。`theme.light` 和 `theme.dark` 会跟随站点的明暗切换，分别填写 Giscus 内置主题名或自定义主题 CSS URL。
+
 ## 页面级组件
 
 下面这些组件通常由布局或页面路由使用，而不是直接嵌入正文。
