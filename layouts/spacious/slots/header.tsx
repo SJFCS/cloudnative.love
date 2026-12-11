@@ -24,7 +24,10 @@ export function Header({ className, ...props }: ComponentProps<"header">) {
         <slots.navTitle className="inline-flex items-center gap-2.5 me-auto font-semibold" />
       </SiteLogoProvider>
       {slots.searchTrigger && <slots.searchTrigger.sm hideIfDisabled className="p-2" />}
-      <SidebarTrigger className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "p-1.5")}>
+      <SidebarTrigger
+        data-mobile-menu=""
+        className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "p-1.5")}
+      >
         <SidebarIcon />
       </SidebarTrigger>
     </header>

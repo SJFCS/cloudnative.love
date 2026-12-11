@@ -107,6 +107,14 @@ html:active-view-transition-type(to-blog)::view-transition-group(site-search-ful
   animation: none;
 }
 
+html:active-view-transition-type(to-docs) #nd-subnav [data-mobile-menu],
+html:active-view-transition-type(to-blog) #nd-subnav [data-mobile-menu],
+html:active-view-transition-type(to-docs) #nd-nav div.ms-auto > button:last-child,
+html:active-view-transition-type(to-blog) #nd-nav div.ms-auto > button:last-child {
+  view-transition-name: site-mobile-menu;
+  view-transition-class: morph;
+}
+
 html:active-view-transition-type(to-docs)::view-transition-image-pair(.morph),
 html:active-view-transition-type(to-blog)::view-transition-image-pair(.morph) {
   animation-name: site-chrome-morph;
