@@ -1,0 +1,282 @@
+import { existsSync } from "node:fs";
+import { readdir, readFile } from "node:fs/promises";
+import { extname, join, relative, resolve } from "node:path";
+
+const outDir = resolve(process.env.STATIC_OUT_DIR ?? "out");
+const siteUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://cloudnative.love");
+const expectsNoIndex = process.env.NEXT_PUBLIC_NOINDEX === "true";
+const failures = [];
+
+function check(condition, message) {
+  if (!condition) failures.push(message);
+}
+
+async function read(path) {
+  return readFile(join(outDir, path), "utf8");
+}
+
+function localFile(pathname) {
+  const decoded = decodeURIComponent(pathname);
+  const relativePath = decoded.replace(/^\/+/, "");
+
+  if (!relativePath) return join(outDir, "index.html");
+  if (decoded.endsWith("/")) return join(outDir, relativePath, "index.html");
+
+  const direct = join(outDir, relativePath);
+  if (extname(relativePath)) return direct;
+  if (existsSync(join(direct, "index.html"))) return join(direct, "index.html");
+  return `${direct}.html`;
+}
+
+async function collectFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+
+  for (const entry of entries) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...(await collectFiles(path)));
+    } else {
+      files.push(path);
+    }
+  }
+
+  return files;
+}
+
+async function collectHtmlFiles(directory) {
+  return (await collectFiles(directory)).filter((path) => path.endsWith(".html"));
+}
+
+function pathnameForHtmlFile(path) {
+  const relativePath = relative(outDir, path).replaceAll("\\", "/");
+  if (relativePath === "index.html") return "/";
+  if (relativePath.endsWith("/index.html")) {
+    return `/${relativePath.slice(0, -"index.html".length)}`;
+  }
+  return `/${relativePath}`;
+}
+
+function decodeHtml(value) {
+  return value.replaceAll("&amp;", "&").replaceAll("&quot;", '"').replaceAll("&#x27;", "'");
+}
+
+function getAttribute(tag, name) {
+  const match = tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i"));
+  return match ? decodeHtml(match[1] ?? match[2]) : undefined;
+}
+
+function collectInternalReferences(html) {
+  const references = [];
+
+  for (const match of html.matchAll(/<script\b[^>]*>/gi)) {
+    const src = getAttribute(match[0], "src");
+    if (src) references.push(src);
+  }
+
+  const markup = html
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "");
+
+  for (const match of markup.matchAll(/<(?:a|link|img|source|video|audio|iframe)\b[^>]*>/gi)) {
+    const tag = match[0];
+    for (const attribute of ["href", "src", "poster"]) {
+      const value = getAttribute(tag, attribute);
+      if (value) references.push(value);
+    }
+
+    const srcset = getAttribute(tag, "srcset");
+    if (srcset) {
+      for (const candidate of srcset.split(",")) {
+        const value = candidate.trim().split(/\s+/, 1)[0];
+        if (value) references.push(value);
+      }
+    }
+  }
+
+  return references;
+}
+
+for (const path of [
+  "index.html",
+  "en/index.html",
+  "docs/index.html",
+  "en/docs/index.html",
+  "blog/index.html",
+  "en/blog/index.html",
+  "404.html",
+  "api/search.json",
+  "llms.txt",
+  "llms-full.txt",
+  "sitemap.xml",
+  "robots.txt",
+  "icon.svg",
+]) {
+  check(existsSync(join(outDir, path)), `missing required file: ${path}`);
+}
+
+check(!existsSync(join(outDir, "zh")), "legacy output directory out/zh must not exist");
+check(!existsSync(join(outDir, "api/dev-config")), "development API must not exist in out/");
+const legacyMarkdownOutputs = (
+  await Promise.all(
+    ["docs", "blog"].map(async (directory) => {
+      const files = await collectFiles(join(outDir, directory));
+      return files.filter((path) => path.endsWith(".md"));
+    }),
+  )
+)
+  .flat()
+  .map((path) => relative(outDir, path));
+check(
+  legacyMarkdownOutputs.length === 0,
+  `legacy Markdown URL outputs must not exist: ${legacyMarkdownOutputs.join(", ")}`,
+);
+
+const sitemap = await read("sitemap.xml");
+const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) =>
+  decodeHtml(match[1]),
+);
+const uniqueSitemapUrls = new Set(sitemapUrls);
+
+check(sitemapUrls.length > 0, "sitemap.xml must contain at least one URL");
+check(sitemapUrls.length === uniqueSitemapUrls.size, "sitemap.xml must not contain duplicate URLs");
+
+for (const value of sitemapUrls) {
+  const url = new URL(value);
+  check(url.origin === siteUrl.origin, `sitemap URL has unexpected origin: ${value}`);
+  check(!url.pathname.startsWith("/zh"), `sitemap URL points to unsupported /zh path: ${value}`);
+  check(existsSync(localFile(url.pathname)), `sitemap URL has no static file: ${value}`);
+
+  const htmlPath = localFile(url.pathname);
+  if (!existsSync(htmlPath) || !htmlPath.endsWith(".html")) continue;
+
+  const html = await readFile(htmlPath, "utf8");
+  const title = html.match(/<title>(.*?)<\/title>/)?.[1];
+  const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1];
+  const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
+  const ogUrl = html.match(/<meta property="og:url" content="([^"]*)"/)?.[1];
+  const alternateLinks = [...html.matchAll(/<link\b[^>]*\brel=["']alternate["'][^>]*>/gi)].map(
+    (match) => match[0],
+  );
+  const alternateUrls = new Map(
+    alternateLinks
+      .map((tag) => [getAttribute(tag, "hrefLang"), getAttribute(tag, "href")])
+      .filter(([language, href]) => Boolean(language && href)),
+  );
+  const lang = html.match(/<html lang="([^"]*)"/)?.[1];
+  const expectsEnglish = new URL(value).pathname.startsWith("/en/");
+  const chinesePath = expectsEnglish
+    ? new URL(value).pathname.replace(/^\/en(?=\/|$)/, "") || "/"
+    : new URL(value).pathname;
+  const englishPath = expectsEnglish
+    ? new URL(value).pathname
+    : `/en${new URL(value).pathname === "/" ? "/" : new URL(value).pathname}`;
+  const chineseUrl = new URL(chinesePath, siteUrl).toString();
+  const englishUrl = new URL(englishPath, siteUrl).toString();
+  const defaultUrl = uniqueSitemapUrls.has(chineseUrl) ? chineseUrl : englishUrl;
+
+  check(Boolean(title), `missing title: ${value}`);
+  check(Boolean(description), `missing description: ${value}`);
+  check(canonical === value, `canonical mismatch for ${value}: ${canonical ?? "missing"}`);
+  check(ogUrl === value, `og:url mismatch for ${value}: ${ogUrl ?? "missing"}`);
+  check(alternateUrls.get("x-default") === defaultUrl, `missing or invalid x-default: ${value}`);
+  if (uniqueSitemapUrls.has(chineseUrl)) {
+    check(alternateUrls.get("zh-CN") === chineseUrl, `invalid zh-CN alternate: ${value}`);
+  }
+  if (uniqueSitemapUrls.has(englishUrl)) {
+    check(alternateUrls.get("en") === englishUrl, `invalid en alternate: ${value}`);
+  }
+  check(lang === (expectsEnglish ? "en" : "zh"), `html lang mismatch: ${value}`);
+  if (expectsNoIndex) {
+    check(
+      html.includes('<meta name="robots" content="noindex, nofollow"'),
+      `preview page must be noindex: ${value}`,
+    );
+  } else {
+    check(!html.includes('name="robots" content="noindex'), `indexable page is noindex: ${value}`);
+  }
+}
+
+const robots = await read("robots.txt");
+if (expectsNoIndex) {
+  check(robots.includes("Disallow: /"), "preview robots.txt must disallow all crawling");
+} else {
+  check(
+    robots.includes(`Sitemap: ${new URL("/sitemap.xml", siteUrl).toString()}`),
+    "robots.txt must reference sitemap.xml",
+  );
+  check(robots.includes("Disallow: /api/"), "robots.txt must disallow the search API");
+}
+
+const notFound = await read("404.html");
+check(notFound.includes('<meta name="robots" content="noindex"/>'), "404.html must be noindex");
+
+const searchIndex = JSON.parse(await read("api/search.json"));
+const searchDocuments = Object.values(searchIndex.docs?.docs ?? {});
+check(searchDocuments.length > 0, "search index must contain documents");
+check(
+  searchDocuments.every((doc) => doc.locale === "zh" || doc.locale === "en"),
+  "search index contains an unexpected locale",
+);
+check(
+  searchDocuments.every((doc) => !doc.url?.startsWith("/zh")),
+  "search index contains an unsupported /zh URL",
+);
+check(
+  searchDocuments.some((doc) => doc.url?.startsWith("/docs") && doc.tags?.includes("docs")),
+  "search index is missing Chinese docs",
+);
+check(
+  searchDocuments.some((doc) => doc.url?.startsWith("/en/docs") && doc.tags?.includes("docs")),
+  "search index is missing English docs",
+);
+check(
+  searchDocuments.some((doc) => doc.tags?.includes("blog") && doc.tags?.includes("guide")),
+  "search index is missing blog tag data",
+);
+check(
+  searchDocuments.some((doc) => doc.tags?.includes("nextjs")),
+  "search index is missing docs variant tags",
+);
+
+const htmlFiles = await collectHtmlFiles(outDir);
+let internalLinks = 0;
+
+for (const file of htmlFiles) {
+  const html = await readFile(file, "utf8");
+  const route = pathnameForHtmlFile(file);
+
+  for (const raw of collectInternalReferences(html)) {
+    if (
+      raw.startsWith("#") ||
+      raw.startsWith("http:") ||
+      raw.startsWith("https:") ||
+      raw.startsWith("//") ||
+      raw.startsWith("data:") ||
+      raw.startsWith("mailto:") ||
+      raw.startsWith("tel:") ||
+      raw.startsWith("javascript:")
+    ) {
+      continue;
+    }
+
+    const url = new URL(raw, new URL(route, "https://static.invalid"));
+    if (url.origin !== "https://static.invalid") continue;
+
+    internalLinks++;
+    check(
+      existsSync(localFile(url.pathname)),
+      `broken internal link in ${route}: ${raw} -> ${localFile(url.pathname)}`,
+    );
+  }
+}
+
+if (failures.length > 0) {
+  console.error(`Static verification failed with ${failures.length} issue(s):`);
+  for (const failure of failures) console.error(`- ${failure}`);
+  process.exitCode = 1;
+} else {
+  console.log(
+    `Verified ${sitemapUrls.length} sitemap URLs, ${htmlFiles.length} HTML files, ${internalLinks} internal links, and ${searchDocuments.length} search records.`,
+  );
+}

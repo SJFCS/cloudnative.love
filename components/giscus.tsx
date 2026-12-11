@@ -1,9 +1,16 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { ContentConfig } from "@/lib/content-config-schema";
+import {
+  giscusPlaceholderHeight,
+  giscusReservedHeightVariable,
+  readGiscusReservedHeight,
+  saveGiscusFrameSize,
+} from "@/lib/giscus";
 import { createGiscusThemeUrl } from "@/lib/giscus-theme";
 
 const GISCUS_ORIGIN = "https://giscus.app";
@@ -22,22 +29,73 @@ export function GiscusComments({
   discussionKey: string;
   className?: string;
 }) {
+  const pathname = usePathname();
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const themeReady = resolvedTheme === "light" || resolvedTheme === "dark";
   const adaptiveTheme = useAdaptiveGiscusTheme();
   const theme = adaptiveTheme?.url ?? "";
   const label = locale === "zh" ? "评论" : "Comments";
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const height = readGiscusReservedHeight(pathname);
+    if (height === null) {
+      root.style.removeProperty(giscusReservedHeightVariable);
+      return;
+    }
+
+    root.style.setProperty(giscusReservedHeightVariable, `${height}px`);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mounted) return;
+
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const targetSection = section;
+    let frame: number | undefined;
+
+    function saveSize() {
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        frame = undefined;
+        const rect = targetSection.getBoundingClientRect();
+        if (rect.height < giscusPlaceholderHeight) return;
+
+        saveGiscusFrameSize(pathname, {
+          width: window.innerWidth,
+          height: Math.round(rect.height),
+        });
+      });
+    }
+
+    const observer = new ResizeObserver(saveSize);
+    observer.observe(targetSection);
+    saveSize();
+
+    return () => {
+      observer.disconnect();
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+    };
+  }, [mounted, pathname]);
+
   return (
     <section
+      ref={sectionRef}
       aria-label={label}
       className={cn("not-prose mt-10 border-t pt-8", className)}
       data-giscus=""
+      style={{
+        minHeight: `var(${giscusReservedHeightVariable}, ${giscusPlaceholderHeight}px)`,
+        overflowAnchor: "none",
+      }}
     >
       {mounted && themeReady && adaptiveTheme ? (
         <GiscusThread

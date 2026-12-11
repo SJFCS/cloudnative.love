@@ -84,8 +84,8 @@ export function getSearchFilterConfig(locale?: string) {
       label: isZh ? "分类" : "Category",
       options: [
         {
-          name: isZh ? "全部" : "All",
-          description: isZh ? "显示全部分类" : "Search all categories",
+          name: isZh ? "不限" : "Any",
+          description: isZh ? "不按分类筛选" : "Do not filter by category",
           value: undefined,
         },
         {

@@ -241,7 +241,7 @@ export function DevThemePanel({
   }
 
   async function saveDevConfig(patch: DevConfigPatch) {
-    const response = await fetch("/api/dev-config", {
+    const response = await fetch("/api/dev-config/", {
       cache: "no-store",
       method: "POST",
       headers: { "Content-Type": "application/json" },

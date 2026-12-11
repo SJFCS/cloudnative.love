@@ -1,7 +1,9 @@
 "use client";
 
 import { usePathname } from "fumadocs-core/framework";
-import { useFetchSearch } from "fumadocs-core/search/client";
+import type { SortedResult } from "fumadocs-core/search";
+import { experimental_useSearch as useSearch } from "fumadocs-core/search/client";
+import { staticClient } from "fumadocs-core/search/client/orama-static";
 import {
   SearchDialog,
   SearchDialogClose,
@@ -16,7 +18,7 @@ import {
 } from "fumadocs-ui/components/dialog/search";
 import { useI18n } from "fumadocs-ui/contexts/i18n";
 import { Check, ChevronDown } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useBlogSearchTags } from "@/components/blog-search-tags";
 import { buttonVariants } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -39,6 +41,28 @@ function getRouteSection(pathname: string, locale: string): SearchSection | unde
 
   if (pathname === blogUrl || pathname.startsWith(`${blogUrl}/`)) return "blog";
   if (pathname === docsUrl || pathname.startsWith(`${docsUrl}/`)) return "docs";
+}
+
+function mergeResults(groups: SortedResult[][], limit: number) {
+  const results: SortedResult[] = [];
+  const seen = new Set<string>();
+  const maxLength = Math.max(0, ...groups.map((group) => group.length));
+
+  for (let index = 0; index < maxLength && results.length < limit; index++) {
+    for (const group of groups) {
+      const result = group[index];
+      if (!result) continue;
+
+      const key = `${result.type}:${result.id}`;
+      if (seen.has(key)) continue;
+
+      seen.add(key);
+      results.push(result);
+      if (results.length >= limit) break;
+    }
+  }
+
+  return results;
 }
 
 interface SearchFilterMenuProps {
@@ -237,8 +261,8 @@ export default function DocsSearchDialog(props: SharedProps) {
     availableBlogTags.length > 0 && (section === undefined || section === "blog");
   const blogTagOptions = [
     {
-      name: locale === "zh" ? "全部" : "All",
-      description: locale === "zh" ? "显示全部博客标签" : "Search all blog tags",
+      name: locale === "zh" ? "不限" : "Any",
+      description: locale === "zh" ? "不按博客标签筛选" : "Do not filter by blog tag",
       value: undefined,
     },
     ...availableBlogTags.map((tag) => ({
@@ -247,14 +271,31 @@ export default function DocsSearchDialog(props: SharedProps) {
       value: tag.slug,
     })),
   ] satisfies SearchFilterOption[];
-  const searchParams = new URLSearchParams();
-  if (filterTags.length > 0) searchParams.set("filter", filterTags.join(","));
-  searchParams.set("filterMode", filterMode);
-  const search = useFetchSearch({
-    api: `/api/search?${searchParams.toString()}`,
-    locale,
-    tag: tags.length > 0 ? tags : undefined,
-  });
+  const tagKey = tags.join(",");
+  const filterTagKey = filterTags.join(",");
+  const run = useMemo(() => {
+    const baseTags = tagKey.length > 0 ? tagKey.split(",") : [];
+    const filters = filterTagKey.length > 0 ? filterTagKey.split(",") : [];
+    const tagGroups =
+      filters.length === 0
+        ? [baseTags]
+        : filterMode === "or"
+          ? filters.map((filter) => [...baseTags, filter])
+          : [[...baseTags, ...filters]];
+    const clients = tagGroups.map((tag) =>
+      staticClient({
+        from: "/api/search.json",
+        locale,
+        tag,
+      }),
+    );
+
+    return async (query: string) => {
+      const results = await Promise.all(clients.map((client) => client.search(query)));
+      return clients.length === 1 ? results[0] : mergeResults(results, 60);
+    };
+  }, [filterMode, filterTagKey, locale, tagKey]);
+  const search = useSearch(run);
 
   function onSectionChange(value?: string) {
     const nextSection = value as SearchSection | undefined;
