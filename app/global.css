@@ -25,6 +25,22 @@ html {
   animation: blog-tab-panel-backward 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+figure[data-command-hover="true"] div.ap-player div.ap-control-bar {
+  opacity: 1;
+}
+
+figure[data-command-hover="true"] .ap-marker-container[data-command-active="true"] .ap-marker {
+  top: 11px;
+  right: 5px;
+  bottom: 10px;
+  left: 5px;
+  background-color: var(--term-color-foreground);
+}
+
+figure[data-command-hover="true"] .ap-marker-container[data-command-active="true"] .ap-tooltip {
+  visibility: visible;
+}
+
 @keyframes blog-tab-panel-forward {
   from {
     opacity: 0;

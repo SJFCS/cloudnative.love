@@ -36,11 +36,30 @@ export function AsciinemaPlayer({
   const chaptersId = useId();
   const [status, setStatus] = useState<PlayerStatus>("loading");
   const [expanded, setExpanded] = useState(!collapsed);
+  const [hoveredChapter, setHoveredChapter] = useState<number | null>(null);
   const optionsKey = JSON.stringify(options);
   const chaptersKey = JSON.stringify(chapters);
+  const markerOffset = Array.isArray(options.markers) ? options.markers.length : 0;
   const visibleLines = Math.max(1, Math.floor(maxLines));
 
   useEffect(() => setExpanded(!collapsed), [collapsed]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || status !== "ready") return;
+
+    const markers = container.querySelectorAll<HTMLElement>(".ap-marker-container");
+    const activeIndex = hoveredChapter === null ? -1 : markerOffset + hoveredChapter;
+
+    for (const [index, marker] of markers.entries()) {
+      if (index === activeIndex) marker.dataset.commandActive = "true";
+      else delete marker.dataset.commandActive;
+    }
+
+    return () => {
+      for (const marker of markers) delete marker.dataset.commandActive;
+    };
+  }, [hoveredChapter, markerOffset, status]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -108,6 +127,7 @@ export function AsciinemaPlayer({
 
   return (
     <figure
+      data-command-hover={hoveredChapter === null ? undefined : "true"}
       className={cn(
         "not-prose relative my-6 overflow-hidden rounded-xl border bg-[#121314]",
         className,
@@ -123,7 +143,10 @@ export function AsciinemaPlayer({
         <figcaption className="border-t border-white/10 bg-white/[0.035]">
           <button
             type="button"
-            onClick={() => setExpanded((value) => !value)}
+            onClick={() => {
+              setHoveredChapter(null);
+              setExpanded((value) => !value);
+            }}
             aria-expanded={expanded}
             aria-controls={chaptersId}
             className="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-xs font-medium text-white/60 transition-colors hover:text-white"
@@ -143,9 +166,11 @@ export function AsciinemaPlayer({
               className="overflow-y-auto px-3"
               style={{ maxHeight: `calc(${visibleLines} * 2.75rem)` }}
             >
-              {chapters.map((chapter) => (
+              {chapters.map((chapter, index) => (
                 <li
                   key={`${chapter.time}-${chapter.command}-${chapter.label ?? ""}`}
+                  onPointerEnter={() => setHoveredChapter(index)}
+                  onPointerLeave={() => setHoveredChapter(null)}
                   className="flex h-11 items-center gap-1 border-b border-white/10 last:border-b-0"
                 >
                   <button
