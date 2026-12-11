@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 
 export default async function Layout({ params, children }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
-  const { site, smoothScroll, terminal } = getContentConfig();
+  const { site, smoothScroll, terminal, giscus } = getContentConfig();
   const DevThemePanel =
     process.env.NODE_ENV === "development"
       ? (await import("@/components/dev-theme-panel")).DevThemePanel
@@ -68,6 +68,7 @@ export default async function Layout({ params, children }: LayoutProps<"/[lang]"
               initialBrandTheme={site.brandTheme}
               initialScrollMode={smoothScroll.mode}
               initialScrollValue={smoothScroll.value}
+              initialGiscusEnabled={giscus.enabled}
             />
           )}
         </AppRootProvider>

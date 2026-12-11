@@ -47,13 +47,14 @@ terminal:
   # terminalFontSize: 16       # 16px
   # terminalFontSize: 1.2rem
   # terminalFontSize: big
-# Footer metadata for documentation pages and blog posts.
+  # Footer metadata for documentation pages and blog posts.
 pageFooter:
   # Show the GitHub edit link, last updated date, and commit hash.
   gitInfo: true
 
 # Giscus comments. Fill repoId and categoryId from https://giscus.app.
 giscus:
+  # Set to false to hide comments everywhere.
   enabled: true
   # Where comments appear: blog | docs | all.
   pages: all

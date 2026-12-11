@@ -76,6 +76,12 @@ export async function POST(request: Request) {
         }
         patch.scrollValue = body.scrollValue;
         break;
+      case "giscusEnabled":
+        if (typeof body.giscusEnabled !== "boolean") {
+          return Response.json({ error: "Invalid Giscus setting" }, { status: 400 });
+        }
+        patch.giscusEnabled = body.giscusEnabled;
+        break;
       default:
         return Response.json({ error: `Unknown setting: ${key}` }, { status: 400 });
     }

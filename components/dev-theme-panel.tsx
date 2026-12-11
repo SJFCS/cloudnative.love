@@ -31,6 +31,7 @@ type DevConfigSettings = {
   brandTheme: BrandThemeId;
   scrollMode: ScrollModeId;
   scrollValue: number;
+  giscusEnabled: boolean;
 };
 
 type DevConfigSnapshot = DevConfigSettings;
@@ -52,6 +53,7 @@ function parseDevConfigSnapshot(value: unknown): DevConfigSnapshot | null {
     !("brandTheme" in value) ||
     !("scrollMode" in value) ||
     !("scrollValue" in value) ||
+    !("giscusEnabled" in value) ||
     typeof value.theme !== "string" ||
     !isDevThemeId(value.theme) ||
     typeof value.brandTheme !== "string" ||
@@ -59,7 +61,8 @@ function parseDevConfigSnapshot(value: unknown): DevConfigSnapshot | null {
     typeof value.scrollMode !== "string" ||
     !isScrollModeId(value.scrollMode) ||
     typeof value.scrollValue !== "number" ||
-    !isScrollValueValid(value.scrollMode, value.scrollValue)
+    !isScrollValueValid(value.scrollMode, value.scrollValue) ||
+    typeof value.giscusEnabled !== "boolean"
   ) {
     return null;
   }
@@ -69,6 +72,7 @@ function parseDevConfigSnapshot(value: unknown): DevConfigSnapshot | null {
     brandTheme: value.brandTheme,
     scrollMode: value.scrollMode,
     scrollValue: value.scrollValue,
+    giscusEnabled: value.giscusEnabled,
   };
 }
 
@@ -77,11 +81,13 @@ export function DevThemePanel({
   initialBrandTheme,
   initialScrollMode,
   initialScrollValue,
+  initialGiscusEnabled,
 }: {
   initialTheme: DevThemeId;
   initialBrandTheme: BrandThemeId;
   initialScrollMode: ScrollModeId;
   initialScrollValue: number;
+  initialGiscusEnabled: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [preset, setPreset] = useState<DevThemeId>(initialTheme);
@@ -93,6 +99,8 @@ export function DevThemePanel({
   const [scrollValue, setScrollValue] = useState(initialScrollValue);
   const [savedScrollMode, setSavedScrollMode] = useState<ScrollModeId>(initialScrollMode);
   const [savedScrollValue, setSavedScrollValue] = useState(initialScrollValue);
+  const [giscusEnabled, setGiscusEnabled] = useState(initialGiscusEnabled);
+  const [savedGiscusEnabled, setSavedGiscusEnabled] = useState(initialGiscusEnabled);
   const [showBrandHint, setShowBrandHint] = useState(false);
   const [showCustomHint, setShowCustomHint] = useState(false);
 
@@ -108,7 +116,15 @@ export function DevThemePanel({
     setScrollValue(initialScrollValue);
     setSavedScrollMode(initialScrollMode);
     setSavedScrollValue(initialScrollValue);
-  }, [initialBrandTheme, initialScrollMode, initialScrollValue, initialTheme]);
+    setGiscusEnabled(initialGiscusEnabled);
+    setSavedGiscusEnabled(initialGiscusEnabled);
+  }, [
+    initialBrandTheme,
+    initialGiscusEnabled,
+    initialScrollMode,
+    initialScrollValue,
+    initialTheme,
+  ]);
 
   function applyPreset(nextPreset: DevThemeId) {
     applyThemeToDocument(nextPreset);
@@ -163,7 +179,8 @@ export function DevThemePanel({
   const themeDirty = preset !== savedTheme;
   const brandDirty = brandPreset !== savedBrandTheme;
   const scrollDirty = scrollMode !== savedScrollMode || scrollValue !== savedScrollValue;
-  const hasChanges = themeDirty || brandDirty || scrollDirty;
+  const giscusDirty = giscusEnabled !== savedGiscusEnabled;
+  const hasChanges = themeDirty || brandDirty || scrollDirty || giscusDirty;
 
   async function saveChanges() {
     if (!hasChanges || saveState === "saving") return;
@@ -176,6 +193,7 @@ export function DevThemePanel({
       patch.scrollMode = scrollMode;
       patch.scrollValue = scrollValue;
     }
+    if (giscusDirty) patch.giscusEnabled = giscusEnabled;
 
     try {
       const snapshot = await saveDevConfig(patch);
@@ -183,6 +201,11 @@ export function DevThemePanel({
       setSavedBrandTheme(snapshot.brandTheme);
       setSavedScrollMode(snapshot.scrollMode);
       setSavedScrollValue(snapshot.scrollValue);
+      setSavedGiscusEnabled(snapshot.giscusEnabled);
+      if (giscusDirty) {
+        window.location.reload();
+        return;
+      }
       setSaveState("saved");
     } catch {
       setSaveState("error");
@@ -197,6 +220,7 @@ export function DevThemePanel({
     setScrollMode(savedScrollMode);
     setScrollValue(savedScrollValue);
     applyScrollSettings({ mode: savedScrollMode, value: savedScrollValue });
+    setGiscusEnabled(savedGiscusEnabled);
     setSaveState("idle");
   }
 
@@ -300,6 +324,40 @@ export function DevThemePanel({
                   平滑滚动已关闭。数值会保留在配置中，但不会参与滚动。
                 </p>
               )}
+            </div>
+
+            <div className="mb-4 border-b pb-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-medium">Giscus 评论</div>
+                  <p className="mt-1 text-xs text-fd-muted-foreground">
+                    控制文档和博客文章底部的评论区；保存后会刷新页面。
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={giscusEnabled}
+                  aria-label="开启或关闭 Giscus 评论"
+                  onClick={() => {
+                    setGiscusEnabled((enabled) => !enabled);
+                    setSaveState("idle");
+                  }}
+                  className={cn(
+                    "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors",
+                    giscusEnabled
+                      ? "border-fd-primary/40 bg-fd-primary"
+                      : "bg-fd-muted text-fd-muted-foreground",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "size-4 rounded-full bg-fd-background shadow-sm transition-transform",
+                      giscusEnabled ? "translate-x-6" : "translate-x-1",
+                    )}
+                  />
+                </button>
+              </div>
             </div>
 
             <div className="mb-4 border-b pb-4">

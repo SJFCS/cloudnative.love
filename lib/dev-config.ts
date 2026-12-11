@@ -11,6 +11,7 @@ export type DevConfigSettings = {
   brandTheme: BrandThemeId;
   scrollMode: ScrollModeId;
   scrollValue: number;
+  giscusEnabled: boolean;
 };
 
 export type DevConfigSnapshot = DevConfigSettings;
@@ -22,13 +23,14 @@ let writeQueue: Promise<void> = Promise.resolve();
 export class DevConfigValidationError extends Error {}
 
 export async function getDevConfigSnapshot(): Promise<DevConfigSnapshot> {
-  const { site, smoothScroll } = getContentConfig();
+  const { site, smoothScroll, giscus } = getContentConfig();
 
   return {
     theme: site.theme,
     brandTheme: site.brandTheme,
     scrollMode: smoothScroll.mode,
     scrollValue: smoothScroll.value,
+    giscusEnabled: giscus.enabled,
   };
 }
 
@@ -63,6 +65,9 @@ async function writeDevConfig(patch: DevConfigPatch): Promise<DevConfigSnapshot>
     }
     if (patch.scrollValue !== undefined) {
       document.setIn(["smoothScroll", "value"], patch.scrollValue);
+    }
+    if (patch.giscusEnabled !== undefined) {
+      document.setIn(["giscus", "enabled"], patch.giscusEnabled);
     }
 
     await writeFile(tempFile, document.toString(), "utf8");
