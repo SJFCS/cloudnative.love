@@ -223,7 +223,7 @@ Click the image to open the lightbox. Use the controls or a trackpad to zoom:
 
 ## Terminal recordings
 
-`::terminal` is the shorthand for `AsciinemaPlayer`: the label becomes `aria-label`, and the attributes map directly to player options. The player code is loaded dynamically when the directive renders:
+`::terminal` is the shorthand for `AsciinemaPlayer`: the label becomes `aria-label`, and the attributes map directly to player options. At build time it extracts commands from the `.cast` file and lists their timestamps below the player; click a row to seek to that moment:
 
 ::terminal[neofetch terminal recording]{src=/casts/neofetch.cast fit=width theme=monokai}
 

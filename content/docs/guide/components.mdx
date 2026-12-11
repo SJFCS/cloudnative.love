@@ -211,7 +211,7 @@ npm install fumadocs-core fumadocs-ui
 
 ## 终端录屏
 
-`::terminal` 是 `AsciinemaPlayer` 的语法糖：方括号内是 `aria-label`，花括号内直接写播放器参数。播放器代码会在指令渲染时动态加载：
+`::terminal` 是 `AsciinemaPlayer` 的语法糖：方括号内是 `aria-label`，花括号内直接写播放器参数。编译时会自动解析 `.cast` 中的命令，并在播放器下方按行列出时间和命令；点击任意一行即可跳转到对应时间：
 
 ::terminal[neofetch 终端录屏]{src=/casts/neofetch.cast fit=width theme=monokai}
 

@@ -1,9 +1,17 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { type CastChapter, extractCastChapters } from "../asciinema/cast-chapters";
+
 interface MdastNode {
   type: string;
   name?: string;
   value?: unknown;
   children?: MdastNode[];
   attributes?: unknown;
+  data?: {
+    directiveLabel?: boolean;
+    [key: string]: unknown;
+  };
   position?: unknown;
   [key: string]: unknown;
 }
@@ -17,10 +25,18 @@ interface DirectiveNode extends ParentNode {
   name: string;
 }
 
-interface TerminalChapter {
-  time: number;
-  command: string;
+interface TerminalChapter extends CastChapter {
   label?: string;
+}
+
+interface MdxFile {
+  dirname?: string;
+  cwd?: string;
+  data?: {
+    _compiler?: {
+      addDependency?: (file: string) => void;
+    };
+  };
 }
 
 interface JsxAttribute {
@@ -50,25 +66,25 @@ const numberOptions = new Set([
 ]);
 
 export function remarkDirectiveTerminal() {
-  return (tree: unknown) => {
-    if (isParent(tree)) transformChildren(tree);
+  return async (tree: unknown, file: MdxFile) => {
+    if (isParent(tree)) await transformChildren(tree, file);
   };
 }
 
-function transformChildren(parent: ParentNode) {
+async function transformChildren(parent: ParentNode, file: MdxFile) {
   for (const child of parent.children) {
-    if (isParent(child)) transformChildren(child);
+    if (isParent(child)) await transformChildren(child, file);
   }
 
   for (let index = 0; index < parent.children.length; index++) {
     const node = parent.children[index];
     if (!isTerminal(node)) continue;
 
-    parent.children.splice(index, 1, toPlayer(node));
+    parent.children.splice(index, 1, await toPlayer(node, file));
   }
 }
 
-function toPlayer(node: DirectiveNode): MdastNode {
+async function toPlayer(node: DirectiveNode, file: MdxFile): Promise<MdastNode> {
   const options = readAttributes(node.attributes);
   const src = options.src;
   if (!src) {
@@ -77,14 +93,16 @@ function toPlayer(node: DirectiveNode): MdastNode {
     );
   }
 
-  const label = textContent(node).trim() || options.label || options["aria-label"];
-  const chapters =
+  const label = readLabel(node) || options.label || options["aria-label"];
+  const manualChapters =
     node.type === "containerDirective" ? readChapters(node.children) : ([] as TerminalChapter[]);
+  const chapters = manualChapters.length > 0 ? manualChapters : await readCastChapters(src, file);
   const attributes: JsxAttribute[] = [];
 
   if (label) attributes.push(stringAttribute("aria-label", label));
   if (!("fit" in options)) attributes.push(stringAttribute("fit", "width"));
-  if (chapters.length > 0) attributes.push(expressionAttribute("chapters", JSON.stringify(chapters)));
+  if (chapters.length > 0)
+    attributes.push(expressionAttribute("chapters", JSON.stringify(chapters), chapters));
 
   for (const [name, value] of Object.entries(options)) {
     if (name === "aria-label" || name === "label") continue;
@@ -98,6 +116,34 @@ function toPlayer(node: DirectiveNode): MdastNode {
     children: [],
     position: node.position,
   };
+}
+
+async function readCastChapters(src: string, file: MdxFile) {
+  const castPath = resolveCastPath(src, file);
+  if (!castPath) return [];
+
+  const cast = await readFile(castPath, "utf8");
+  file.data?._compiler?.addDependency?.(castPath);
+  return extractCastChapters(cast);
+}
+
+function resolveCastPath(src: string, file: MdxFile) {
+  if (/^(?:[a-z]+:)?\/\//i.test(src) || src.startsWith("data:")) return;
+
+  if (src.startsWith("/")) {
+    return path.resolve(process.cwd(), "public", src.slice(1));
+  }
+
+  return path.resolve(file.dirname ?? file.cwd ?? process.cwd(), src);
+}
+
+function readLabel(node: DirectiveNode) {
+  if (node.type === "leafDirective") return textContent(node).trim();
+
+  const label = node.children.find(
+    (child) => child.type === "paragraph" && child.data?.directiveLabel,
+  );
+  return label ? textContent(label).trim() : "";
 }
 
 function readChapters(children: MdastNode[]): TerminalChapter[] {
@@ -115,7 +161,7 @@ function readChapters(children: MdastNode[]): TerminalChapter[] {
   const hasContent = children.some((child) => textContent(child).trim() !== "");
   if (chapters.length === 0 && hasContent) {
     throw new Error(
-      'The "terminal" directive body must be a list like "- 0:03 `command` Description".',
+      'The "terminal" directive body must be a list like "- `0:03` `command` Description".',
     );
   }
 
@@ -129,13 +175,9 @@ function readChapter(node: MdastNode): TerminalChapter | undefined {
   if (!paragraph?.children) return;
 
   const first = paragraph.children[0];
-  if (first?.type !== "text" || typeof first.value !== "string") return;
+  const parsed = readTime(first);
+  if (!parsed) return;
 
-  const match = /^\s*(\d+(?::\d{1,2}){0,2}(?:\.\d+)?)\s+(.*)$/.exec(first.value);
-  if (!match) return;
-
-  const time = parseTime(match[1]);
-  const leadingText = match[2].trim();
   const rest = paragraph.children.slice(1);
   const inlineCommands = rest
     .filter((child) => child.type === "inlineCode")
@@ -143,20 +185,38 @@ function readChapter(node: MdastNode): TerminalChapter | undefined {
     .filter(Boolean);
 
   if (inlineCommands.length === 0) {
-    const command = [leadingText, ...rest.map(textContent)].join(" ").trim();
-    return command ? { time, command } : undefined;
+    const command = [parsed.leadingText, ...rest.map(textContent)].join(" ").trim();
+    return command ? { time: parsed.time, command } : undefined;
   }
 
-  const label = [leadingText, ...rest.filter((child) => child.type !== "inlineCode").map(textContent)]
+  const label = [
+    parsed.leadingText,
+    ...rest.filter((child) => child.type !== "inlineCode").map(textContent),
+  ]
     .join(" ")
     .replace(/\s+/g, " ")
     .trim();
 
   return {
-    time,
+    time: parsed.time,
     command: inlineCommands.join(" "),
     ...(label ? { label } : {}),
   };
+}
+
+function readTime(node: MdastNode | undefined) {
+  if (node?.type === "inlineCode" && typeof node.value === "string") {
+    return isTime(node.value) ? { time: parseTime(node.value), leadingText: "" } : undefined;
+  }
+
+  if (node?.type !== "text" || typeof node.value !== "string") return;
+
+  const match = /^\s*(\d+(?::\d{1,2}){0,2}(?:\.\d+)?)\s*(.*)$/.exec(node.value);
+  return match ? { time: parseTime(match[1]), leadingText: match[2].trim() } : undefined;
+}
+
+function isTime(value: string) {
+  return /^\d+(?::\d{1,2}){0,2}(?:\.\d+)?$/.test(value.trim());
 }
 
 function parseTime(value: string) {
@@ -203,19 +263,60 @@ function controlsAttribute(value: string): JsxAttribute {
 
 function booleanAttribute(name: string, value: boolean): JsxAttribute {
   if (value) return { type: "mdxJsxAttribute", name, value: null };
-  return expressionAttribute(name, "false");
+  return expressionAttribute(name, "false", false);
 }
 
 function numberAttribute(name: string, value: number): JsxAttribute {
-  return expressionAttribute(name, String(value));
+  return expressionAttribute(name, String(value), value);
 }
 
-function expressionAttribute(name: string, value: string): JsxAttribute {
+function expressionAttribute(name: string, value: string, expression: unknown): JsxAttribute {
   return {
     type: "mdxJsxAttribute",
     name,
-    value: { type: "mdxJsxAttributeValueExpression", value },
+    value: {
+      type: "mdxJsxAttributeValueExpression",
+      value,
+      data: {
+        estree: {
+          type: "Program",
+          sourceType: "module",
+          body: [
+            {
+              type: "ExpressionStatement",
+              expression: valueToEstree(expression),
+            },
+          ],
+        },
+      },
+    },
   };
+}
+
+function valueToEstree(value: unknown): MdastNode {
+  if (Array.isArray(value)) {
+    return {
+      type: "ArrayExpression",
+      elements: value.map(valueToEstree),
+    };
+  }
+
+  if (typeof value === "object" && value !== null) {
+    return {
+      type: "ObjectExpression",
+      properties: Object.entries(value).map(([key, entry]) => ({
+        type: "Property",
+        kind: "init",
+        method: false,
+        shorthand: false,
+        computed: false,
+        key: { type: "Identifier", name: key },
+        value: valueToEstree(entry),
+      })),
+    };
+  }
+
+  return { type: "Literal", value };
 }
 
 function stringAttribute(name: string, value: string): JsxAttribute {
