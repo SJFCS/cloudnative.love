@@ -82,14 +82,14 @@ const giscusConfigSchema = z
     emitMetadata: z.boolean().default(false),
     inputPosition: z.enum(["top", "bottom"]).default("bottom"),
     theme: z
-      .object({
-        light: z.string().trim().min(1).default("light"),
-        dark: z.string().trim().min(1).default("dark"),
-      })
-      .default({
-        light: "light",
-        dark: "dark",
-      }),
+      .union([
+        z.literal("auto"),
+        z.object({
+          light: z.string().trim().min(1).default("light"),
+          dark: z.string().trim().min(1).default("dark"),
+        }),
+      ])
+      .default("auto"),
     lang: z.string().trim().default(""),
     loading: z.enum(["lazy", "eager"]).default("lazy"),
   })
@@ -179,10 +179,7 @@ export const contentConfigSchema = z.object({
     reactionsEnabled: true,
     emitMetadata: false,
     inputPosition: "bottom",
-    theme: {
-      light: "light",
-      dark: "dark",
-    },
+    theme: "auto",
     lang: "",
     loading: "lazy",
   }),

@@ -72,7 +72,8 @@ giscus:
   emitMetadata: false
   # Input box position: top | bottom.
   inputPosition: top
-  # Match the site's resolved light/dark theme. Each value can also be a custom CSS theme URL.
+  # auto reads the site's --color-fd-* tokens and generates a matching Giscus theme.
+  # Use { light, dark } to map each mode to a built-in theme name or a custom CSS theme URL.
   # Built-in themes:
   #   light, light_high_contrast, light_protanopia, light_tritanopia
   #   dark, dark_high_contrast, dark_protanopia, dark_tritanopia, dark_dimmed
@@ -89,9 +90,7 @@ giscus:
   # Example pairs:
   #   light: noborder_light
   #   dark: noborder_dark
-  theme:
-    light: light
-    dark: dark
+  theme: auto
   # Empty follows the page locale. Examples: en, zh-CN.
   lang: ""
   # lazy | eager.

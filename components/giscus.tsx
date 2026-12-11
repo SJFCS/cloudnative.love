@@ -4,6 +4,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { ContentConfig } from "@/lib/content-config-schema";
+import { createGiscusThemeUrl } from "@/lib/giscus-theme";
 
 const GISCUS_ORIGIN = "https://giscus.app";
 const GISCUS_SCRIPT = `${GISCUS_ORIGIN}/client.js`;
@@ -24,7 +25,14 @@ export function GiscusComments({
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const themeReady = resolvedTheme === "light" || resolvedTheme === "dark";
-  const theme = resolvedTheme === "dark" ? config.theme.dark : config.theme.light;
+  const adaptive = config.theme === "auto";
+  const adaptiveTheme = useAdaptiveGiscusTheme(adaptive);
+  const theme =
+    config.theme === "auto"
+      ? (adaptiveTheme?.url ?? "")
+      : resolvedTheme === "dark"
+        ? config.theme.dark
+        : config.theme.light;
   const label = locale === "zh" ? "评论" : "Comments";
 
   useEffect(() => {
@@ -37,7 +45,7 @@ export function GiscusComments({
       className={cn("not-prose mt-10 border-t pt-8", className)}
       data-giscus=""
     >
-      {mounted && themeReady ? (
+      {mounted && themeReady && (!adaptive || adaptiveTheme) ? (
         <GiscusThread
           key={discussionKey}
           config={config}
@@ -50,6 +58,43 @@ export function GiscusComments({
       )}
     </section>
   );
+}
+
+function useAdaptiveGiscusTheme(enabled: boolean) {
+  const [theme, setTheme] = useState<{ key: string; url: string } | null>(null);
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    const root = document.documentElement;
+    let frame: number | undefined;
+
+    function update() {
+      frame = undefined;
+      const key = `${root.classList.contains("dark") ? "dark" : "light"}:${root.dataset.devTheme ?? ""}`;
+      const url = createGiscusThemeUrl(root);
+      setTheme((current) => (current?.key === key ? current : { key, url }));
+    }
+
+    function scheduleUpdate() {
+      if (frame !== undefined) return;
+      frame = window.requestAnimationFrame(update);
+    }
+
+    update();
+    const observer = new MutationObserver(scheduleUpdate);
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["class", "data-dev-theme"],
+    });
+
+    return () => {
+      observer.disconnect();
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+    };
+  }, [enabled]);
+
+  return theme;
 }
 
 function GiscusThread({

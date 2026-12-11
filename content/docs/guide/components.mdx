@@ -304,13 +304,11 @@ giscus:
   mapping: specific
   reactionsEnabled: true
   inputPosition: bottom
-  theme:
-    light: light
-    dark: dark
+  theme: auto
   lang: "" # 留空时跟随页面语言
 ```
 
-请先在 GitHub 仓库启用 Discussions，再从 [giscus.app](https://giscus.app) 获取 `repoId` 和 `categoryId`。`pages` 默认只在博客文章下显示评论；设置为 `docs` 或 `all` 可以扩展到文档页面。`mapping: specific` 使用构建时的内容 slug 作为讨论 key，因此同一页面的不同语言版本会共享评论。`theme.light` 和 `theme.dark` 会跟随站点的明暗切换，分别填写 Giscus 内置主题名或自定义主题 CSS URL。
+请先在 GitHub 仓库启用 Discussions，再从 [giscus.app](https://giscus.app) 获取 `repoId` 和 `categoryId`。`pages` 默认只在博客文章下显示评论；设置为 `docs` 或 `all` 可以扩展到文档页面。`mapping: specific` 使用构建时的内容 slug 作为讨论 key，因此同一页面的不同语言版本会共享评论。`theme: auto` 会读取当前站点的 `--color-fd-*` 颜色变量，生成与页面背景、卡片、文字、边框和主色一致的 Giscus 主题，并随明暗模式和主题预设切换；如果需要指定 Giscus 内置主题或现成的自定义 CSS，可以改为 `{ light, dark }`。
 
 ## 页面级组件
 
