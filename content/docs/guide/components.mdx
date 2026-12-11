@@ -5,6 +5,7 @@ description: 使用项目内的 Fumadocs 组件构建交互式文档
 
 import { Accordion, Accordions } from "@/components/accordion";
 import { MarkdownCopyButton, ViewOptionsPopover } from "@/components/ai/page-actions";
+import { AsciinemaPlayer } from "@/components/asciinema-player";
 import {
   BlogAuthors,
   BlogBackLink,
@@ -45,6 +46,7 @@ MDX 可以直接导入 React 组件。下面的示例使用项目 `components/` 
     { title: "标题锚点", url: "#标题锚点", depth: 2 },
     { title: "类型表格", url: "#类型表格", depth: 2 },
     { title: "图片缩放", url: "#图片缩放", depth: 2 },
+    { title: "终端录屏", url: "#终端录屏", depth: 2 },
     { title: "更新日志", url: "#更新日志", depth: 2 },
     { title: "博客组件", url: "#博客组件", depth: 2 },
     { title: "页面级组件", url: "#页面级组件", depth: 2 },
@@ -80,8 +82,8 @@ MDX 可以直接导入 React 组件。下面的示例使用项目 `components/` 
 ## 标签页
 
 <Tabs items={["pnpm", "npm"]}>
-  <Tab>```bash pnpm add fumadocs-core fumadocs-ui ```</Tab>
-  <Tab>```bash npm install fumadocs-core fumadocs-ui ```</Tab>
+  <Tab>```bash pnpm add fumadocs-core fumadocs-ui```</Tab>
+  <Tab>```bash npm install fumadocs-core fumadocs-ui```</Tab>
 </Tabs>
 
 ## 代码块
@@ -120,21 +122,21 @@ npm install fumadocs-core fumadocs-ui
 
 <Steps>
   <Step>
-    ### 创建页面
+### 创建页面
 
-    在 `content/docs/guide` 下添加中文页面，英文译文使用同名的 `.en.mdx` 文件。
-
-  </Step>
-  <Step>
-    ### 添加 frontmatter
-
-    为页面设置 `title` 和 `description`。
+在 `content/docs/guide` 下添加中文页面，英文译文使用同名的 `.en.mdx` 文件。
 
   </Step>
   <Step>
-    ### 更新导航
+### 添加 frontmatter
 
-    分别在 `meta.json` 和 `meta.en.json` 中列出页面。
+为页面设置 `title` 和 `description`。
+
+  </Step>
+  <Step>
+### 更新导航
+
+分别在 `meta.json` 和 `meta.en.json` 中列出页面。
 
   </Step>
 </Steps>
@@ -207,6 +209,19 @@ npm install fumadocs-core fumadocs-ui
   height={630}
   caption="组件文档页面的 OG 图片"
 />
+
+## 终端录屏
+
+`AsciinemaPlayer` 使用官方 `asciinema-player` 播放 `.cast` 终端录制，播放器代码会在组件挂载时动态加载：
+
+<AsciinemaPlayer
+  src="../../../public/casts/neofetch.cast"
+  aria-label="neofetch 终端录屏"
+  fit="width"
+  theme="monokai"
+/>
+
+把 `.cast` 文件放到 `public/casts/` 后，即可通过 `/casts/<文件名>.cast` 引用。静态导出时 `public/` 会原样复制到输出目录。组件支持 `autoPlay`、`loop`、`speed`、`poster`、`startAt`、`terminalFontSize` 等 `asciinema-player` 参数。
 
 ## 更新日志
 

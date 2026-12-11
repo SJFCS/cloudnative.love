@@ -18,7 +18,9 @@ const markdownRewrites = i18n.languages.map((locale) => {
 });
 
 function isPublicAsset(pathname: string) {
-  return pathname.startsWith("/brand/") || pathname === "/icon.svg";
+  return (
+    pathname.startsWith("/brand/") || pathname.startsWith("/casts/") || pathname === "/icon.svg"
+  );
 }
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {

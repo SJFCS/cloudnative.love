@@ -4,6 +4,7 @@ import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
 import type { FC } from "react";
 import { Accordion, Accordions } from "@/components/accordion";
+import { AsciinemaPlayer } from "@/components/asciinema-player";
 import { Callout, CalloutContainer, CalloutDescription, CalloutTitle } from "@/components/callout";
 import {
   CodeBlockTab,
@@ -32,6 +33,7 @@ export function getMDXComponents(components?: MDXComponents) {
     ...defaultMdxComponents,
     Accordion,
     Accordions,
+    AsciinemaPlayer,
     Callout,
     CalloutContainer,
     CalloutDescription,

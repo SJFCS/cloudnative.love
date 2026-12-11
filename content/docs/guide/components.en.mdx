@@ -5,6 +5,7 @@ description: Build interactive documentation with the project's Fumadocs compone
 
 import { Accordion, Accordions } from "@/components/accordion";
 import { MarkdownCopyButton, ViewOptionsPopover } from "@/components/ai/page-actions";
+import { AsciinemaPlayer } from "@/components/asciinema-player";
 import {
   BlogAuthors,
   BlogBackLink,
@@ -45,6 +46,7 @@ MDX can import React components directly. These examples use the implementations
     { title: "Heading anchors", url: "#heading-anchors", depth: 2 },
     { title: "Type table", url: "#type-table", depth: 2 },
     { title: "Image zoom", url: "#image-zoom", depth: 2 },
+    { title: "Terminal recordings", url: "#terminal-recordings", depth: 2 },
     { title: "Changelog", url: "#changelog", depth: 2 },
     { title: "Blog components", url: "#blog-components", depth: 2 },
     { title: "Page-level components", url: "#page-level-components", depth: 2 },
@@ -88,8 +90,8 @@ MDX can import React components directly. These examples use the implementations
 ## Tabs
 
 <Tabs items={["pnpm", "npm"]}>
-  <Tab>```bash pnpm add fumadocs-core fumadocs-ui ```</Tab>
-  <Tab>```bash npm install fumadocs-core fumadocs-ui ```</Tab>
+  <Tab>```bash pnpm add fumadocs-core fumadocs-ui```</Tab>
+  <Tab>```bash npm install fumadocs-core fumadocs-ui```</Tab>
 </Tabs>
 
 ## Code blocks
@@ -129,22 +131,22 @@ npm install fumadocs-core fumadocs-ui
 
 <Steps>
   <Step>
-    ### Create a page
+### Create a page
 
-    Add the Chinese base page under `content/docs/guide`, then create the English translation with
-    an `.en.mdx` suffix.
-
-  </Step>
-  <Step>
-    ### Add frontmatter
-
-    Give the page a `title` and `description`.
+Add the Chinese base page under `content/docs/guide`, then create the English translation with
+an `.en.mdx` suffix.
 
   </Step>
   <Step>
-    ### Add it to navigation
+### Add frontmatter
 
-    List the file name in `meta.json` and `meta.en.json`.
+Give the page a `title` and `description`.
+
+  </Step>
+  <Step>
+### Add it to navigation
+
+List the file name in `meta.json` and `meta.en.json`.
 
   </Step>
 </Steps>
@@ -219,6 +221,19 @@ Click the image to open the lightbox. Use the controls or a trackpad to zoom:
   height={630}
   caption="The generated OG image for this page"
 />
+
+## Terminal recordings
+
+`AsciinemaPlayer` plays `.cast` terminal recordings with the official `asciinema-player` package. The player code is loaded dynamically when the component mounts:
+
+<AsciinemaPlayer
+  src="../../../public/casts/neofetch.cast"
+  aria-label="neofetch terminal recording"
+  fit="width"
+  theme="monokai"
+/>
+
+Place `.cast` files in `public/casts/` and reference them as `/casts/<filename>.cast`. Static exports copy `public/` into the output directory unchanged. The component also accepts `autoPlay`, `loop`, `speed`, `poster`, `startAt`, `terminalFontSize`, and other `asciinema-player` options.
 
 ## Changelog
 

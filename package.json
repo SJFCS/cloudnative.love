@@ -17,6 +17,7 @@
     "@fumadocs/language": "^0.2.22",
     "@iconify/react": "^6.0.5",
     "@ramka/react": "^0.1.1",
+    "asciinema-player": "^3.19.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "fumadocs-core": "16.20.0",
