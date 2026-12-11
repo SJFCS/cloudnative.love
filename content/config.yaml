@@ -38,8 +38,9 @@ terminal:
   maxLines: 6
   # Player fit: width | height | both | none, or false to disable. Override with fit=height.
   fit: width
-  # asciinema-player theme name or URL. Override with theme=asciinema.
-  theme: monokai
+  # auto follows the site card colors. Or use an asciinema-player theme name/URL.
+  # Override per recording with theme=monokai.
+  theme: auto
   # Terminal font size: small | medium | big, a number (px), or a CSS size.
   # Only applies when fit is none or false; otherwise the player scales to fit.
   # terminalFontSize: medium

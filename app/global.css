@@ -29,6 +29,21 @@ figure[data-command-hover="true"] div.ap-player div.ap-control-bar {
   opacity: 1;
 }
 
+.terminal-player-adaptive .ap-player {
+  --term-color-background: var(--terminal-background);
+  --term-color-foreground: var(--terminal-foreground);
+  --term-color-7: var(--terminal-foreground);
+  --term-color-15: var(--terminal-foreground);
+}
+
+.terminal-player-adaptive .ap-player .ap-overlay-start .ap-play-button svg .ap-play-btn-fill {
+  fill: var(--terminal-foreground);
+}
+
+.terminal-player-adaptive .ap-player .ap-overlay-start .ap-play-button svg .ap-play-btn-stroke {
+  stroke: var(--terminal-foreground);
+}
+
 figure[data-command-hover="true"] .ap-marker-container[data-command-active="true"] .ap-marker {
   top: 11px;
   right: 5px;

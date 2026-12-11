@@ -234,14 +234,14 @@ terminal:
   collapsed: false
   maxLines: 6
   fit: width
-  theme: monokai
+  theme: auto
   terminalFontSize: medium
 ```
 
 - `collapsed`: start the command list collapsed.
 - `maxLines`: maximum visible command rows before the list scrolls.
 - `fit`: player fit mode; accepts `width`, `height`, `both`, `none`, or `false` to disable.
-- `theme`: an `asciinema-player` theme name or theme file URL.
+- `theme`: `auto` follows the site theme card background; alternatively use an `asciinema-player` theme name or theme file URL.
 - `terminalFontSize`: terminal font size; accepts `small`, `medium`, `big`, a number (treated as `px`), or a custom CSS size such as `14px` or `1rem`. It only applies when `fit` is `none` or `false`.
 
 These defaults apply to both the `::terminal` directive and direct `<AsciinemaPlayer>` usage.

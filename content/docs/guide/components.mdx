@@ -222,14 +222,14 @@ terminal:
   collapsed: false
   maxLines: 6
   fit: width
-  theme: monokai
+  theme: auto
   terminalFontSize: medium
 ```
 
 - `collapsed`：命令列表是否默认收起。
 - `maxLines`：命令列表最多显示的行数，超出后在列表内部滚动。
 - `fit`：播放器适配方式，支持 `width`、`height`、`both`、`none`，或 `false` 关闭。
-- `theme`：`asciinema-player` 主题名称或主题文件 URL。
+- `theme`：`auto` 跟随站点主题的卡片背景；也可以填 `asciinema-player` 主题名称或主题文件 URL。
 - `terminalFontSize`：终端字号，支持 `small`、`medium`、`big`、数字（按 `px` 处理）或自定义 CSS 尺寸（如 `14px`、`1rem`）。仅在 `fit` 为 `none` 或 `false` 时生效。
 
 这些默认值同时作用于 `::terminal` 指令和直接使用的 `<AsciinemaPlayer>` 组件。

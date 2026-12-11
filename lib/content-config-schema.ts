@@ -58,7 +58,7 @@ const terminalConfigSchema = z.object({
   collapsed: z.boolean().default(false),
   maxLines: z.number().int().min(1).default(6),
   fit: z.union([z.enum(["width", "height", "both", "none"]), z.literal(false)]).default("width"),
-  theme: z.string().trim().min(1).default("monokai"),
+  theme: z.string().trim().min(1).default("auto"),
   terminalFontSize: z
     .union([z.string(), z.number().positive()])
     .default("medium")
@@ -164,7 +164,7 @@ export const contentConfigSchema = z.object({
     collapsed: false,
     maxLines: 6,
     fit: "width",
-    theme: "monokai",
+    theme: "auto",
     terminalFontSize: "medium",
   }),
   giscus: giscusConfigSchema.default({
