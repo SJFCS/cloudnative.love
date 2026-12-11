@@ -5,7 +5,6 @@ description: Build interactive documentation with the project's Fumadocs compone
 
 import { Accordion, Accordions } from "@/components/accordion";
 import { MarkdownCopyButton, ViewOptionsPopover } from "@/components/ai/page-actions";
-import { AsciinemaPlayer } from "@/components/asciinema-player";
 import {
   BlogAuthors,
   BlogBackLink,
@@ -224,14 +223,11 @@ Click the image to open the lightbox. Use the controls or a trackpad to zoom:
 
 ## Terminal recordings
 
-`AsciinemaPlayer` plays `.cast` terminal recordings with the official `asciinema-player` package. The player code is loaded dynamically when the component mounts:
+`::terminal` is the shorthand for `AsciinemaPlayer`: the label becomes `aria-label`, and the attributes map directly to player options. The player code is loaded dynamically when the directive renders:
 
-<AsciinemaPlayer
-  src="../../../public/casts/neofetch.cast"
-  aria-label="neofetch terminal recording"
-  fit="width"
-  theme="monokai"
-/>
+::terminal[neofetch terminal recording]{src=/casts/neofetch.cast fit=width theme=monokai}
+
+`fit` defaults to `width`; boolean options such as `autoPlay` and `loop`, and numeric options such as `speed`, are converted to the types expected by the player.
 
 Place `.cast` files in `public/casts/` and reference them as `/casts/<filename>.cast`. Static exports copy `public/` into the output directory unchanged. The component also accepts `autoPlay`, `loop`, `speed`, `poster`, `startAt`, `terminalFontSize`, and other `asciinema-player` options.
 

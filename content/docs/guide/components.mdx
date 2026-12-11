@@ -5,7 +5,6 @@ description: 使用项目内的 Fumadocs 组件构建交互式文档
 
 import { Accordion, Accordions } from "@/components/accordion";
 import { MarkdownCopyButton, ViewOptionsPopover } from "@/components/ai/page-actions";
-import { AsciinemaPlayer } from "@/components/asciinema-player";
 import {
   BlogAuthors,
   BlogBackLink,
@@ -212,14 +211,11 @@ npm install fumadocs-core fumadocs-ui
 
 ## 终端录屏
 
-`AsciinemaPlayer` 使用官方 `asciinema-player` 播放 `.cast` 终端录制，播放器代码会在组件挂载时动态加载：
+`::terminal` 是 `AsciinemaPlayer` 的语法糖：方括号内是 `aria-label`，花括号内直接写播放器参数。播放器代码会在指令渲染时动态加载：
 
-<AsciinemaPlayer
-  src="../../../public/casts/neofetch.cast"
-  aria-label="neofetch 终端录屏"
-  fit="width"
-  theme="monokai"
-/>
+::terminal[neofetch 终端录屏]{src=/casts/neofetch.cast fit=width theme=monokai}
+
+`fit` 未指定时默认为 `width`；`autoPlay`、`loop` 等布尔参数和 `speed` 等数字参数会按播放器需要的类型转换。
 
 把 `.cast` 文件放到 `public/casts/` 后，即可通过 `/casts/<文件名>.cast` 引用。静态导出时 `public/` 会原样复制到输出目录。组件支持 `autoPlay`、`loop`、`speed`、`poster`、`startAt`、`terminalFontSize` 等 `asciinema-player` 参数。
 
