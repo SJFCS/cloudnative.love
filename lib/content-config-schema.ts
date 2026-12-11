@@ -54,6 +54,18 @@ const pageFooterConfigSchema = z.object({
   gitInfo: z.boolean().default(true),
 });
 
+const terminalConfigSchema = z.object({
+  collapsed: z.boolean().default(false),
+  maxLines: z.number().int().min(1).default(6),
+  fit: z.union([z.enum(["width", "height", "both", "none"]), z.literal(false)]).default("width"),
+  theme: z.string().trim().min(1).default("monokai"),
+  terminalFontSize: z
+    .union([z.string(), z.number().positive()])
+    .default("medium")
+    .transform((value) => (typeof value === "number" ? `${value}px` : value.trim()))
+    .refine((value) => value.length > 0, "Expected a terminal font size"),
+});
+
 const blogArticleNavConfigSchema = z.object({
   placement: z.enum(articleNavPlacements).default(defaultArticleNavPlacement),
   defaultTab: z.enum(articleNavTabs).default(defaultArticleNavTab),
@@ -101,6 +113,13 @@ export const contentConfigSchema = z.object({
   }),
   pageFooter: pageFooterConfigSchema.default({
     gitInfo: true,
+  }),
+  terminal: terminalConfigSchema.default({
+    collapsed: false,
+    maxLines: 6,
+    fit: "width",
+    theme: "monokai",
+    terminalFontSize: "medium",
   }),
   blog: blogConfigSchema.default({
     articleNav: {

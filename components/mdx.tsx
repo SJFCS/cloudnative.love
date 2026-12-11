@@ -4,7 +4,6 @@ import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
 import type { FC } from "react";
 import { Accordion, Accordions } from "@/components/accordion";
-import { AsciinemaPlayer } from "@/components/asciinema-player";
 import { Callout, CalloutContainer, CalloutDescription, CalloutTitle } from "@/components/callout";
 import {
   CodeBlockTab,
@@ -15,6 +14,7 @@ import {
 import { FileExplorer, FilePreview } from "@/components/file-explorer";
 import { MarkdownPre } from "@/components/markdown-pre";
 import { Tab, Tabs, TabsList, TabsTrigger } from "@/components/tabs";
+import { TerminalPlayer } from "@/components/terminal-player";
 import { getContentConfig } from "@/lib/content-config";
 
 export function createRelativeCard<C extends LoaderConfig>(
@@ -33,7 +33,7 @@ export function getMDXComponents(components?: MDXComponents) {
     ...defaultMdxComponents,
     Accordion,
     Accordions,
-    AsciinemaPlayer,
+    AsciinemaPlayer: TerminalPlayer,
     Callout,
     CalloutContainer,
     CalloutDescription,

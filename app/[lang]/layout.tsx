@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 
 export default async function Layout({ params, children }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
-  const { site, smoothScroll } = getContentConfig();
+  const { site, smoothScroll, terminal } = getContentConfig();
   const DevThemePanel =
     process.env.NODE_ENV === "development"
       ? (await import("@/components/dev-theme-panel")).DevThemePanel
@@ -58,7 +58,7 @@ export default async function Layout({ params, children }: LayoutProps<"/[lang]"
         <AppRootProvider
           i18n={i18nProvider(translations, lang)}
           blogTags={blogTags}
-          site={{ name: site.name, githubUrl: getGitHubRepository().url }}
+          site={{ name: site.name, githubUrl: getGitHubRepository().url, terminal }}
         >
           <SmoothScroll mode={smoothScroll.mode} value={smoothScroll.value} />
           {children}

@@ -30,6 +30,22 @@ fileExplorer:
   # Show the file tree by default. Override per group with sidebarOpen=true/false.
   sidebarOpen: true
 
+# Global defaults for terminal recordings (`::terminal` and AsciinemaPlayer).
+terminal:
+  # Start the command list collapsed. Override per recording with collapsed=false.
+  collapsed: false
+  # Maximum visible command rows before the list scrolls. Override with maxLines=<n>.
+  maxLines: 6
+  # Player fit: width | height | both | none, or false to disable. Override with fit=height.
+  fit: width
+  # asciinema-player theme name or URL. Override with theme=asciinema.
+  theme: monokai
+  # Terminal font size: small | medium | big, a number (px), or a CSS size.
+  # Only applies when fit is none or false; otherwise the player scales to fit.
+  # terminalFontSize: medium
+  # terminalFontSize: 16       # 16px
+  # terminalFontSize: 1.2rem
+  # terminalFontSize: big
 # Footer metadata for documentation pages and blog posts.
 pageFooter:
   # Show the GitHub edit link, last updated date, and commit hash.

@@ -225,11 +225,28 @@ Click the image to open the lightbox. Use the controls or a trackpad to zoom:
 
 `::terminal` is the shorthand for `AsciinemaPlayer`: the label becomes `aria-label`, and the attributes map directly to player options. At build time it extracts commands from asciicast v2/v3 files and lists their timestamps below the player; click a row to seek to that moment:
 
-::terminal[neofetch terminal recording]{src=/casts/neofetch.cast fit=width theme=monokai}
+::terminal[neofetch terminal recording]{src=/casts/neofetch.cast}
 
-`fit` defaults to `width`; boolean options such as `autoPlay` and `loop`, and numeric options such as `speed`, are converted to the types expected by the player.
+Global defaults live in the `terminal` section of `content/config.yaml`:
 
-The command list is expanded by default. Use `collapsed` to start collapsed, and `maxLines` to limit the visible rows (default `6`); overflowing rows scroll inside the list. For example: `::terminal[Demo]{src=/casts/demo.cast collapsed maxLines=3}`.
+```yaml title="config.yaml"
+terminal:
+  collapsed: false
+  maxLines: 6
+  fit: width
+  theme: monokai
+  terminalFontSize: medium
+```
+
+- `collapsed`: start the command list collapsed.
+- `maxLines`: maximum visible command rows before the list scrolls.
+- `fit`: player fit mode; accepts `width`, `height`, `both`, `none`, or `false` to disable.
+- `theme`: an `asciinema-player` theme name or theme file URL.
+- `terminalFontSize`: terminal font size; accepts `small`, `medium`, `big`, a number (treated as `px`), or a custom CSS size such as `14px` or `1rem`. It only applies when `fit` is `none` or `false`.
+
+These defaults apply to both the `::terminal` directive and direct `<AsciinemaPlayer>` usage.
+
+Per-recording attributes override the global values, for example `::terminal[Demo]{src=/casts/demo.cast collapsed maxLines=3 theme=asciinema}`. Boolean options such as `autoPlay` and `loop`, and numeric options such as `speed`, are converted to the types expected by the player.
 
 Place `.cast` files in `public/casts/` and reference them as `/casts/<filename>.cast`. Static exports copy `public/` into the output directory unchanged. The component also accepts `autoPlay`, `loop`, `speed`, `poster`, `startAt`, `terminalFontSize`, and other `asciinema-player` options.
 

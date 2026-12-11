@@ -1,10 +1,12 @@
 "use client";
 
 import { createContext, type ReactNode, use } from "react";
+import type { ContentConfig } from "@/lib/content-config-schema";
 
 export interface SiteConfigValue {
   name: string;
   githubUrl: string;
+  terminal: ContentConfig["terminal"];
 }
 
 const SiteConfigContext = createContext<SiteConfigValue | null>(null);

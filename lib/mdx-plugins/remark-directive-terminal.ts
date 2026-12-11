@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { type CastChapter, extractCastChapters } from "../asciinema/cast-chapters";
+import { getContentConfig, getContentConfigPath } from "../content-config-node";
 
 interface MdastNode {
   type: string;
@@ -69,6 +70,7 @@ const numberOptions = new Set([
 
 export function remarkDirectiveTerminal() {
   return async (tree: unknown, file: MdxFile) => {
+    file.data?._compiler?.addDependency?.(getContentConfigPath());
     if (isParent(tree)) await transformChildren(tree, file);
   };
 }
@@ -102,9 +104,12 @@ async function toPlayer(node: DirectiveNode, file: MdxFile): Promise<MdastNode> 
   const attributes: JsxAttribute[] = [];
 
   if (label) attributes.push(stringAttribute("aria-label", label));
-  if (!("fit" in options)) attributes.push(stringAttribute("fit", "width"));
   if (chapters.length > 0)
     attributes.push(expressionAttribute("chapters", JSON.stringify(chapters), chapters));
+
+  for (const [name, value] of Object.entries(getContentConfig().terminal)) {
+    if (!(name in options)) attributes.push(configAttribute(name, value));
+  }
 
   for (const [name, value] of Object.entries(options)) {
     if (name === "aria-label" || name === "label") continue;
@@ -246,6 +251,12 @@ function toAttribute(name: string, value: string): JsxAttribute {
   if (name === "startAt" && isNumber(value)) return numberAttribute(name, Number(value));
   if (numberOptions.has(name) && isNumber(value)) return numberAttribute(name, Number(value));
 
+  return stringAttribute(name, value);
+}
+
+function configAttribute(name: string, value: string | number | boolean): JsxAttribute {
+  if (typeof value === "boolean") return booleanAttribute(name, value);
+  if (typeof value === "number") return numberAttribute(name, value);
   return stringAttribute(name, value);
 }
 
