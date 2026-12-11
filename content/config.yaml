@@ -34,3 +34,13 @@ fileExplorer:
 pageFooter:
   # Show the GitHub edit link, last updated date, and commit hash.
   gitInfo: true
+
+# Blog article navigation.
+blog:
+  articleNav:
+    # right: share the right sidebar with the TOC; left: standalone article rail; none: hide it.
+    placement: right
+    # Default tab when both the TOC and article navigation are available: toc | articles.
+    defaultTab: toc
+    # Number of related posts shown above the timeline (0–6).
+    relatedLimit: 3

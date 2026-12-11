@@ -49,12 +49,13 @@ Do not use `date`, `tags`, `authors`, or `pin` on documentation pages. They belo
 
 These fields belong only to pages under `content/blog`.
 
-| Field     | Type             | Effect                                                                         |
-| --------- | ---------------- | ------------------------------------------------------------------------------ |
-| `date`    | date/time string | Publish date used for sorting, article metadata, and post navigation           |
-| `tags`    | string[]         | Tag list; each tag gets its own tag page                                       |
-| `authors` | Author[]         | Author objects; omit it to use the default authors from `content/authors.yaml` |
-| `pin`     | number           | Pin priority; lower values come first, followed by unpinned posts              |
+| Field         | Type                        | Effect                                                                         |
+| ------------- | --------------------------- | ------------------------------------------------------------------------------ |
+| `date`        | date/time string            | Publish date used for sorting, article metadata, and post navigation           |
+| `tags`        | string[]                    | Tag list; each tag gets its own tag page                                       |
+| `authors`     | Author[]                    | Author objects; omit it to use the default authors from `content/authors.yaml` |
+| `pin`         | number                      | Pin priority; lower values come first, followed by unpinned posts              |
+| `article_nav` | `right` \| `left` \| `none` | Overrides `blog.articleNav.placement` for this post                            |
 
 `authors` currently accepts object arrays only, not Docusaurus string author references. Do not use `sidebar_label`, `sidebar_position`, or `folder` on blog pages; those fields belong to docs.
 

@@ -12,9 +12,17 @@ import NextImage from "next/image";
 import type { ComponentProps, ReactNode } from "react";
 import type { BlogAuthor } from "../../lib/authors";
 import type { BlogPost, BlogTag } from "../../lib/blog";
+import type { BlogNavPost } from "../../lib/blog-navigation";
+import {
+  type ArticleNavPlacement,
+  type ArticleNavTab,
+  defaultArticleNavPlacement,
+  defaultArticleNavTab,
+} from "../../lib/blog-navigation-shared";
 import { cn } from "../../lib/cn";
 import { TOCProvider } from "../toc";
 import { BlogPanel, BlogTOCSidebar } from "./panel";
+import { BlogSidebar } from "./sidebar";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -130,31 +138,106 @@ export function BlogPinBadge({
 }
 
 export interface BlogPageProps extends ComponentProps<"article"> {
-  /** shows a side TOC on wide screens and a floating panel on narrow screens */
+  locale?: string;
+  /** shows a side TOC or article navigation on wide screens and a floating panel on narrow screens */
   toc?: TOCItemType[];
+  posts?: BlogNavPost[];
+  related?: BlogNavPost[];
+  currentUrl?: string;
+  articleNav?: ArticleNavPlacement;
+  articleNavDefaultTab?: ArticleNavTab;
 }
 
-export function BlogPage({ toc, className, ...props }: BlogPageProps) {
+export function BlogPage({
+  locale = "en",
+  toc = [],
+  posts = [],
+  related = [],
+  currentUrl = "",
+  articleNav = defaultArticleNavPlacement,
+  articleNavDefaultTab = defaultArticleNavTab,
+  className,
+  ...props
+}: BlogPageProps) {
   const hasTOC = Boolean(toc?.length);
+  const hasArticles = articleNav !== "none" && posts.length > 0 && currentUrl.length > 0;
+  const hasDesktopSidebar = hasTOC || hasArticles;
   const article = (
     <article
       {...props}
       className={cn(
         "flex w-full max-w-[900px] flex-col gap-6 px-4 py-8",
-        hasTOC ? "min-w-0 pb-24 xl:pb-8" : "mx-auto",
+        hasDesktopSidebar ? "min-w-0 pb-24 xl:pb-8" : "mx-auto",
         className,
       )}
     />
   );
-  if (!toc || !hasTOC) return article;
+  if (!hasTOC && !hasArticles) return article;
+
+  const articleRail = (
+    <BlogSidebar
+      locale={locale}
+      posts={posts}
+      related={related}
+      currentUrl={currentUrl}
+      defaultTab={articleNavDefaultTab}
+      mode="articles"
+    />
+  );
+  const tabbedSidebar = (
+    <BlogSidebar
+      locale={locale}
+      posts={posts}
+      related={related}
+      currentUrl={currentUrl}
+      defaultTab={articleNavDefaultTab}
+      mode="tab"
+    />
+  );
+  const tocSidebar = hasTOC ? (
+    <BlogTOCSidebar locale={locale} className="hidden xl:sticky xl:top-20 xl:block xl:pt-8" />
+  ) : null;
 
   return (
     <TOCProvider toc={toc}>
-      <div className="mx-auto flex w-full max-w-[1200px] items-start justify-center gap-8 xl:pe-4">
+      <div
+        className={cn(
+          "mx-auto flex w-full items-start justify-center",
+          articleNav === "left" ? "max-w-[1520px] gap-6 2xl:pe-4" : "max-w-[1320px] gap-8 xl:pe-4",
+        )}
+      >
+        {articleNav === "left" && hasArticles && (
+          <div className="hidden 2xl:sticky 2xl:top-20 2xl:block 2xl:pt-8">{articleRail}</div>
+        )}
+
         {article}
-        <BlogTOCSidebar />
+
+        {hasArticles && articleNav === "right" && (
+          <div className="hidden xl:sticky xl:top-20 xl:block xl:pt-8">{tabbedSidebar}</div>
+        )}
+
+        {hasArticles && articleNav === "left" && (
+          <>
+            <div className="hidden xl:sticky xl:top-20 xl:block xl:pt-8 2xl:hidden">
+              {tabbedSidebar}
+            </div>
+            <div className="hidden 2xl:sticky 2xl:top-20 2xl:block 2xl:pt-8">
+              <BlogTOCSidebar locale={locale} />
+            </div>
+          </>
+        )}
+
+        {!hasArticles && tocSidebar}
       </div>
-      <BlogPanel />
+
+      <BlogPanel
+        locale={locale}
+        posts={posts}
+        related={related}
+        currentUrl={currentUrl}
+        articleNavEnabled={hasArticles}
+        defaultTab={articleNavDefaultTab}
+      />
     </TOCProvider>
   );
 }

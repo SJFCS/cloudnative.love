@@ -1,6 +1,7 @@
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema";
 import { z } from "zod";
 import { authorSchema } from "../authors";
+import { articleNavPlacements } from "../blog-navigation-shared";
 
 /** The subset of folder metadata that can live on an index/readme page. */
 export const folderPageSchema = metaSchema.pick({
@@ -30,4 +31,5 @@ export const blogPageSchema = commonPageSchema.extend({
   tags: z.array(z.string()).optional(),
   authors: z.array(authorSchema).optional(),
   pin: z.number().finite().optional(),
+  article_nav: z.enum(articleNavPlacements).optional(),
 });

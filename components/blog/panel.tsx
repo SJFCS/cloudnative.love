@@ -1,137 +1,151 @@
 "use client";
-import { useTranslations } from "@fuma-translate/react";
-import { ChevronDown, ShareIcon, TextAlignStart } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+
+import { TextAlignStart } from "lucide-react";
+import { useId, useState } from "react";
+import type { BlogNavPost } from "../../lib/blog-navigation";
 import { cn } from "../../lib/cn";
-import { TOCScrollArea, useTOCItems } from "../toc";
-import { TOCItem, TOCItems } from "../toc/default";
+import { useTOCItems } from "../toc";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
+import {
+  BlogArticlePane,
+  BlogShareButton,
+  BlogSidebarTabs,
+  BlogTocPane,
+  type SidebarTab,
+  useArticleNavTab,
+  useTabTransition,
+} from "./sidebar";
 
-const buttonClass =
-  "inline-flex items-center gap-2 rounded-lg px-3 py-2 font-medium transition-all duration-150 hover:bg-fd-accent hover:text-fd-accent-foreground active:scale-95";
-
-function isAbortError(error: unknown) {
-  return (
-    typeof error === "object" && error !== null && "name" in error && error.name === "AbortError"
-  );
+interface BlogPanelProps {
+  locale: string;
+  posts: BlogNavPost[];
+  related: BlogNavPost[];
+  currentUrl: string;
+  articleNavEnabled: boolean;
+  defaultTab?: SidebarTab;
 }
 
-function useSharePost() {
-  const [shared, setShared] = useState(false);
-  const timeoutRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
-    };
-  }, []);
-
-  const onShare = useCallback(() => {
-    if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
-    setShared(false);
-
-    const share = async () => {
-      if (navigator.share) {
-        await navigator.share({ title: document.title, url: location.href });
-      } else {
-        await navigator.clipboard.writeText(location.href);
-      }
-
-      setShared(true);
-      timeoutRef.current = window.setTimeout(() => {
-        setShared(false);
-        timeoutRef.current = null;
-      }, 1500);
-    };
-
-    void share().catch((error: unknown) => {
-      if (isAbortError(error)) return;
-      console.error("Failed to share post", error);
-    });
-  }, []);
-
-  return { shared, onShare };
-}
-
-/** the table of contents and share button of a post, floating at the bottom on narrow screens */
-export function BlogPanel() {
+/** the article navigation and TOC panel, floating at the bottom on narrow screens */
+export function BlogPanel({
+  locale,
+  posts,
+  related,
+  currentUrl,
+  articleNavEnabled,
+  defaultTab,
+}: BlogPanelProps) {
   const items = useTOCItems();
   const [open, setOpen] = useState(false);
-  const { shared, onShare } = useSharePost();
+  const panelId = useId();
+  const hasToc = items.length > 0;
+  const hasArticles = articleNavEnabled && posts.length > 0;
+  const [tab, setTab] = useArticleNavTab(defaultTab);
+  const activeTab: SidebarTab = !hasArticles ? "toc" : tab === "toc" && hasToc ? "toc" : "articles";
+  const { animate, direction } = useTabTransition(activeTab);
+
+  if (!hasToc && !hasArticles) return null;
+
+  const onChange = (next: SidebarTab) => {
+    if (open && activeTab === next) {
+      setOpen(false);
+      return;
+    }
+
+    setTab(next);
+    setOpen(true);
+  };
 
   return (
     <Collapsible
       open={open}
       onOpenChange={setOpen}
-      className="fixed bottom-2 left-1/2 z-20 w-full max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-xl border bg-fd-secondary/80 p-1 text-sm shadow-md backdrop-blur-sm sm:bottom-4 sm:max-w-[400px] xl:hidden"
+      className="fixed bottom-2 left-1/2 z-20 w-full max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-xl border bg-fd-secondary/90 p-1 text-sm shadow-md backdrop-blur-sm sm:bottom-4 sm:max-w-[420px] xl:hidden"
     >
       <CollapsibleContent>
-        <TOCScrollArea className="max-h-[min(600px,calc(100vh-7.5rem))]">
-          <TOCItems>
-            {items.map((item) => (
-              <TOCItem key={item.url} item={item} onClick={() => setOpen(false)} />
-            ))}
-          </TOCItems>
-        </TOCScrollArea>
-      </CollapsibleContent>
-      <div className="flex flex-row gap-2">
-        {items.length > 0 && (
-          <CollapsibleTrigger className={cn(buttonClass, "min-w-0")}>
-            <span className="truncate">Table of Contents</span>
-            <ChevronDown
-              className={cn(
-                "size-3.5 shrink-0 text-fd-muted-foreground transition-transform",
-                open && "rotate-180",
-              )}
+        <div
+          key={activeTab}
+          id={panelId}
+          role="tabpanel"
+          aria-labelledby={`${panelId}-${activeTab}-tab`}
+          data-direction={direction}
+          className={cn(
+            "flex max-h-[calc(50dvh-2.5rem)] min-h-0 flex-col px-1 pt-1",
+            animate && "blog-tab-panel",
+          )}
+        >
+          {activeTab === "articles" ? (
+            <BlogArticlePane
+              locale={locale}
+              posts={posts}
+              related={related}
+              currentUrl={currentUrl}
+              onNavigate={() => setOpen(false)}
+              visible={open}
             />
+          ) : (
+            <div className="flex min-h-0 flex-auto flex-col">
+              <h2 className="flex items-center gap-1.5 px-1 pb-1 text-sm text-fd-muted-foreground">
+                <TextAlignStart className="size-4 shrink-0" />
+                {locale === "zh" ? "目录" : "Contents"}
+              </h2>
+              <BlogTocPane onSelect={() => setOpen(false)} />
+            </div>
+          )}
+        </div>
+      </CollapsibleContent>
+
+      <div className="flex items-center gap-1">
+        {hasToc && hasArticles ? (
+          <BlogSidebarTabs
+            active={activeTab}
+            hasToc
+            locale={locale}
+            onChange={onChange}
+            panelId={panelId}
+            className="min-w-0 flex-1"
+          />
+        ) : (
+          <CollapsibleTrigger
+            type="button"
+            className="flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2 font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+          >
+            <TextAlignStart className="size-3.5 shrink-0" />
+            {hasArticles
+              ? locale === "zh"
+                ? "文章"
+                : "Posts"
+              : locale === "zh"
+                ? "目录"
+                : "Contents"}
           </CollapsibleTrigger>
         )}
-        <button
-          type="button"
-          className={cn(buttonClass, "ms-auto text-fd-muted-foreground")}
-          onClick={onShare}
-        >
-          <ShareIcon className="size-3.5 shrink-0" />
-          {shared ? "Copied" : "Share"}
-        </button>
+
+        <BlogShareButton locale={locale} className="shrink-0 border-t-0 px-2 pt-0 text-xs" />
       </div>
     </Collapsible>
   );
 }
 
+interface BlogTOCSidebarProps {
+  locale: string;
+  className?: string;
+}
+
 /** the table of contents of a post, sticky at the top right of wide screens */
-export function BlogTOCSidebar() {
+export function BlogTOCSidebar({ locale, className }: BlogTOCSidebarProps) {
   const items = useTOCItems();
-  const t = useTranslations({ note: "table of contents" });
-  const { shared, onShare } = useSharePost();
 
   if (items.length === 0) return null;
 
   return (
-    <aside
-      aria-label="Table of contents"
-      className="hidden w-52 shrink-0 self-start xl:sticky xl:top-20 xl:block xl:pt-8"
-    >
+    <aside aria-label="Table of contents" className={cn("w-52 shrink-0 self-start", className)}>
       <div className="flex max-h-[calc(100dvh-10rem)] flex-col rounded-2xl border bg-fd-card/70 p-3 text-sm shadow-sm backdrop-blur-sm">
-        <h2 className="flex items-center gap-1.5 px-1 text-sm text-fd-muted-foreground">
+        <h2 className="flex items-center gap-1.5 px-1 pb-1 text-sm text-fd-muted-foreground">
           <TextAlignStart className="size-4 shrink-0" />
-          {t("On this page")}
+          {locale === "zh" ? "目录" : "Contents"}
         </h2>
-        <TOCScrollArea className="min-h-0 flex-1">
-          <TOCItems>
-            {items.map((item) => (
-              <TOCItem key={item.url} item={item} />
-            ))}
-          </TOCItems>
-        </TOCScrollArea>
-        <button
-          type="button"
-          className="mt-1 inline-flex items-center gap-1.5 border-t px-1 pt-2 text-xs text-fd-muted-foreground transition-colors hover:text-fd-primary"
-          onClick={onShare}
-        >
-          <ShareIcon className="size-3.5 shrink-0" />
-          {shared ? "Copied" : "Share"}
-        </button>
+        <BlogTocPane />
+        <BlogShareButton locale={locale} className="mt-1" />
       </div>
     </aside>
   );

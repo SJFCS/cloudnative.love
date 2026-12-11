@@ -1,4 +1,11 @@
 import { z } from "zod";
+import {
+  articleNavPlacements,
+  articleNavTabs,
+  defaultArticleNavPlacement,
+  defaultArticleNavTab,
+  defaultRelatedLimit,
+} from "./blog-navigation-shared";
 import { type BrandThemeId, isBrandThemeId } from "./brand-themes";
 import { type DevThemeId, isDevThemeId } from "./dev-themes";
 import {
@@ -47,6 +54,20 @@ const pageFooterConfigSchema = z.object({
   gitInfo: z.boolean().default(true),
 });
 
+const blogArticleNavConfigSchema = z.object({
+  placement: z.enum(articleNavPlacements).default(defaultArticleNavPlacement),
+  defaultTab: z.enum(articleNavTabs).default(defaultArticleNavTab),
+  relatedLimit: z.number().int().min(0).max(6).default(defaultRelatedLimit),
+});
+
+const blogConfigSchema = z.object({
+  articleNav: blogArticleNavConfigSchema.default({
+    placement: defaultArticleNavPlacement,
+    defaultTab: defaultArticleNavTab,
+    relatedLimit: defaultRelatedLimit,
+  }),
+});
+
 const smoothScrollConfigSchema = z.object({
   mode: z
     .custom<ScrollModeId>((value) => typeof value === "string" && isScrollModeId(value), {
@@ -80,6 +101,13 @@ export const contentConfigSchema = z.object({
   }),
   pageFooter: pageFooterConfigSchema.default({
     gitInfo: true,
+  }),
+  blog: blogConfigSchema.default({
+    articleNav: {
+      placement: defaultArticleNavPlacement,
+      defaultTab: defaultArticleNavTab,
+      relatedLimit: defaultRelatedLimit,
+    },
   }),
   smoothScroll: smoothScrollConfigSchemaWithValidation.default({
     mode: defaultScrollMode,

@@ -18,7 +18,9 @@ import { createRelativeCard, getMDXComponents } from "@/components/mdx";
 import { PageGitInfo } from "@/components/page-git-info";
 import { ReadingStatsBadge } from "@/components/reading-stats";
 import { getBlogAuthorRegistry } from "@/lib/authors-config";
-import { findPost, getBlogUrl, getPosts } from "@/lib/blog";
+import { findPost, getBlogUrl } from "@/lib/blog";
+import { getBlogNavPosts, getRelatedPosts } from "@/lib/blog-navigation";
+import { resolveArticleNavPlacement } from "@/lib/blog-navigation-shared";
 import { getContentConfig } from "@/lib/content-config";
 import { readReadingStats } from "@/lib/reading-stats";
 import { blogSource } from "@/lib/source";
@@ -54,18 +56,30 @@ export async function generateMetadata({
 export default async function Page({ params }: PageProps<"/[lang]/blog/[slug]">) {
   const { lang, slug } = await params;
   const page = blogSource.getPage([slug], lang);
-  const found =
-    page && findPost(getPosts(blogSource.getPages(lang), getBlogAuthorRegistry()), page.url);
-  if (!page || !found) notFound();
+  if (!page) notFound();
+
+  const { pageFooter, blog } = getContentConfig();
+  const posts = await getBlogNavPosts(blogSource.getPages(lang), getBlogAuthorRegistry());
+  const found = findPost(posts, page.url);
+  if (!found) notFound();
 
   const { post, newer, older } = found;
   const { body: MDX, toc, _exports } = await page.data.load();
   const readingStats = readReadingStats(_exports.readingStats);
-  const { pageFooter } = getContentConfig();
+  const related = getRelatedPosts(posts, post.url, blog.articleNav.relatedLimit);
+  const articleNav = resolveArticleNavPlacement(page.data.article_nav, blog.articleNav.placement);
   const backLabel = lang === "zh" ? "返回博客" : "Back to Blog";
 
   return (
-    <BlogPage toc={page.data.hide_table_of_contents ? undefined : toc}>
+    <BlogPage
+      locale={lang}
+      toc={page.data.hide_table_of_contents ? undefined : toc}
+      posts={posts}
+      related={related}
+      currentUrl={post.url}
+      articleNav={articleNav}
+      articleNavDefaultTab={blog.articleNav.defaultTab}
+    >
       <BlogHeader>
         <BlogBackLink href={getBlogUrl([], lang)}>{backLabel}</BlogBackLink>
         <div className="flex w-full items-start justify-between gap-3">

@@ -3,6 +3,12 @@ export interface ReadingStats {
   minutes: number;
 }
 
+export function formatReadingWordCount(words: number, locale: string): string {
+  const chinese = locale === "zh";
+  const count = new Intl.NumberFormat(chinese ? "zh-CN" : "en-US").format(words);
+  return chinese ? `${count} 字` : `${count} ${words === 1 ? "word" : "words"}`;
+}
+
 export function readReadingStats(value: unknown): ReadingStats | null {
   if (typeof value !== "object" || value === null) return null;
 

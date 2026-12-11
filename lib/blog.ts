@@ -42,7 +42,10 @@ export interface BlogPost {
   authors: BlogAuthor[];
 }
 
-type BlogPage = Pick<Page<undefined, z.output<typeof blogPageSchema>>, "url" | "locale" | "data">;
+export type BlogPage = Pick<
+  Page<undefined, z.output<typeof blogPageSchema>>,
+  "url" | "locale" | "data"
+>;
 
 /** URL of blog routes, like `getBlogUrl(['tags'], locale)` for the tags page. */
 export const getBlogUrl = createGetUrl("/blog", i18n);
