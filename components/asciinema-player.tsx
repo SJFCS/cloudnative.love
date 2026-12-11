@@ -140,7 +140,7 @@ export function AsciinemaPlayer({
         className={cn("w-full [&_.ap-player]:rounded-none", status === "loading" && "min-h-48")}
       />
       {chapters && chapters.length > 0 && (
-        <figcaption className="border-t border-white/10 bg-white/[0.035]">
+        <figcaption className="border-t border-fd-border bg-fd-card text-fd-card-foreground">
           <button
             type="button"
             onClick={() => {
@@ -149,10 +149,10 @@ export function AsciinemaPlayer({
             }}
             aria-expanded={expanded}
             aria-controls={chaptersId}
-            className="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-xs font-medium text-white/60 transition-colors hover:text-white"
+            className="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-xs font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent/60 hover:text-fd-accent-foreground"
           >
             <span>
-              Commands <span className="text-white/35">{chapters.length}</span>
+              Commands <span className="text-fd-muted-foreground/70">{chapters.length}</span>
             </span>
             <ChevronDown
               aria-hidden="true"
@@ -171,22 +171,22 @@ export function AsciinemaPlayer({
                   key={`${chapter.time}-${chapter.command}-${chapter.label ?? ""}`}
                   onPointerEnter={() => setHoveredChapter(index)}
                   onPointerLeave={() => setHoveredChapter(null)}
-                  className="flex h-11 items-center gap-1 border-b border-white/10 last:border-b-0"
+                  className="flex h-11 items-center gap-1 border-b border-fd-border last:border-b-0"
                 >
                   <button
                     type="button"
                     onClick={() => jumpTo(chapter.time)}
                     disabled={status !== "ready"}
-                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md px-1 py-2 text-left text-xs text-white/75 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md px-1 py-2 text-left text-xs text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <span className="w-11 shrink-0 font-mono tabular-nums text-white/45">
+                    <span className="w-11 shrink-0 font-mono tabular-nums text-fd-muted-foreground">
                       {formatTime(chapter.time)}
                     </span>
-                    <code className="min-w-0 flex-1 truncate font-mono text-[0.95em] text-white/90">
+                    <code className="min-w-0 flex-1 truncate font-mono text-[0.95em] text-fd-foreground">
                       {chapter.command}
                     </code>
                     {chapter.label && (
-                      <span className="shrink-0 text-white/45">{chapter.label}</span>
+                      <span className="shrink-0 text-fd-muted-foreground">{chapter.label}</span>
                     )}
                   </button>
                   <CopyCommandButton command={chapter.command} />
@@ -230,7 +230,7 @@ function CopyCommandButton({ command }: { command: string }) {
       onClick={copyCommand}
       aria-label={label}
       title={label}
-      className="shrink-0 cursor-pointer rounded-md p-2 text-white/40 transition-colors hover:bg-white/10 hover:text-white"
+      className="shrink-0 cursor-pointer rounded-md p-2 text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
     >
       {copied ? (
         <Check aria-hidden="true" className="size-3.5" />
