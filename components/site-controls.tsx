@@ -160,7 +160,7 @@ const menuPopupClass =
 const menuItemClass =
   "flex min-h-9 w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-start outline-hidden transition-colors duration-100 data-highlighted:bg-fd-accent data-highlighted:text-fd-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0";
 
-function SiteSectionSwitch() {
+export function SiteSectionSwitch({ className }: { className?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const { locale } = useI18n();
@@ -289,7 +289,10 @@ function SiteSectionSwitch() {
   return (
     <nav
       aria-label={copy.label}
-      className="relative inline-grid h-8 w-[5.75rem] shrink-0 grid-cols-2 items-center overflow-hidden rounded-full border bg-fd-secondary/60 p-0.5 text-[0.6875rem] font-semibold tracking-wide text-fd-muted-foreground shadow-inner"
+      className={cn(
+        "relative inline-grid h-8 w-[5.75rem] shrink-0 grid-cols-2 items-center overflow-hidden rounded-full border bg-fd-secondary/60 p-0.5 text-[0.6875rem] font-semibold tracking-wide text-fd-muted-foreground shadow-inner",
+        className,
+      )}
     >
       {hasSelection && (
         <span
@@ -433,7 +436,7 @@ function SiteMoreMenu() {
 export function SiteControls({ className }: { className?: string }) {
   return (
     <div data-site-actions="" className={cn("inline-flex items-center gap-1", className)}>
-      <SiteSectionSwitch />
+      <SiteSectionSwitch className="max-md:hidden" />
       <ThemeCycleButton />
       <LanguageSwitchRoot className="size-7.5 p-1.5 text-fd-muted-foreground" />
       <GitHubLink />

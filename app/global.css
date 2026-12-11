@@ -100,6 +100,13 @@ html {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+html:active-view-transition-type(to-docs)::view-transition-group(site-search-sm),
+html:active-view-transition-type(to-blog)::view-transition-group(site-search-sm),
+html:active-view-transition-type(to-docs)::view-transition-group(site-search-full),
+html:active-view-transition-type(to-blog)::view-transition-group(site-search-full) {
+  animation: none;
+}
+
 html:active-view-transition-type(to-docs)::view-transition-image-pair(.morph),
 html:active-view-transition-type(to-blog)::view-transition-image-pair(.morph) {
   animation-name: site-chrome-morph;

@@ -4,6 +4,7 @@ import { useTranslations } from "@fuma-translate/react";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { Search } from "lucide-react";
 import { type ComponentProps, type ReactNode, ViewTransition } from "react";
+import { SiteSectionSwitch } from "../../../components/site-controls";
 import { type ButtonProps, buttonVariants } from "../../../components/ui/button";
 import { cn } from "../../../lib/cn";
 
@@ -17,6 +18,15 @@ function SearchTransition({ name, children }: { name: string; children: ReactNod
 
 export interface SearchTriggerProps extends Omit<ComponentProps<"button">, "color">, ButtonProps {
   hideIfDisabled?: boolean;
+}
+
+export function MobileSearchTrigger(props: SearchTriggerProps) {
+  return (
+    <>
+      <SiteSectionSwitch className="md:hidden" />
+      <SearchTrigger {...props} />
+    </>
+  );
 }
 
 export function SearchTrigger({
