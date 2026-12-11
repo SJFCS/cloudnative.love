@@ -81,16 +81,6 @@ const giscusConfigSchema = z
     reactionsEnabled: z.boolean().default(true),
     emitMetadata: z.boolean().default(false),
     inputPosition: z.enum(["top", "bottom"]).default("bottom"),
-    theme: z
-      .union([
-        z.literal("auto"),
-        z.object({
-          light: z.string().trim().min(1).default("light"),
-          dark: z.string().trim().min(1).default("dark"),
-        }),
-      ])
-      .default("auto"),
-    lang: z.string().trim().default(""),
     loading: z.enum(["lazy", "eager"]).default("lazy"),
   })
   .superRefine((config, context) => {
@@ -179,8 +169,6 @@ export const contentConfigSchema = z.object({
     reactionsEnabled: true,
     emitMetadata: false,
     inputPosition: "bottom",
-    theme: "auto",
-    lang: "",
     loading: "lazy",
   }),
   blog: blogConfigSchema.default({

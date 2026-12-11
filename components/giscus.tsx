@@ -25,14 +25,8 @@ export function GiscusComments({
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const themeReady = resolvedTheme === "light" || resolvedTheme === "dark";
-  const adaptive = config.theme === "auto";
-  const adaptiveTheme = useAdaptiveGiscusTheme(adaptive);
-  const theme =
-    config.theme === "auto"
-      ? (adaptiveTheme?.url ?? "")
-      : resolvedTheme === "dark"
-        ? config.theme.dark
-        : config.theme.light;
+  const adaptiveTheme = useAdaptiveGiscusTheme();
+  const theme = adaptiveTheme?.url ?? "";
   const label = locale === "zh" ? "评论" : "Comments";
 
   useEffect(() => {
@@ -45,7 +39,7 @@ export function GiscusComments({
       className={cn("not-prose mt-10 border-t pt-8", className)}
       data-giscus=""
     >
-      {mounted && themeReady && (!adaptive || adaptiveTheme) ? (
+      {mounted && themeReady && adaptiveTheme ? (
         <GiscusThread
           key={discussionKey}
           config={config}
@@ -60,12 +54,10 @@ export function GiscusComments({
   );
 }
 
-function useAdaptiveGiscusTheme(enabled: boolean) {
+function useAdaptiveGiscusTheme() {
   const [theme, setTheme] = useState<{ key: string; url: string } | null>(null);
 
   useEffect(() => {
-    if (!enabled) return;
-
     const root = document.documentElement;
     let frame: number | undefined;
 
@@ -92,7 +84,7 @@ function useAdaptiveGiscusTheme(enabled: boolean) {
       observer.disconnect();
       if (frame !== undefined) window.cancelAnimationFrame(frame);
     };
-  }, [enabled]);
+  }, []);
 
   return theme;
 }
@@ -111,7 +103,7 @@ function GiscusThread({
   const containerRef = useRef<HTMLDivElement>(null);
   const initialTheme = useRef(theme);
   const [ready, setReady] = useState(false);
-  const lang = config.lang || (locale === "zh" ? "zh-CN" : "en");
+  const lang = locale === "zh" ? "zh-CN" : "en";
 
   useEffect(() => {
     function handleMessage(event: MessageEvent) {

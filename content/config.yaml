@@ -65,36 +65,22 @@ giscus:
   category: Announcements
   categoryId: "DIC_kwDOIG1UNs4CRyF9"
   # Discussion mapping: pathname | url | title | og:title | specific | number.
-  # "specific" uses the locale-independent content slug passed by each page.
+  # "specific" uses the locale-independent content slug as data-term, so all
+  # translations of the same page share one discussion thread.
   mapping: specific
+  # Only applies to title and og:title mappings. It has no effect with
+  # "specific", which always matches the exact data-term.
   strict: false
+  # Show GitHub reactions (thumbs up, heart, etc.) below the comments.
   reactionsEnabled: true
+  # Send discussion metadata (comment and reaction counts) to the page via
+  # postMessage. Leave disabled unless the page consumes those messages.
   emitMetadata: false
   # Input box position: top | bottom.
   inputPosition: top
-  # auto reads the site's --color-fd-* tokens and generates a matching Giscus theme.
-  # Use { light, dark } to map each mode to a built-in theme name or a custom CSS theme URL.
-  # Built-in themes:
-  #   light, light_high_contrast, light_protanopia, light_tritanopia
-  #   dark, dark_high_contrast, dark_protanopia, dark_tritanopia, dark_dimmed
-  #   noborder_light, noborder_gray, noborder_dark
-  #   gruvbox, gruvbox_light, gruvbox_dark
-  #   catppuccin_latte, catppuccin_frappe, catppuccin_macchiato, catppuccin_mocha
-  #   cobalt, fro, purple_dark, transparent_dark
-  # Example pairs:
-  #   light: catppuccin_latte
-  #   dark: catppuccin_mocha
-  # Example pairs:
-  #   light: gruvbox_light
-  #   dark: gruvbox_dark
-  # Example pairs:
-  #   light: noborder_light
-  #   dark: noborder_dark
-  theme: auto
-  # Empty follows the page locale. Examples: en, zh-CN.
-  lang: ""
+  # Theme and language follow the site theme and page locale automatically.
   # lazy | eager.
-  loading: eager
+  loading: lazy
 
 # Blog article navigation.
 blog:
