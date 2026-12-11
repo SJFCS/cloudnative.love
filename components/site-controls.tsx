@@ -211,12 +211,28 @@ function SiteSectionSwitch() {
     };
   }, [pathname]);
 
-  function preventActiveNavigation(event: MouseEvent<HTMLAnchorElement>) {
+  function goToSectionRoot(event: MouseEvent<HTMLAnchorElement>, section: SiteSection) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
     }
 
     event.preventDefault();
+    const href = section === "docs" ? docsUrl : blogUrl;
+    const target = { href, scrollY: 0 };
+
+    writeSectionLocation(currentLocale, section, target);
+    writePendingRestore(target);
+
+    if (pathname === href && !window.location.search && !window.location.hash) {
+      window.scrollTo(0, 0);
+      clearPendingRestore();
+      return;
+    }
+
+    router.push(href, {
+      scroll: false,
+      transitionTypes: [section === "docs" ? "to-docs" : "to-blog"],
+    });
   }
 
   function switchSection(event: MouseEvent<HTMLAnchorElement>, section: SiteSection) {
@@ -264,13 +280,15 @@ function SiteSectionSwitch() {
         />
       )}
       <NextLink
-        href={sectionHrefs.docs}
+        href={docsActive ? docsUrl : sectionHrefs.docs}
         scroll={false}
         transitionTypes={["to-docs"]}
         aria-current={docsActive ? "page" : undefined}
         onClick={
           docsActive
-            ? preventActiveNavigation
+            ? (event) => {
+                goToSectionRoot(event, "docs");
+              }
             : (event) => {
                 switchSection(event, "docs");
               }
@@ -283,13 +301,15 @@ function SiteSectionSwitch() {
         {copy.docs}
       </NextLink>
       <NextLink
-        href={sectionHrefs.blog}
+        href={blogActive ? blogUrl : sectionHrefs.blog}
         scroll={false}
         transitionTypes={["to-blog"]}
         aria-current={blogActive ? "page" : undefined}
         onClick={
           blogActive
-            ? preventActiveNavigation
+            ? (event) => {
+                goToSectionRoot(event, "blog");
+              }
             : (event) => {
                 switchSection(event, "blog");
               }
