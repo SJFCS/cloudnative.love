@@ -211,11 +211,13 @@ npm install fumadocs-core fumadocs-ui
 
 ## 终端录屏
 
-`::terminal` 是 `AsciinemaPlayer` 的语法糖：方括号内是 `aria-label`，花括号内直接写播放器参数。编译时会自动解析 `.cast` 中的命令，并在播放器下方按行列出时间和命令；点击任意一行即可跳转到对应时间：
+`::terminal` 是 `AsciinemaPlayer` 的语法糖：方括号内是 `aria-label`，花括号内直接写播放器参数。编译时会自动解析 asciicast v2/v3 中的命令，并在播放器下方按行列出时间和命令；点击任意一行即可跳转到对应时间：
 
-::terminal[neofetch 终端录屏]{src=/casts/neofetch.cast fit=width theme=monokai}
+::terminal[neofetch 终端录屏]{src=/casts/demo.cast fit=width theme=monokai}
 
 `fit` 未指定时默认为 `width`；`autoPlay`、`loop` 等布尔参数和 `speed` 等数字参数会按播放器需要的类型转换。
+
+命令列表默认展开，使用 `collapsed` 可以默认收起；`maxLines` 控制最多显示几行，默认 `6` 行，超出后列表内部滚动。例如：`::terminal[演示]{src=/casts/demo.cast collapsed maxLines=3}`。
 
 把 `.cast` 文件放到 `public/casts/` 后，即可通过 `/casts/<文件名>.cast` 引用。静态导出时 `public/` 会原样复制到输出目录。组件支持 `autoPlay`、`loop`、`speed`、`poster`、`startAt`、`terminalFontSize` 等 `asciinema-player` 参数。
 

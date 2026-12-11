@@ -9,6 +9,10 @@ interface CastEvent {
   data: unknown;
 }
 
+interface CastHeader {
+  version?: number;
+}
+
 export function extractCastChapters(cast: string): CastChapter[] {
   const events = parseEvents(cast);
   const inputChapters = extractInputChapters(events);
@@ -20,13 +24,16 @@ function parseEvents(cast: string): CastEvent[] {
   const lines = cast.split(/\r?\n/);
   if (!lines[0]) return [];
 
+  let header: CastHeader;
+
   try {
-    JSON.parse(lines[0]);
+    header = JSON.parse(lines[0]) as CastHeader;
   } catch {
     return [];
   }
 
   const events: CastEvent[] = [];
+  let time = 0;
 
   for (const line of lines.slice(1)) {
     if (!line.trim()) continue;
@@ -39,7 +46,8 @@ function parseEvents(cast: string): CastEvent[] {
         typeof event[1] === "string" &&
         event.length >= 3
       ) {
-        events.push({ time: event[0], code: event[1], data: event[2] });
+        time = header.version === 3 ? time + event[0] : event[0];
+        events.push({ time, code: event[1], data: event[2] });
       }
     } catch {}
   }
@@ -80,22 +88,58 @@ function extractInputChapters(events: CastEvent[]): CastChapter[] {
 
 function extractOutputChapters(events: CastEvent[]): CastChapter[] {
   const chapters: CastChapter[] = [];
+  let line = "";
+  let lineTime = 0;
 
   for (const event of events) {
     if (event.code !== "o" || typeof event.data !== "string") continue;
 
-    for (const segment of stripAnsi(event.data).split(/[\r\n]+/)) {
-      const match = /^(.*?)([❯➜›»$#%>])\s+(.+)$/.exec(segment.trim());
-      if (!match) continue;
+    const text = stripAnsi(event.data).replace(/\r+\n/g, "\n");
 
-      const [, prefix, prompt, command] = match;
-      if (prompt === "%" && /^\d+$/.test(prefix.trim())) continue;
+    for (const character of text) {
+      if (character === "\n") {
+        addPromptChapter(chapters, lineTime, line);
+        line = "";
+        lineTime = event.time;
+        continue;
+      }
 
-      addChapter(chapters, event.time, command);
+      if (character === "\r") {
+        line = "";
+        lineTime = event.time;
+        continue;
+      }
+
+      if (character === "\b" || character === "\x7f") continue;
+      if (character < " ") continue;
+
+      if (!line) lineTime = event.time;
+      line += character;
+
+      if (line.length > 2000) {
+        line = "";
+        lineTime = event.time;
+      }
     }
   }
 
+  addPromptChapter(chapters, lineTime, line);
   return chapters;
+}
+
+function addPromptChapter(chapters: CastChapter[], time: number, value: string) {
+  const command = readPromptCommand(value);
+  if (command) addChapter(chapters, time, command);
+}
+
+function readPromptCommand(value: string) {
+  const line = value.trim();
+
+  const glyphMatch = /^(?:.*?)([❯➜›»])\s+(.+)$/.exec(line);
+  if (glyphMatch) return glyphMatch[2];
+
+  const shellMatch = /^(?:[\w.-]+@[\w.-]+:[^$#%>]*\s*)?([$#%>])\s+(.+)$/.exec(line);
+  return shellMatch?.[2];
 }
 
 function addChapter(chapters: CastChapter[], time: number, value: string) {

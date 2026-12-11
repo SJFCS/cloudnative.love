@@ -1,7 +1,8 @@
 "use client";
 
 import type { Options, Player, Source } from "asciinema-player";
-import { useEffect, useRef, useState } from "react";
+import { Check, ChevronDown, Copy } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
 export type AsciinemaPlayerProps = Omit<Options, "logger"> & {
@@ -9,6 +10,8 @@ export type AsciinemaPlayerProps = Omit<Options, "logger"> & {
   className?: string;
   "aria-label"?: string;
   chapters?: TerminalChapter[];
+  collapsed?: boolean;
+  maxLines?: number;
 };
 
 export interface TerminalChapter {
@@ -24,13 +27,20 @@ export function AsciinemaPlayer({
   className,
   "aria-label": ariaLabel = "Terminal recording",
   chapters,
+  collapsed = false,
+  maxLines = 6,
   ...options
 }: AsciinemaPlayerProps) {
   const containerRef = useRef<HTMLElement>(null);
   const playerRef = useRef<Player | null>(null);
+  const chaptersId = useId();
   const [status, setStatus] = useState<PlayerStatus>("loading");
+  const [expanded, setExpanded] = useState(!collapsed);
   const optionsKey = JSON.stringify(options);
   const chaptersKey = JSON.stringify(chapters);
+  const visibleLines = Math.max(1, Math.floor(maxLines));
+
+  useEffect(() => setExpanded(!collapsed), [collapsed]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -110,30 +120,55 @@ export function AsciinemaPlayer({
         className={cn("w-full [&_.ap-player]:rounded-none", status === "loading" && "min-h-48")}
       />
       {chapters && chapters.length > 0 && (
-        <figcaption className="border-t border-white/10 bg-white/[0.035] px-3">
-          <ol aria-label="Terminal commands" className="divide-y divide-white/10">
-            {chapters.map((chapter) => (
-              <li
-                key={`${chapter.time}-${chapter.command}-${chapter.label ?? ""}`}
-                className="py-1.5"
-              >
-                <button
-                  type="button"
-                  onClick={() => jumpTo(chapter.time)}
-                  disabled={status !== "ready"}
-                  className="flex w-full cursor-pointer items-center gap-3 rounded-md px-1 py-2 text-left text-xs text-white/75 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+        <figcaption className="border-t border-white/10 bg-white/[0.035]">
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            aria-expanded={expanded}
+            aria-controls={chaptersId}
+            className="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-xs font-medium text-white/60 transition-colors hover:text-white"
+          >
+            <span>
+              Commands <span className="text-white/35">{chapters.length}</span>
+            </span>
+            <ChevronDown
+              aria-hidden="true"
+              className={cn("size-3.5 transition-transform", !expanded && "-rotate-90")}
+            />
+          </button>
+          {expanded && (
+            <ol
+              id={chaptersId}
+              aria-label="Terminal commands"
+              className="overflow-y-auto px-3"
+              style={{ maxHeight: `calc(${visibleLines} * 2.75rem)` }}
+            >
+              {chapters.map((chapter) => (
+                <li
+                  key={`${chapter.time}-${chapter.command}-${chapter.label ?? ""}`}
+                  className="flex h-11 items-center gap-1 border-b border-white/10 last:border-b-0"
                 >
-                  <span className="w-11 shrink-0 font-mono tabular-nums text-white/45">
-                    {formatTime(chapter.time)}
-                  </span>
-                  <code className="min-w-0 flex-1 truncate font-mono text-[0.95em] text-white/90">
-                    {chapter.command}
-                  </code>
-                  {chapter.label && <span className="shrink-0 text-white/45">{chapter.label}</span>}
-                </button>
-              </li>
-            ))}
-          </ol>
+                  <button
+                    type="button"
+                    onClick={() => jumpTo(chapter.time)}
+                    disabled={status !== "ready"}
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md px-1 py-2 text-left text-xs text-white/75 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <span className="w-11 shrink-0 font-mono tabular-nums text-white/45">
+                      {formatTime(chapter.time)}
+                    </span>
+                    <code className="min-w-0 flex-1 truncate font-mono text-[0.95em] text-white/90">
+                      {chapter.command}
+                    </code>
+                    {chapter.label && (
+                      <span className="shrink-0 text-white/45">{chapter.label}</span>
+                    )}
+                  </button>
+                  <CopyCommandButton command={chapter.command} />
+                </li>
+              ))}
+            </ol>
+          )}
         </figcaption>
       )}
       {status === "error" && (
@@ -142,6 +177,42 @@ export function AsciinemaPlayer({
         </figcaption>
       )}
     </figure>
+  );
+}
+
+function CopyCommandButton({ command }: { command: string }) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+
+    const timer = window.setTimeout(() => setCopied(false), 1500);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  async function copyCommand() {
+    try {
+      await navigator.clipboard.writeText(command);
+      setCopied(true);
+    } catch {}
+  }
+
+  const label = copied ? "Copied" : "Copy command";
+
+  return (
+    <button
+      type="button"
+      onClick={copyCommand}
+      aria-label={label}
+      title={label}
+      className="shrink-0 cursor-pointer rounded-md p-2 text-white/40 transition-colors hover:bg-white/10 hover:text-white"
+    >
+      {copied ? (
+        <Check aria-hidden="true" className="size-3.5" />
+      ) : (
+        <Copy aria-hidden="true" className="size-3.5" />
+      )}
+    </button>
   );
 }
 
