@@ -1,5 +1,4 @@
 import Link from "fumadocs-core/link";
-import { createRelativeLink } from "fumadocs-ui/mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
@@ -18,7 +17,12 @@ import {
   BlogTitle,
 } from "@/components/blog";
 import { GiscusComments } from "@/components/giscus";
-import { createRelativeCard, getMDXComponents } from "@/components/mdx";
+import {
+  createRelativeCard,
+  createRelativeImage,
+  createRelativeLink,
+  getMDXComponents,
+} from "@/components/mdx";
 import { PageGitInfo } from "@/components/page-git-info";
 import { ReadingStatsBadge } from "@/components/reading-stats";
 import { getBlogAuthorRegistry } from "@/lib/authors-config";
@@ -178,8 +182,9 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
       <BlogBody>
         <MDX
           components={getMDXComponents({
-            a: createRelativeLink(blogSource, page),
-            Card: createRelativeCard(blogSource, page),
+            a: createRelativeLink(page),
+            img: createRelativeImage(page),
+            Card: createRelativeCard(page),
           })}
         />
       </BlogBody>

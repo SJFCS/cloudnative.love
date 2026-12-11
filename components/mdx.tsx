@@ -1,8 +1,7 @@
-import type { LoaderConfig, LoaderOutput } from "fumadocs-core/source";
 import { Card, type CardProps } from "fumadocs-ui/components/card";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
-import type { FC } from "react";
+import type { ComponentProps, FC } from "react";
 import { Accordion, Accordions } from "@/components/accordion";
 import { Callout, CalloutContainer, CalloutDescription, CalloutTitle } from "@/components/callout";
 import {
@@ -16,13 +15,31 @@ import { MarkdownPre } from "@/components/markdown-pre";
 import { Tab, Tabs, TabsList, TabsTrigger } from "@/components/tabs";
 import { TerminalPlayer } from "@/components/terminal-player";
 import { getContentConfig } from "@/lib/content-config";
+import { type ContentLinkPage, resolveContentHref } from "@/lib/content-links";
 
-export function createRelativeCard<C extends LoaderConfig>(
-  source: LoaderOutput<C>,
-  page: C["page"],
-): FC<CardProps> {
+export function createRelativeLink(page: ContentLinkPage): FC<ComponentProps<"a">> {
+  const LinkComponent = defaultMdxComponents.a;
+
   return ({ href, ...props }) => (
-    <Card {...props} href={href ? source.resolveHref(href, page) : href} />
+    <LinkComponent href={href ? resolveContentHref(page, href) : href} {...props} />
+  );
+}
+
+export function createRelativeImage(page: ContentLinkPage): FC<ComponentProps<"img">> {
+  const ImageComponent = defaultMdxComponents.img;
+
+  return ({ src, alt = "", ...props }) => (
+    <ImageComponent
+      src={typeof src === "string" ? resolveContentHref(page, src) : src}
+      alt={alt}
+      {...props}
+    />
+  );
+}
+
+export function createRelativeCard(page: ContentLinkPage): FC<CardProps> {
+  return ({ href, ...props }) => (
+    <Card {...props} href={href ? resolveContentHref(page, href) : href} />
   );
 }
 

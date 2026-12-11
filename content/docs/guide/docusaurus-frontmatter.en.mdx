@@ -18,6 +18,7 @@ These fields work on both documentation and blog pages.
 | `description`            | string or `auto`           | Active | Active | Summary; `auto` derives it from prose before the first `##`        |
 | `image`                  | string, image URL/path     | Active | Active | Top-level image: docs OpenGraph fallback; blog cover and OpenGraph |
 | `hide_table_of_contents` | boolean                    | Active | Active | Hides the TOC; docs also hides the mobile TOC popover              |
+| `slug`                   | string                     | Active | Active | Custom language-neutral URL; derived from the file path when unset |
 | `staticParams`           | `Record<string, string>[]` | Active | Active | Native Fumadocs dynamic-route parameters                           |
 
 `description` has three modes:
@@ -29,6 +30,25 @@ These fields work on both documentation and blog pages.
 | Any other string    | Used as written for the summary and metadata description |
 
 `auto` skips frontmatter, code fences, imports, JSX/HTML, and other non-prose blocks. `<!-- truncate -->` is a Docusaurus-only marker and is not recognized here.
+
+## slug field
+
+`slug` overrides the URL derived from the file path. It describes a language-neutral page path and must not contain locale markers such as `/en` or `.en`; the language prefix is added automatically from the page locale.
+
+| File and configuration                    | Chinese URL                | English URL                   |
+| ----------------------------------------- | -------------------------- | ----------------------------- |
+| `guide/custom.mdx`                        | `/docs/guide/custom/`      | `/en/docs/guide/custom/`      |
+| Both files use `slug: custom-path`        | `/docs/custom-path/`       | `/en/docs/custom-path/`       |
+| Both files use `slug: /guide/custom-path` | `/docs/guide/custom-path/` | `/en/docs/guide/custom-path/` |
+
+Rules:
+
+- When omitted, the slug is derived from the file path relative to the content root, without `.md`/`.mdx`.
+- `readme.mdx` remains a folder index page; `index.mdx` uses Fumadocs' native index behavior.
+- A leading `/` is optional and stripped.
+- A slug cannot contain a `.md`/`.mdx` extension or a `.`, `..`, `?`, or `#` path segment.
+- Docs slugs can contain multiple path segments. Blog uses a single-segment route, so blog slugs must contain exactly one segment.
+- Use the same slug for the Chinese and English versions; otherwise language switching cannot find the matching page.
 
 ## Docs fields
 
@@ -125,6 +145,6 @@ The project still supports Fumadocs-native folder-level `meta.json`. It and `fol
 
 The following common Docusaurus fields are not implemented and are stripped by the current schema:
 
-`slug`, `draft`, `unlisted`, `image_alt`, `keywords`, `toc_min_heading_level`, `toc_max_heading_level`, `hide_title`, `pagination_label`, `pagination_next`, `pagination_prev`, `sidebar_class_name`, `sidebar_custom_props`, `last_update`, and `custom_edit_url`.
+`draft`, `unlisted`, `image_alt`, `keywords`, `toc_min_heading_level`, `toc_max_heading_level`, `hide_title`, `pagination_label`, `pagination_next`, `pagination_prev`, `sidebar_class_name`, `sidebar_custom_props`, `last_update`, and `custom_edit_url`.
 
-Supporting `slug`, `draft`, or `unlisted` would require schema changes, loader filtering, and routing behavior before those fields can be used in content.
+Supporting `draft` or `unlisted` would require schema changes, loader filtering, and routing behavior before those fields can be used in content.

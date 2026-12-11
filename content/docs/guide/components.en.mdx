@@ -214,7 +214,7 @@ the copy-anchor button.
 Click the image to open the lightbox. Use the controls or a trackpad to zoom:
 
 <ImageZoom
-  src={"../../og/docs/guide/components/image.png"}
+  src={"/en/og/docs/guide/components/image.png"}
   alt="OG image for the MDX components page"
   width={1200}
   height={630}
@@ -278,7 +278,7 @@ Place `.cast` files in `public/casts/` and reference them as `/casts/<filename>.
 The blog header components can also be composed directly in MDX:
 
 <BlogHeader>
-  <BlogBackLink href="../../blog">Back to Blog</BlogBackLink>
+  <BlogBackLink {...{ href: "/en/blog/" }}>Back to Blog</BlogBackLink>
   <BlogTitle>Composing blog components in MDX</BlogTitle>
   <BlogDescription>
     {"Render an article title, author, tags, and publication date with the same components."}
@@ -334,9 +334,9 @@ article content.
 pages. They can also be rendered directly:
 
 <div className="flex flex-wrap gap-2 not-prose">
-  <MarkdownCopyButton markdownUrl="/en/docs/guide/components.md" />
+  <MarkdownCopyButton markdownUrl="/llms.mdx/en/docs/guide/components.md" />
   <ViewOptionsPopover
-    markdownUrl="/en/docs/guide/components.md"
+    markdownUrl="/llms.mdx/en/docs/guide/components.md"
     githubUrl="https://github.com/SJFCS/cloudnative.love/blob/main/content/docs/guide/components.en.mdx"
   />
 </div>

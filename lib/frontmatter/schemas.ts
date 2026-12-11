@@ -17,6 +17,7 @@ export type FolderPageData = z.output<typeof folderPageSchema>;
 const commonPageSchema = pageSchema.extend({
   image: z.string().optional(),
   hide_table_of_contents: z.boolean().optional(),
+  slug: z.string().trim().min(1).optional(),
 });
 
 export const docsPageSchema = commonPageSchema.extend({

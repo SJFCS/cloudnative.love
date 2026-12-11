@@ -75,6 +75,64 @@ search locales and tag data, and internal `href`/`src` targets. The workflow is 
 - Search downloads `/api/search.json` and filters it in the browser.
 - Markdown copies and `llms.txt` links use `/llms.mdx/...`, not request-time rewrites.
 
+Relative Markdown links and images are resolved from the source file path (`./` or
+`../`). Targets under `content/docs` or `content/blog` resolve through the page's
+locale-neutral `slugs`, so translations can copy the same link and still receive
+`/docs/...` or `/en/docs/...`. Targets under `public/` resolve to site-root asset
+URLs. Query strings and fragments are preserved.
+
+Link rules:
+
+- Point content links at real page files, for example `../docs/guide/readme.mdx`.
+  Directory-only targets such as `../docs/guide` are not resolved.
+- A relative target inside a content collection that is not a registered page fails
+  the build, as does a missing `public/` asset.
+- Relative targets outside `content/` and `public/` are passed through unchanged.
+- Content page links are language-agnostic and safe to copy across translations.
+  `public/` assets and MDX `ref` attributes resolve on the real filesystem, so each
+  translation must use a `../` depth matching its own file location.
+
+All documentation content belongs under `content/docs`. Organize sections as nested
+directories such as `content/docs/notes` or
+`content/docs/tutorials`; do not create sibling top-level docs collections. Blog content stays
+under `content/blog`.
+
+## i18n layout
+
+`lib/i18n.ts` configures `defaultLanguage: "zh"` and `parser: "dot"`:
+
+- Chinese (default) files live next to their translations: `guide/page.mdx` and
+  `guide/page.en.mdx`; navigation uses `meta.json` and `meta.en.json`.
+- Public URLs are `/docs` and `/blog` for Chinese and `/en/docs` and `/en/blog` for
+  other languages. The default locale has no prefix.
+
+Switching `parser` to `"dir"` changes the file layout (`en/guide/page.mdx` and
+`en/guide/meta.json`) and requires moving all content and meta files. Route params,
+search, sitemap and page trees are layout-independent, but link resolution currently
+uses real file paths: the same `../docs/...` link can no longer be copied verbatim
+across languages because translated files sit one directory deeper. Dir mode needs
+per-locale link depths, or the resolver must be reworked to match locale-neutral
+virtual paths instead of `absolutePath`.
+
+## Frontmatter slug
+
+`slug` is an optional, language-neutral frontmatter field. It overrides the URL
+derived from the file path; the locale prefix is added from the page language.
+
+- Leading slashes are stripped: `slug: /guide/custom` becomes `guide/custom`.
+- Segments cannot be `.`, `..`, or empty, and cannot contain `\`, `?`, or `#`, or a
+  `.md`/`.mdx` extension.
+- Docs slugs may contain multiple segments. Blog routes have one segment, so blog
+  slugs must contain exactly one segment.
+- Use the same slug on every translation of a page so language switching can find
+  the matching page.
+- Write literal, unencoded text: spaces become `%20`. Input that already contains
+  percent sequences is encoded again, so `a%20b` becomes `a%2520b`.
+
+When `slug` is unset, the slug is derived from the file path relative to the
+collection root without the `.md`/`.mdx` extension. Docs also strip a trailing
+`readme` segment so folder index pages map to the folder URL.
+
 The static output requires a host that serves `out/` and uses `index.html` for
 trailing-slash paths. Configure `404.html` at the hosting layer. Legacy `/zh/*`
 and `/docs/*.md` URLs are intentionally unsupported and require no redirects or
@@ -101,6 +159,8 @@ rewrites; they should return 404.
 In the project, you can see:
 
 - `lib/source.ts`: Code for content source adapter, [`loader()`](https://fumadocs.dev/docs/headless/source-api) provides the interface to access your content.
+- `lib/content-links.ts`: Resolves relative Markdown links and images to page URLs or `public/` assets.
+- `lib/frontmatter/slug.ts`: Parses and validates the language-neutral frontmatter `slug`.
 - `lib/layout.shared.tsx`: Shared options for layouts, optional but preferred to keep.
 
 | Route                          | Description                                 |

@@ -202,7 +202,7 @@ npm install fumadocs-core fumadocs-ui
 点击图片可以打开灯箱，滚轮或按钮用于缩放：
 
 <ImageZoom
-  src={"../../og/docs/guide/components/image.png"}
+  src={"/og/docs/guide/components/image.png"}
   alt="MDX 组件文档的 OG 图片"
   width={1200}
   height={630}
@@ -265,7 +265,7 @@ terminal:
 博客页面的头部组件也可以直接在 MDX 中组合使用：
 
 <BlogHeader>
-  <BlogBackLink href="../../blog">返回博客</BlogBackLink>
+  <BlogBackLink {...{ href: "/blog/" }}>返回博客</BlogBackLink>
   <BlogTitle>在 MDX 中组合博客组件</BlogTitle>
   <BlogDescription>{"用同一套组件渲染文章标题、作者、标签和发布日期。"}</BlogDescription>
   <BlogAuthors
@@ -317,9 +317,9 @@ giscus:
 `MarkdownCopyButton` 和 `ViewOptionsPopover` 已用于文档页的标题下方。这里也可以直接渲染：
 
 <div className="flex flex-wrap gap-2 not-prose">
-  <MarkdownCopyButton markdownUrl="/docs/guide/components.md" />
+  <MarkdownCopyButton markdownUrl="/llms.mdx/docs/guide/components.md" />
   <ViewOptionsPopover
-    markdownUrl="/docs/guide/components.md"
+    markdownUrl="/llms.mdx/docs/guide/components.md"
     githubUrl="https://github.com/SJFCS/cloudnative.love/blob/main/content/docs/guide/components.mdx"
   />
 </div>

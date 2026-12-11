@@ -9,6 +9,7 @@ import { README_INDEX } from "./folder-index";
 import { folderMetaPlugin } from "./folder-meta";
 import { autoDescriptionPlugin, sidebarLabelPlugin } from "./frontmatter/plugins";
 import { blogPageSchema, docsPageSchema } from "./frontmatter/schemas";
+import { parseContentSlug } from "./frontmatter/slug";
 import { resolveIconifyIcon } from "./iconify";
 import { docsRoute } from "./shared";
 
@@ -35,7 +36,10 @@ export const source = loader({
   i18n,
   icon: resolveIconifyIcon,
   plugins: [autoDescriptionPlugin, sidebarLabelPlugin, folderMetaPlugin],
-  slugs(_file, next) {
+  slugs(file, next) {
+    const customSlugs = parseContentSlug((file.data as { slug?: unknown }).slug);
+    if (customSlugs) return customSlugs;
+
     const slugs = next();
     if (slugs.at(-1)?.toLowerCase() === README_INDEX) slugs.pop();
     return slugs;
@@ -127,7 +131,20 @@ export const blogSource = loader({
   source: blog.toFumadocsSource(),
   i18n,
   plugins: [autoDescriptionPlugin],
+  slugs(file, next) {
+    const customSlugs = parseContentSlug((file.data as { slug?: unknown }).slug);
+    const slugs = customSlugs ?? next();
+    if (slugs.length !== 1) {
+      throw new Error(`Blog slug "${slugs.join("/")}" must contain exactly one segment.`);
+    }
+    return slugs;
+  },
 });
+
+export const contentCollections = [
+  { name: "docs", dir: "content/docs", source },
+  { name: "blog", dir: "content/blog", source: blogSource },
+] as const;
 
 export const docsLlms = llms(source, {
   renderPage: async (page) => `# ${page.data.title} (${page.url})

@@ -18,6 +18,7 @@ sidebar_position: 2
 | `description`            | string 或 `auto`           | 生效 | 生效 | 摘要；`auto` 自动取第一个 `##` 前的正文                         |
 | `image`                  | string，图片 URL 或路径    | 生效 | 生效 | 顶层图片：文档用于 OpenGraph fallback，博客用于封面和 OpenGraph |
 | `hide_table_of_contents` | boolean                    | 生效 | 生效 | 关闭目录；文档同时关闭桌面目录和移动端弹层                      |
+| `slug`                   | string                     | 生效 | 生效 | 自定义语言无关的 URL；省略时由文件路径生成                      |
 | `staticParams`           | `Record<string, string>[]` | 生效 | 生效 | Fumadocs 动态路由参数；按原生规则使用                           |
 
 `description` 的三种状态：
@@ -29,6 +30,25 @@ sidebar_position: 2
 | 其他字符串          | 原样作为摘要和 metadata description           |
 
 `auto` 会跳过 frontmatter、代码块、import、JSX/HTML 等非正文内容。`<!-- truncate -->` 是 Docusaurus 的摘要标记，本项目不会识别。
+
+## slug 字段
+
+`slug` 覆盖由文件路径生成的 URL。它描述语言无关的页面路径，不包含 `/en` 或 `.en` 等语言标记；语言前缀由页面语言自动添加。
+
+| 文件与配置                                  | 中文地址                   | 英文地址                      |
+| ------------------------------------------- | -------------------------- | ----------------------------- |
+| `guide/custom.mdx`                          | `/docs/guide/custom/`      | `/en/docs/guide/custom/`      |
+| 中英文文件都设置 `slug: custom-path`        | `/docs/custom-path/`       | `/en/docs/custom-path/`       |
+| 中英文文件都设置 `slug: /guide/custom-path` | `/docs/guide/custom-path/` | `/en/docs/guide/custom-path/` |
+
+规则：
+
+- 省略 `slug` 时，默认使用相对内容根目录的文件路径，并自动去掉 `.md`/`.mdx`。
+- `readme.mdx` 仍作为目录索引页；`index.mdx` 由 Fumadocs 原生处理。
+- 前导 `/` 可有可无，都会被去掉。
+- `slug` 不能包含 `.md`/`.mdx` 扩展名，也不能包含 `.`、`..`、`?` 或 `#` 路径段。
+- 文档 `slug` 可以包含多段路径；博客当前是单段路由，因此博客 `slug` 只能有一段。
+- 同一页面的中英文译文应使用相同 `slug`，否则语言切换会查找不到对应页面。
 
 ## 文档字段
 
@@ -125,6 +145,6 @@ sidebar_position: 2
 
 以下常见 Docusaurus 字段当前没有实现，写入后会被 schema 剥离：
 
-`slug`、`draft`、`unlisted`、`image_alt`、`keywords`、`toc_min_heading_level`、`toc_max_heading_level`、`hide_title`、`pagination_label`、`pagination_next`、`pagination_prev`、`sidebar_class_name`、`sidebar_custom_props`、`last_update`、`custom_edit_url`。
+`draft`、`unlisted`、`image_alt`、`keywords`、`toc_min_heading_level`、`toc_max_heading_level`、`hide_title`、`pagination_label`、`pagination_next`、`pagination_prev`、`sidebar_class_name`、`sidebar_custom_props`、`last_update`、`custom_edit_url`。
 
-其中 `slug`、`draft` 和 `unlisted` 如果需要用于迁移，应单独补齐 schema、loader 过滤和路由行为后再写入内容。
+其中 `draft` 和 `unlisted` 如果需要用于迁移，应单独补齐 schema、loader 过滤和路由行为后再写入内容。

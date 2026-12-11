@@ -22,6 +22,10 @@ import { File, Files, Folder } from "fumadocs-ui/components/files";
   </Folder>
 </Files>
 
+所有文档型内容统一放在 `content/docs` 下。需要新增 notes、tutorials 等分区时，作为
+`content/docs` 的子目录组织；不要创建 `content/notes` 这类平级目录。
+博客内容仍单独放在 `content/blog`。
+
 文件对应关系：
 
 - `readme.mdx` 是中文页面，`readme.en.mdx` 是对应的英文页面。
@@ -41,7 +45,7 @@ export const i18n = defineI18n({
 
 默认语言为中文，因此公开路由如下：
 
-本站将 `readme` 作为目录索引页。`lib/source/docs.ts` 中的自定义 `slugs` 会去掉路径末尾的
+本站将 `readme` 作为目录索引页。`lib/source.ts` 中的自定义 `slugs` 会去掉路径末尾的
 `readme`，并在目录的 `meta.json` 中通过 `pagesIndex` 声明索引页。
 
 | 内容文件                | 公开地址                  |
@@ -57,6 +61,29 @@ export const i18n = defineI18n({
 2. 在同一目录创建同名英文文件，并在扩展名前加入 `.en`。
 3. 分别更新 `meta.json` 和 `meta.en.json`。
 4. 运行类型检查和构建。
+
+## 译文中的相对链接
+
+Markdown 链接可以直接写源文件的相对路径。解析器会先找到目标页面的逻辑路径，再按当前页面语言
+选择对应译文，因此翻译人员可以原样复制链接：
+
+```md
+[Frontmatter 字段与作用域](./docusaurus-frontmatter.mdx)
+```
+
+中文页面得到 `/docs/guide/docusaurus-frontmatter/`，英文页面得到
+`/en/docs/guide/docusaurus-frontmatter/`。链接写成 `docusaurus-frontmatter.en.mdx` 也可以，
+不需要为了语言切换逐条修改。
+
+解析不依赖 `dot` 后缀本身，而是使用 Fumadocs 提供的语言无关页面路径。`parser` 仍决定
+译文文件如何组织；以后新增语言时，链接解析规则不需要修改。
+
+`public` 下的资源使用同一套相对路径解析，例如
+`../../../public/brand/cloudnative-love-mark.svg` 会转换为
+`/brand/cloudnative-love-mark.svg`。
+
+公共资源也可以直接作为 Markdown 链接使用：
+[CloudNative Love 标志](../../../public/brand/cloudnative-love-mark.svg)。
 
 ## 回退行为
 

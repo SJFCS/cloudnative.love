@@ -1,8 +1,12 @@
-import { createRelativeLink } from "fumadocs-ui/mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GiscusComments } from "@/components/giscus";
-import { createRelativeCard, getMDXComponents } from "@/components/mdx";
+import {
+  createRelativeCard,
+  createRelativeImage,
+  createRelativeLink,
+  getMDXComponents,
+} from "@/components/mdx";
 import { PageGitInfo } from "@/components/page-git-info";
 import { ReadingStatsBadge } from "@/components/reading-stats";
 import {
@@ -69,8 +73,9 @@ export async function DocsPageView({ lang, slug }: { lang: string; slug?: string
       <DocsBody>
         <MDX
           components={getMDXComponents({
-            a: createRelativeLink(source, page),
-            Card: createRelativeCard(source, page),
+            a: createRelativeLink(page),
+            img: createRelativeImage(page),
+            Card: createRelativeCard(page),
           })}
         />
       </DocsBody>
