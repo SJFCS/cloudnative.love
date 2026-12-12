@@ -3,16 +3,17 @@ import { Dialog } from "@base-ui/react/dialog";
 import { useTranslations } from "@fuma-translate/react";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { Search } from "lucide-react";
-import { type ComponentProps, type ReactNode, ViewTransition } from "react";
-import { SiteSectionSwitch } from "../../../components/site-controls";
+import type { ComponentProps, ReactNode } from "react";
+import { SiteSectionSwitch } from "../../../components/site-section-switch";
+import { SiteViewTransition } from "../../../components/site-view-transition";
 import { type ButtonProps, buttonVariants } from "../../../components/ui/button";
 import { cn } from "../../../lib/cn";
 
 function SearchTransition({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <ViewTransition name={name} share="morph" default="none">
+    <SiteViewTransition name={name} share="morph" default="none">
       {children}
-    </ViewTransition>
+    </SiteViewTransition>
   );
 }
 

@@ -8,6 +8,34 @@ html {
   scrollbar-gutter: stable;
 }
 
+:root {
+  --site-content-width: 1440px;
+  --site-blog-reading-width: 900px;
+  --site-docs-page-width: 760px;
+  --site-docs-full-width: 1200px;
+  --site-panel-enter-offset: 1.5rem;
+  --site-motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --site-motion-quick: 260ms;
+  --site-motion-panel: 360ms;
+  --site-motion-enter: 380ms;
+  --site-motion-morph: 560ms;
+  --site-motion-switch: 700ms;
+  --site-motion-content-out: 180ms;
+  --site-motion-sidebar-in: 420ms;
+  --site-motion-sidebar-out: 320ms;
+  --site-motion-stagger: 60ms;
+}
+
+[data-site-page="content"] {
+  width: min(100%, var(--site-content-width));
+  margin-inline: auto;
+}
+
+[data-site-page="full"] {
+  width: 100%;
+  margin-inline: 0;
+}
+
 @layer base {
   * {
     scrollbar-width: thin;
@@ -46,11 +74,11 @@ html {
 }
 
 .blog-tab-panel[data-direction="forward"] {
-  animation: blog-tab-panel-forward 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: blog-tab-panel-forward var(--site-motion-quick) var(--site-motion-ease-out) both;
 }
 
 .blog-tab-panel[data-direction="backward"] {
-  animation: blog-tab-panel-backward 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: blog-tab-panel-backward var(--site-motion-quick) var(--site-motion-ease-out) both;
 }
 
 figure[data-command-hover="true"] div.ap-player div.ap-control-bar {
@@ -138,106 +166,89 @@ figure[data-command-hover="true"] .ap-marker-container[data-command-active="true
   animation: brand-wordmark-flow 7s ease-in-out infinite;
 }
 
-.site-switch-indicator {
-  animation: site-switch-edge 7.8s ease-in-out infinite;
-}
-
 .site-switch-indicator[data-flow="from-blog"] {
-  animation:
-    site-switch-flow-to-docs 700ms cubic-bezier(0.22, 1, 0.36, 1) both,
-    site-switch-edge 7.8s ease-in-out infinite;
+  animation: site-switch-flow-to-docs var(--site-motion-switch) var(--site-motion-ease-out) both;
 }
 
 .site-switch-indicator[data-flow="from-docs"] {
-  animation:
-    site-switch-flow-to-blog 700ms cubic-bezier(0.22, 1, 0.36, 1) both,
-    site-switch-edge 7.8s ease-in-out infinite;
+  animation: site-switch-flow-to-blog var(--site-motion-switch) var(--site-motion-ease-out) both;
+}
+
+.site-switch-indicator[data-flow] {
+  transition: none;
 }
 
 ::view-transition-group(.morph) {
-  animation-duration: 560ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-duration: var(--site-motion-morph);
+  animation-timing-function: var(--site-motion-ease-out);
 }
 
-html:active-view-transition-type(to-docs) #nd-subnav [data-mobile-menu],
-html:active-view-transition-type(to-blog) #nd-subnav [data-mobile-menu],
-html:active-view-transition-type(to-docs) #nd-nav div.ms-auto > button:last-child,
-html:active-view-transition-type(to-blog) #nd-nav div.ms-auto > button:last-child {
-  view-transition-name: site-mobile-menu;
-  view-transition-class: morph;
-}
+@media (min-width: 768px) {
+  html:active-view-transition-type(to-docs) [data-site-actions],
+  html:active-view-transition-type(to-blog) [data-site-actions],
+  html:active-view-transition-type(to-home) [data-site-actions] {
+    view-transition-name: site-actions;
+  }
 
-html:active-view-transition-type(to-docs)::view-transition-image-pair(.morph),
-html:active-view-transition-type(to-blog)::view-transition-image-pair(.morph) {
-  animation-name: site-chrome-morph;
-  animation-duration: 560ms;
-}
-
-@keyframes site-chrome-morph {
-  35% {
-    filter: blur(1.2px);
+  html:active-view-transition-type(to-docs) [data-site-panel],
+  html:active-view-transition-type(to-blog) [data-site-panel],
+  html:active-view-transition-type(to-home) [data-site-panel] {
+    view-transition-name: site-panel;
   }
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
+::view-transition-group(site-panel) {
+  z-index: 0;
+  animation-duration: var(--site-motion-panel);
+  animation-timing-function: var(--site-motion-ease-out);
+}
+
+@media (max-width: 767px) {
+  html[data-site-mobile-panel-enter] [data-site-panel] {
+    animation: site-mobile-panel-in var(--site-motion-enter) var(--site-motion-ease-out) both;
+  }
+
+  html[data-site-mobile-panel-enter] [data-site-mobile-panel]:not([data-site-panel]) {
+    animation: site-mobile-toc-in var(--site-motion-enter) var(--site-motion-ease-out) both;
+  }
+}
+
+@keyframes site-mobile-panel-in {
+  from {
+    opacity: 0.65;
+    translate: 0 var(--site-panel-enter-offset);
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes site-mobile-toc-in {
+  from {
+    translate: 0 var(--site-panel-enter-offset);
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+::view-transition-group(site-actions) {
+  z-index: 1;
+  animation-duration: var(--site-motion-panel);
+  animation-timing-function: var(--site-motion-ease-out);
+}
+
+::view-transition-old(site-actions) {
   animation: none;
+  opacity: 0;
 }
 
-html:active-view-transition-type(to-docs)::view-transition-old(root),
-html:active-view-transition-type(to-blog)::view-transition-old(root) {
-  animation: site-content-out 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-html:active-view-transition-type(to-docs)::view-transition-new(root),
-html:active-view-transition-type(to-blog)::view-transition-new(root) {
-  animation: site-content-in 260ms 60ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html:active-view-transition-type(to-docs) #nd-sidebar {
-    animation: site-sidebar-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-}
-
-@keyframes site-sidebar-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes site-content-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes site-content-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes site-switch-edge {
-  0%,
-  100% {
-    border-radius: 999px;
-  }
-  25% {
-    border-radius: 14px 10px 12px 11px;
-  }
-  50% {
-    border-radius: 10px 13px 11px 14px;
-  }
-  75% {
-    border-radius: 12px 14px 10px 13px;
-  }
+::view-transition-new(site-actions) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @keyframes site-switch-flow-to-docs {
@@ -258,14 +269,117 @@ html:active-view-transition-type(to-blog)::view-transition-new(root) {
   }
 }
 
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  pointer-events: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+html:active-view-transition-type(to-docs) #nd-subnav [data-mobile-menu],
+html:active-view-transition-type(to-blog) #nd-subnav [data-mobile-menu],
+html:active-view-transition-type(to-docs) #nd-nav div.ms-auto > button:last-child,
+html:active-view-transition-type(to-blog) #nd-nav div.ms-auto > button:last-child {
+  view-transition-name: site-mobile-menu;
+  view-transition-class: morph;
+}
+
+html:active-view-transition-type(to-docs)::view-transition-image-pair(.morph),
+html:active-view-transition-type(to-blog)::view-transition-image-pair(.morph) {
+  animation-name: site-chrome-morph;
+  animation-duration: var(--site-motion-morph);
+}
+
+@keyframes site-chrome-morph {
+  35% {
+    filter: blur(1.2px);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+html:active-view-transition-type(to-docs)::view-transition-old(root),
+html:active-view-transition-type(to-blog)::view-transition-old(root),
+html:active-view-transition-type(to-home)::view-transition-old(root) {
+  animation: site-content-out var(--site-motion-content-out) var(--site-motion-ease-out) both;
+}
+
+html:active-view-transition-type(to-docs)::view-transition-new(root),
+html:active-view-transition-type(to-blog)::view-transition-new(root),
+html:active-view-transition-type(to-home)::view-transition-new(root) {
+  animation: site-content-in var(--site-motion-quick) var(--site-motion-stagger)
+    var(--site-motion-ease-out) both;
+}
+
+@media (min-width: 768px) {
+  html:active-view-transition-type(to-docs) #nd-sidebar,
+  html:active-view-transition-type(to-blog) #nd-sidebar,
+  html:active-view-transition-type(to-home) #nd-sidebar {
+    view-transition-name: site-sidebar;
+  }
+}
+
+html:active-view-transition-type(to-docs)::view-transition-new(site-sidebar) {
+  animation: site-sidebar-in var(--site-motion-sidebar-in) var(--site-motion-ease-out) both;
+}
+
+html:active-view-transition-type(to-blog)::view-transition-old(site-sidebar),
+html:active-view-transition-type(to-home)::view-transition-old(site-sidebar) {
+  animation: site-sidebar-out var(--site-motion-sidebar-out) var(--site-motion-ease-out) both;
+}
+
+@keyframes site-sidebar-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes site-sidebar-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes site-content-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes site-content-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brand-wordmark {
     animation: none;
     background-position: 50% 50%;
   }
 
-  .site-switch-indicator,
   .site-switch-indicator[data-flow] {
+    animation: none;
+  }
+
+  html[data-site-mobile-panel-enter] [data-site-panel],
+  html[data-site-mobile-panel-enter] [data-site-mobile-panel]:not([data-site-panel]) {
     animation: none;
   }
 
@@ -286,11 +400,4 @@ html:active-view-transition-type(to-blog)::view-transition-new(root) {
 
 :root:not([data-theme-choice]) .theme-cycle-icon-system {
   display: inline-flex;
-}
-
-html > body[data-scroll-locked] {
-  /* biome-ignore lint/complexity/noImportantStyles: react-remove-scroll-bar injects margin-right with !important */
-  margin-right: 0px !important;
-  /* biome-ignore lint/complexity/noImportantStyles: override react-remove-scroll-bar's scroll-lock variable */
-  --removed-body-scroll-bar-size: 0px !important;
 }

@@ -1,7 +1,7 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { parseCodeBlockAttributes } from "fumadocs-core/mdx-plugins";
-import { getContentConfig, getContentConfigPath } from "../content-config-node";
+import { getContentConfigFromDisk, getContentConfigPath } from "../content-config-node";
 
 interface MdastNode {
   type: string;
@@ -59,7 +59,7 @@ export function remarkFileExplorer() {
     file.data?._compiler?.addDependency?.(getContentConfigPath());
 
     if (isParent(tree)) {
-      await transformChildren(tree, file, getContentConfig().fileExplorer.sidebarOpen);
+      await transformChildren(tree, file, getContentConfigFromDisk().fileExplorer.sidebarOpen);
     }
   };
 }

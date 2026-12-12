@@ -9,7 +9,8 @@ export function getContentConfigPath() {
   return join(process.cwd(), "content/config.yaml");
 }
 
-export function getContentConfig(): ContentConfig {
+/** Read content/config.yaml directly for loader plugins and the development API. */
+export function getContentConfigFromDisk(): ContentConfig {
   if (productionCache) return productionCache;
 
   const file = getContentConfigPath();

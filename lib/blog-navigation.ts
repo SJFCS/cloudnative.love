@@ -1,6 +1,6 @@
 import type { BlogAuthorRegistry } from "./authors";
 import type { BlogPage, BlogPost } from "./blog";
-import { getPosts } from "./blog";
+import { compareChronological, getPosts } from "./blog";
 import { pickRandomRelatedPosts } from "./blog-navigation-shared";
 import { readReadingStats } from "./reading-stats";
 
@@ -50,6 +50,58 @@ export async function getBlogNavPosts(
   });
 }
 
+const navPostsCache = new Map<string, Promise<BlogNavPost[]>>();
+
+function getBlogNavCacheKey(
+  lang: string,
+  pages: BlogPageWithLoad[],
+  authorRegistry: BlogAuthorRegistry,
+) {
+  const pageVersions = pages
+    .map((page) => ({
+      path: page.path,
+      url: page.url,
+      slugs: page.slugs,
+      title: page.data.title,
+      description: page.data.description,
+      date: page.data.date?.toISOString(),
+      image: page.data.image,
+      pin: page.data.pin,
+      tags: page.data.tags,
+      authors: page.data.authors,
+    }))
+    .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+
+  return JSON.stringify([lang, pageVersions, authorRegistry]);
+}
+
+/**
+ * Reuse the expensive all-posts index during a production build.
+ *
+ * Production content is immutable for the lifetime of the process. The key still includes
+ * page metadata and the author registry so a different page set cannot reuse stale results.
+ */
+export function getBlogNavPostsCached(
+  lang: string,
+  pages: BlogPageWithLoad[],
+  authorRegistry: BlogAuthorRegistry,
+): Promise<BlogNavPost[]> {
+  if (process.env.NODE_ENV !== "production") {
+    return getBlogNavPosts(pages, authorRegistry);
+  }
+
+  const key = getBlogNavCacheKey(lang, pages, authorRegistry);
+  let cached = navPostsCache.get(key);
+  if (!cached) {
+    cached = getBlogNavPosts(pages, authorRegistry).catch((error) => {
+      navPostsCache.delete(key);
+      throw error;
+    });
+    navPostsCache.set(key, cached);
+  }
+  return cached;
+}
+
 export function getRelatedPosts(
   posts: BlogNavPost[],
   currentUrl: string,
@@ -74,15 +126,4 @@ export function groupPostsByYear(posts: BlogNavPost[]): BlogYearGroup[] {
     label: key === "undated" ? "undated" : key,
     posts: groupPosts,
   }));
-}
-
-function compareChronological(a: BlogPost, b: BlogPost): number {
-  const aTime = a.date?.getTime();
-  const bTime = b.date?.getTime();
-
-  if (aTime === undefined && bTime !== undefined) return 1;
-  if (aTime !== undefined && bTime === undefined) return -1;
-  if (aTime !== undefined && bTime !== undefined && aTime !== bTime) return bTime - aTime;
-
-  return a.title.localeCompare(b.title);
 }

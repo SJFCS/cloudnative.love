@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { type CastChapter, extractCastChapters } from "../asciinema/cast-chapters";
-import { getContentConfig, getContentConfigPath } from "../content-config-node";
+import { getContentConfigFromDisk, getContentConfigPath } from "../content-config-node";
 
 interface MdastNode {
   type: string;
@@ -107,7 +107,7 @@ async function toPlayer(node: DirectiveNode, file: MdxFile): Promise<MdastNode> 
   if (chapters.length > 0)
     attributes.push(expressionAttribute("chapters", JSON.stringify(chapters), chapters));
 
-  for (const [name, value] of Object.entries(getContentConfig().terminal)) {
+  for (const [name, value] of Object.entries(getContentConfigFromDisk().terminal)) {
     if (!(name in options)) attributes.push(configAttribute(name, value));
   }
 

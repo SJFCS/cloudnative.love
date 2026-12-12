@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { parseDocument } from "yaml";
 import type { BrandThemeId } from "./brand-themes";
-import { getContentConfig, getContentConfigPath } from "./content-config-node";
+import { getContentConfigFromDisk, getContentConfigPath } from "./content-config-node";
 import type { DevThemeId } from "./dev-themes";
 import { isScrollValueValid, type ScrollModeId } from "./smooth-scroll-settings";
 
@@ -23,7 +23,7 @@ let writeQueue: Promise<void> = Promise.resolve();
 export class DevConfigValidationError extends Error {}
 
 export async function getDevConfigSnapshot(): Promise<DevConfigSnapshot> {
-  const { site, smoothScroll, giscus } = getContentConfig();
+  const { site, smoothScroll, giscus } = getContentConfigFromDisk();
 
   return {
     theme: site.theme,
@@ -48,7 +48,7 @@ async function writeDevConfig(patch: DevConfigPatch): Promise<DevConfigSnapshot>
   const tempFile = `${file}.${randomUUID()}.tmp`;
 
   try {
-    const current = getContentConfig();
+    const current = getContentConfigFromDisk();
     const nextMode = patch.scrollMode ?? current.smoothScroll.mode;
     const nextValue = patch.scrollValue ?? current.smoothScroll.value;
     if (!isScrollValueValid(nextMode, nextValue)) {

@@ -15,9 +15,11 @@ import {
 import { SidebarCollapseTrigger, useSidebar } from "../../../components/docs-sidebar/base";
 import { buttonVariants } from "../../../components/ui/button";
 import { cn } from "../../../lib/cn";
+import { sitePanelClassName } from "../../../lib/site-styles";
 import { useSpaciousLayout } from "./..";
 import { Breadcrumb, type BreadcrumbProps, useBreadcrumbItems } from "./slots/breadcrumb";
 import { Footer, type FooterProps } from "./slots/footer";
+import { MobileDocsPanelFrame } from "./slots/mobile-panel";
 import {
   TOC,
   TOCDropdown,
@@ -103,14 +105,19 @@ export function DocsPage({
     <PageContext value={{ full, slots }}>
       <slots.toc.provider single={single} toc={toc}>
         {tocPopoverEnabled && (
-          <div className="sticky top-[calc(var(--fd-banner-height,0px)+var(--fd-header-height))] z-30 [grid-area:toc-popover] self-start md:hidden">
+          <MobileDocsPanelFrame>
             <slots.toc.popover {...tocPopoverProps} />
-            <div className="absolute inset-x-2 top-full h-[calc(var(--fd-layout-height)-var(--fd-header-height)-100%)] rounded-t-2xl border-x border-t outline-8 outline-fd-card [clip-path:inset(0_-8px_-8px)] bg-origin-border bg-linear-to-b from-fd-background to-transparent to-[16px] pointer-events-none" />
-          </div>
+          </MobileDocsPanelFrame>
         )}
         <main
           id="nd-page-panel"
-          className="@container flex flex-col min-w-0 [grid-area:main] mx-2 bg-fd-background md:ms-0 md:my-2 md:border"
+          data-site-panel=""
+          data-site-mobile-panel=""
+          className={cn(
+            sitePanelClassName,
+            "@container flex flex-col min-w-0 [grid-area:main] md:ms-0",
+            "max-md:my-0 max-md:rounded-none max-md:border-0",
+          )}
         >
           <header
             className={cn(
@@ -145,7 +152,7 @@ export function DocsPage({
               data-full={full}
               className={cn(
                 "flex flex-col gap-4 w-full min-w-0 max-w-(--fd-page-width) pt-6 pb-8",
-                full && "layout:[--fd-page-width:1200px]",
+                full && "layout:[--fd-page-width:var(--site-docs-full-width)]",
                 className,
               )}
               {...props}

@@ -25,9 +25,10 @@ import {
 } from "@/components/mdx";
 import { PageGitInfo } from "@/components/page-git-info";
 import { ReadingStatsBadge } from "@/components/reading-stats";
+import { SitePage } from "@/components/site-page";
 import { getBlogAuthorRegistry } from "@/lib/authors-config";
 import { findPost, getBlogUrl, getPosts, getTagPosts, getTags } from "@/lib/blog";
-import { getBlogNavPosts, getRelatedPosts } from "@/lib/blog-navigation";
+import { getBlogNavPostsCached, getRelatedPosts } from "@/lib/blog-navigation";
 import { resolveArticleNavPlacement } from "@/lib/blog-navigation-shared";
 import { getContentConfig } from "@/lib/content-config";
 import { getGiscusDiscussionKey } from "@/lib/giscus";
@@ -99,23 +100,25 @@ export function BlogListPage({ lang }: { lang: string }) {
         };
 
   return (
-    <div className="mx-auto flex w-full max-w-(--fd-layout-width) flex-col gap-6 px-4 py-12">
-      <BlogHeader>
-        <BlogTitle>{copy.title}</BlogTitle>
-        <BlogDescription>{copy.description}</BlogDescription>
-        <Link
-          href={getBlogUrl(["tags"], lang)}
-          className="text-sm font-medium text-fd-primary hover:underline"
-        >
-          {copy.tags}
-        </Link>
-      </BlogHeader>
-      {posts.length > 0 ? (
-        <BlogCards posts={posts} />
-      ) : (
-        <p className="text-fd-muted-foreground">{copy.empty}</p>
-      )}
-    </div>
+    <SitePage panel="blog">
+      <div className="flex w-full flex-1 flex-col gap-6 px-4 py-12">
+        <BlogHeader>
+          <BlogTitle>{copy.title}</BlogTitle>
+          <BlogDescription>{copy.description}</BlogDescription>
+          <Link
+            href={getBlogUrl(["tags"], lang)}
+            className="text-sm font-medium text-fd-primary hover:underline"
+          >
+            {copy.tags}
+          </Link>
+        </BlogHeader>
+        {posts.length > 0 ? (
+          <BlogCards posts={posts} />
+        ) : (
+          <p className="text-fd-muted-foreground">{copy.empty}</p>
+        )}
+      </div>
+    </SitePage>
   );
 }
 
@@ -142,7 +145,11 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
   if (!page) notFound();
 
   const { pageFooter, blog, giscus } = getContentConfig();
-  const posts = await getBlogNavPosts(blogSource.getPages(lang), getBlogAuthorRegistry());
+  const posts = await getBlogNavPostsCached(
+    lang,
+    blogSource.getPages(lang),
+    getBlogAuthorRegistry(),
+  );
   const found = findPost(posts, page.url);
   if (!found) notFound();
 
@@ -154,50 +161,52 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
   const backLabel = lang === "zh" ? "返回博客" : "Back to Blog";
 
   return (
-    <BlogPage
-      locale={lang}
-      toc={page.data.hide_table_of_contents ? undefined : toc}
-      posts={posts}
-      related={related}
-      currentUrl={post.url}
-      articleNav={articleNav}
-      articleNavDefaultTab={blog.articleNav.defaultTab}
-    >
-      <BlogHeader>
-        <BlogBackLink href={getBlogUrl([], lang)}>{backLabel}</BlogBackLink>
-        <div className="flex w-full items-start justify-between gap-3">
-          <BlogTitle>{post.title}</BlogTitle>
-          <BlogPinBadge pin={post.pin} locale={lang} className="mt-1 shrink-0" />
-        </div>
-        <BlogDescription>{post.description}</BlogDescription>
-        <BlogAuthors authors={post.authors} />
-        <BlogTags tags={post.tags} />
-        {(post.date || readingStats) && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fd-muted-foreground">
-            {post.date && <BlogDate date={post.date} />}
-            {readingStats && <ReadingStatsBadge stats={readingStats} locale={lang} />}
+    <SitePage panel="blog">
+      <BlogPage
+        locale={lang}
+        toc={page.data.hide_table_of_contents ? undefined : toc}
+        posts={posts}
+        related={related}
+        currentUrl={post.url}
+        articleNav={articleNav}
+        articleNavDefaultTab={blog.articleNav.defaultTab}
+      >
+        <BlogHeader>
+          <BlogBackLink href={getBlogUrl([], lang)}>{backLabel}</BlogBackLink>
+          <div className="flex w-full items-start justify-between gap-3">
+            <BlogTitle>{post.title}</BlogTitle>
+            <BlogPinBadge pin={post.pin} locale={lang} className="mt-1 shrink-0" />
           </div>
+          <BlogDescription>{post.description}</BlogDescription>
+          <BlogAuthors authors={post.authors} />
+          <BlogTags tags={post.tags} />
+          {(post.date || readingStats) && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fd-muted-foreground">
+              {post.date && <BlogDate date={post.date} />}
+              {readingStats && <ReadingStatsBadge stats={readingStats} locale={lang} />}
+            </div>
+          )}
+        </BlogHeader>
+        <BlogBody>
+          <MDX
+            components={getMDXComponents({
+              a: createRelativeLink(page),
+              img: createRelativeImage(page),
+              Card: createRelativeCard(page),
+            })}
+          />
+        </BlogBody>
+        {pageFooter.gitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={lang} />}
+        <BlogPostNav newer={newer} older={older} />
+        {giscus.enabled && (giscus.pages === "blog" || giscus.pages === "all") && (
+          <GiscusComments
+            config={giscus}
+            locale={lang}
+            discussionKey={getGiscusDiscussionKey("blog", page.slugs)}
+          />
         )}
-      </BlogHeader>
-      <BlogBody>
-        <MDX
-          components={getMDXComponents({
-            a: createRelativeLink(page),
-            img: createRelativeImage(page),
-            Card: createRelativeCard(page),
-          })}
-        />
-      </BlogBody>
-      {pageFooter.gitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={lang} />}
-      <BlogPostNav newer={newer} older={older} />
-      {giscus.enabled && (giscus.pages === "blog" || giscus.pages === "all") && (
-        <GiscusComments
-          config={giscus}
-          locale={lang}
-          discussionKey={getGiscusDiscussionKey("blog", page.slugs)}
-        />
-      )}
-    </BlogPage>
+      </BlogPage>
+    </SitePage>
   );
 }
 
@@ -224,16 +233,18 @@ export function BlogTagsPage({ lang }: { lang: string }) {
       : { title: "All Tags", empty: "No tags yet." };
 
   return (
-    <div className="mx-auto flex w-full max-w-(--fd-layout-width) flex-col gap-4 px-4 py-12">
-      <BlogHeader>
-        <BlogTitle>{copy.title}</BlogTitle>
-      </BlogHeader>
-      {tags.length > 0 ? (
-        <BlogTagCards tags={tags} />
-      ) : (
-        <p className="text-fd-muted-foreground">{copy.empty}</p>
-      )}
-    </div>
+    <SitePage panel="blog">
+      <div className="flex w-full flex-1 flex-col gap-4 px-4 py-12">
+        <BlogHeader>
+          <BlogTitle>{copy.title}</BlogTitle>
+        </BlogHeader>
+        {tags.length > 0 ? (
+          <BlogTagCards tags={tags} />
+        ) : (
+          <p className="text-fd-muted-foreground">{copy.empty}</p>
+        )}
+      </div>
+    </SitePage>
   );
 }
 
@@ -258,11 +269,13 @@ export function BlogTagPage({ lang, tag }: { lang: string; tag: string }) {
   if (!result) notFound();
 
   return (
-    <div className="mx-auto flex w-full max-w-(--fd-layout-width) flex-col gap-4 px-4 py-12">
-      <BlogHeader>
-        <BlogTitle>{result.tag.name}</BlogTitle>
-      </BlogHeader>
-      <BlogCards posts={result.posts} />
-    </div>
+    <SitePage panel="blog">
+      <div className="flex w-full flex-1 flex-col gap-4 px-4 py-12">
+        <BlogHeader>
+          <BlogTitle>{result.tag.name}</BlogTitle>
+        </BlogHeader>
+        <BlogCards posts={result.posts} />
+      </div>
+    </SitePage>
   );
 }

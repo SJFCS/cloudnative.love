@@ -1,0 +1,184 @@
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
+import { setSiteViewTransitionsSuspended } from "@/components/site-view-transition";
+import { SITE_MOBILE_MEDIA_QUERY } from "@/lib/site-breakpoints";
+import {
+  getSiteLocale,
+  getSiteSection,
+  getSiteSectionTransition,
+  normalizeSitePathname,
+  type SiteSection,
+} from "@/lib/site-section";
+import {
+  getCurrentSectionLocation,
+  type SiteSectionLocation,
+  writePendingSectionRestore,
+  writeSectionLocation,
+} from "@/lib/site-section-storage";
+
+export interface SiteSectionChange {
+  id: number;
+  from: SiteSection;
+  to: SiteSection;
+  toPath: string;
+}
+
+interface SiteNavigateOptions {
+  scroll?: boolean;
+  suspend?: boolean;
+  restore?: SiteSectionLocation;
+}
+
+let nextChangeId = 0;
+let currentChange: SiteSectionChange | null = null;
+const listeners = new Set<() => void>();
+
+function emitChange() {
+  for (const listener of listeners) listener();
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function announceSectionChange(from: SiteSection, to: SiteSection, toPath: string) {
+  currentChange = { id: ++nextChangeId, from, to, toPath };
+  emitChange();
+  return currentChange;
+}
+
+export function getSiteSectionChange() {
+  return currentChange;
+}
+
+export function clearSiteSectionChange(id?: number) {
+  if (!currentChange || (id !== undefined && currentChange.id !== id)) return;
+  currentChange = null;
+  emitChange();
+}
+
+export function useSiteSectionChange() {
+  return useSyncExternalStore(
+    subscribe,
+    () => currentChange,
+    () => null,
+  );
+}
+
+export function useSiteNavigate() {
+  const router = useRouter();
+
+  return useCallback(
+    (href: string, { scroll = true, suspend = false, restore }: SiteNavigateOptions = {}) => {
+      const target = new URL(href, window.location.href);
+      const from = getSiteSection(window.location.pathname);
+      const to = getSiteSection(target.pathname);
+      const crossSection = from !== to;
+      const mobile = window.matchMedia(SITE_MOBILE_MEDIA_QUERY).matches;
+      const instant = crossSection && (suspend || mobile || document.documentElement.scrollTop > 0);
+      const suppressDocumentTransition = !crossSection || instant;
+
+      if (crossSection) {
+        if (from !== "home") {
+          writeSectionLocation(
+            getSiteLocale(window.location.pathname),
+            from,
+            getCurrentSectionLocation(),
+          );
+        }
+        const change = announceSectionChange(from, to, normalizeSitePathname(target.pathname));
+        if (restore) writePendingSectionRestore(restore, change.id);
+      } else {
+        clearSiteSectionChange();
+      }
+
+      flushSync(() => setSiteViewTransitionsSuspended(suppressDocumentTransition));
+      router.push(`${target.pathname}${target.search}${target.hash}`, {
+        scroll,
+        ...(crossSection && !instant ? { transitionTypes: [getSiteSectionTransition(to)] } : {}),
+      });
+    },
+    [router],
+  );
+}
+
+export function SiteNavigationGuard() {
+  const pathname = usePathname();
+  const navigate = useSiteNavigate();
+
+  useEffect(() => {
+    setSiteViewTransitionsSuspended(false);
+
+    const change = getSiteSectionChange();
+    if (!change) return;
+    if (normalizeSitePathname(pathname) !== change.toPath) {
+      clearSiteSectionChange(change.id);
+      return;
+    }
+
+    const frame = window.requestAnimationFrame(() => clearSiteSectionChange(change.id));
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname]);
+
+  useEffect(() => {
+    const section = getSiteSection(pathname);
+    if (section === "home") return;
+
+    writeSectionLocation(getSiteLocale(pathname), section, getCurrentSectionLocation());
+  }, [pathname]);
+
+  useEffect(() => {
+    function onClick(event: MouseEvent) {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const anchor = event
+        .composedPath()
+        .find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement);
+      if (
+        !anchor?.href ||
+        anchor.hasAttribute("data-site-managed") ||
+        anchor.hasAttribute("download") ||
+        (anchor.target && anchor.target !== "_self")
+      ) {
+        return;
+      }
+
+      const target = new URL(anchor.href);
+      const current = new URL(window.location.href);
+      if (
+        target.origin !== current.origin ||
+        (target.pathname === current.pathname && target.search === current.search)
+      ) {
+        return;
+      }
+
+      const from = getSiteSection(current.pathname);
+      const to = getSiteSection(target.pathname);
+      if (from === to) {
+        clearSiteSectionChange();
+        return;
+      }
+
+      event.preventDefault();
+      navigate(`${target.pathname}${target.search}${target.hash}`);
+    }
+
+    window.addEventListener("click", onClick, { capture: true });
+    return () => window.removeEventListener("click", onClick, { capture: true });
+  }, [navigate]);
+
+  return null;
+}

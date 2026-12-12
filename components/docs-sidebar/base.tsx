@@ -22,6 +22,7 @@ import ReactDOM from "react-dom";
 import scrollIntoView from "scroll-into-view-if-needed";
 import { cn } from "../../lib/cn";
 import { useHotKey } from "../../lib/hotkey";
+import { SITE_MOBILE_MEDIA_QUERY } from "../../lib/site-breakpoints";
 import {
   Collapsible,
   CollapsibleContent,
@@ -90,7 +91,7 @@ export function SidebarProvider({
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
-  const mode: Mode = useMediaQuery("(width < 768px)") ? "drawer" : "full";
+  const mode: Mode = useMediaQuery(SITE_MOBILE_MEDIA_QUERY) ? "drawer" : "full";
 
   useOnChange(pathname, () => {
     if (closeOnRedirect.current) {

@@ -166,7 +166,7 @@ export function BlogPage({
     <article
       {...props}
       className={cn(
-        "flex w-full max-w-[900px] flex-col gap-6 px-4 py-8",
+        "flex w-full max-w-(--site-blog-reading-width) flex-col gap-6 px-4 py-8",
         hasDesktopSidebar ? "min-w-0 pb-24 xl:pb-8" : "mx-auto",
         className,
       )}
@@ -203,7 +203,7 @@ export function BlogPage({
       <div
         className={cn(
           "mx-auto flex w-full items-start justify-center",
-          articleNav === "left" ? "max-w-[1520px] gap-6 2xl:pe-4" : "max-w-[1320px] gap-8 xl:pe-4",
+          articleNav === "left" ? "gap-6 2xl:pe-4" : "gap-8 xl:pe-4",
         )}
       >
         {articleNav === "left" && hasArticles && (
@@ -242,13 +242,13 @@ export function BlogPage({
   );
 }
 
-/** the card on top of blog pages */
+/** the header at the top of blog pages */
 export function BlogHeader(props: ComponentProps<"div">) {
   return (
     <div
       {...props}
       className={cn(
-        "flex flex-col items-start gap-4 border-y bg-fd-card px-4 pt-3.5 pb-6 text-fd-card-foreground shadow-inner max-sm:-mx-4 sm:rounded-xl sm:border",
+        "flex flex-col items-start gap-4 border-b bg-fd-secondary/25 px-4 pt-3.5 pb-6 text-fd-card-foreground",
         props.className,
       )}
     />

@@ -149,7 +149,7 @@ export function TOCPopover({
           />
         </CollapsibleTrigger>
         <CollapsibleContent {...content}>
-          <div className="flex flex-col px-4 max-h-[50vh]">
+          <div className="flex max-h-[calc(33.333dvh-2.5rem)] flex-col px-4">
             {header}
             <TOCList {...props} onSelect={() => setOpen(false)} />
             {footer}

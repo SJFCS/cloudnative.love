@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SitePage } from "@/components/site-page";
 import { i18n } from "@/lib/i18n";
 import { createPageMetadata } from "@/lib/seo";
 
@@ -41,18 +42,20 @@ export function HomePageView({ lang }: { lang: string }) {
   const copy = getHomeCopy(lang);
 
   return (
-    <div className="flex flex-col justify-center text-center flex-1">
-      <h1 className="text-2xl font-bold mb-4">{copy.title}</h1>
-      <p>
-        {copy.description}{" "}
-        <Link href={docsHref} className="font-medium underline">
-          {copy.docsLink}
-        </Link>{" "}
-        ·{" "}
-        <Link href={blogHref} className="font-medium underline">
-          {copy.blogLink}
-        </Link>
-      </p>
-    </div>
+    <SitePage panel="page">
+      <div className="flex w-full flex-1 flex-col justify-center px-4 py-12 text-center">
+        <h1 className="text-2xl font-bold mb-4">{copy.title}</h1>
+        <p>
+          {copy.description}{" "}
+          <Link href={docsHref} className="font-medium underline">
+            {copy.docsLink}
+          </Link>{" "}
+          ·{" "}
+          <Link href={blogHref} className="font-medium underline">
+            {copy.blogLink}
+          </Link>
+        </p>
+      </div>
+    </SitePage>
   );
 }
