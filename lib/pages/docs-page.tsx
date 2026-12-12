@@ -32,11 +32,12 @@ export async function DocsPageView({ lang, slug }: { lang: string; slug?: string
 
   const { body: MDX, toc, _exports } = await page.data.load();
   const readingStats = readReadingStats(_exports.readingStats);
-  const { pageFooter, giscus } = getContentConfig();
+  const { site } = getContentConfig();
   const markdownUrl = `/llms.mdx${page.url}.md`;
   const githubUrl = getGitHubFileUrl(page.absolutePath, "blob");
   const hideToc = page.data.hide_table_of_contents === true;
-  const showGiscus = giscus.enabled && (giscus.pages === "docs" || giscus.pages === "all");
+  const showGiscus =
+    site.giscus.enabled && (site.giscus.pages === "docs" || site.giscus.pages === "all");
 
   return (
     <DocsPage
@@ -45,7 +46,7 @@ export async function DocsPageView({ lang, slug }: { lang: string; slug?: string
       afterFooter={
         showGiscus ? (
           <GiscusComments
-            config={giscus}
+            config={site.giscus}
             locale={lang}
             discussionKey={getGiscusDiscussionKey("docs", page.slugs)}
           />
@@ -79,7 +80,7 @@ export async function DocsPageView({ lang, slug }: { lang: string; slug?: string
           })}
         />
       </DocsBody>
-      {pageFooter.gitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={lang} />}
+      {site.pageFooter.gitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={lang} />}
     </DocsPage>
   );
 }

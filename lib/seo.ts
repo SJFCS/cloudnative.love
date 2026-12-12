@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getContentConfig } from "@/lib/content-config";
 import { i18n } from "@/lib/i18n";
-import { siteUrl } from "@/lib/shared";
+import { siteUrl } from "@/lib/site-url";
 
 export type LanguagePaths = Partial<Record<string, string>>;
 
@@ -72,7 +72,7 @@ export function createPageMetadata({
   languages = { [lang]: path },
   noIndex = false,
 }: PageMetadataOptions): Metadata {
-  const siteName = getContentConfig().site.name;
+  const siteTitle = getContentConfig().site.title;
   const canonical = absolutePageUrl(path);
   const imageUrl = image ? absoluteAssetUrl(image) : undefined;
   const locale = openGraphLocaleByLocale[lang] ?? lang;
@@ -84,7 +84,7 @@ export function createPageMetadata({
     title,
     description,
     url: canonical,
-    siteName,
+    siteName: siteTitle,
     locale,
     alternateLocale: alternateLocale.length > 0 ? alternateLocale : undefined,
     images: imageUrl ? [imageUrl] : undefined,
@@ -127,14 +127,17 @@ export function createPageMetadata({
 }
 
 export function getRootMetadata(lang: string): Metadata {
-  const siteName = getContentConfig().site.name;
+  const { favicon, title: siteTitle } = getContentConfig().site;
 
   return {
     metadataBase: new URL(siteUrl),
-    applicationName: siteName,
+    applicationName: siteTitle,
+    icons: {
+      icon: favicon,
+    },
     title: {
-      default: siteName,
-      template: `%s · ${siteName}`,
+      default: siteTitle,
+      template: `%s · ${siteTitle}`,
     },
     description:
       lang === i18n.defaultLanguage

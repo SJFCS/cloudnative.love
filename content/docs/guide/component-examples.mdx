@@ -217,10 +217,11 @@ const answer = 42;
 代码块的全局默认值在 `content/config.yaml` 中控制：
 
 ```yaml
-codeBlock:
-  lineNumbers: false
-  showLanguage: true
-  noHeader: false
+components:
+  codeBlock:
+    lineNumbers: false
+    showLanguage: true
+    noHeader: false
 ```
 
 - `lineNumbers`：行号默认开关。
@@ -349,8 +350,9 @@ npm install
 全局默认状态在 `content/config.yaml` 中控制：
 
 ```yaml
-fileExplorer:
-  sidebarOpen: true
+components:
+  fileExplorer:
+    sidebarOpen: true
 ```
 
 修改 `content/config.yaml` 后，dev 会重新编译相关 MDX，无需重启服务。

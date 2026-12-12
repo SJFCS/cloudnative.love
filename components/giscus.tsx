@@ -16,7 +16,7 @@ import { createGiscusThemeUrl } from "@/lib/giscus-theme";
 const GISCUS_ORIGIN = "https://giscus.app";
 const GISCUS_SCRIPT = `${GISCUS_ORIGIN}/client.js`;
 
-type GiscusConfig = ContentConfig["giscus"];
+type GiscusConfig = ContentConfig["site"]["giscus"];
 
 export function GiscusComments({
   config,

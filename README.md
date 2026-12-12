@@ -14,7 +14,41 @@ Open <http://localhost:3000> with your browser to see the result.
 `pnpm dev` runs `next dev` directly. The development theme panel saves changes through
 the same-origin `/api/dev-config` Route Handler in
 `app/api/dev-config/route.dev.ts`. The `.dev.ts` route is only registered while the
-development server is running and is excluded from production builds.
+development server is running and is excluded from production builds. Giscus
+`repoId` and `categoryId` lookups use `/api/dev-giscus` so GitHub requests happen on
+the server.
+
+## Site configuration
+
+`content/config.yaml` groups site-wide settings under `site` and reusable defaults
+under `components`:
+
+```yaml
+site:
+  brandTheme: false # false follows site.theme; or use a preset id
+  moreMenu:
+    links:
+      - label: { zh: 关于, en: About }
+        href: /about/
+        icon: lucide:info # Iconify id, inlined at build time
+      - label: GitHub
+        href: https://github.com/SJFCS/cloudnative.love
+        icon: simple-icons:github
+  pageFooter:
+    gitInfo: true
+  giscus:
+    enabled: false
+
+components:
+  codeBlock: {}
+  fileExplorer: {}
+  terminal: {}
+```
+
+Menu links accept a string or `{ zh, en }` label. External links are detected for
+`http(s)`, `mailto`, `tel`, and protocol-relative URLs; set `external` explicitly
+only to override that behavior. Missing optional component fields receive the
+defaults defined in `lib/content-config-schema.ts`.
 
 ## Deployment
 
@@ -30,11 +64,12 @@ directory locally at <http://localhost:4173>.
 
 ### Environment
 
-| Variable               | Default                    | Purpose                                                                            |
-| ---------------------- | -------------------------- | ---------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL` | `https://cloudnative.love` | Base URL for canonical, hreflang, Open Graph, sitemap and robots.                  |
-| `NEXT_PUBLIC_NOINDEX`  | unset                      | Set to `true` for preview builds to add `noindex` and disallow crawling in robots. |
-| `STATIC_OUT_DIR`       | `out`                      | Override the directory inspected by `pnpm verify:static`.                          |
+| Variable               | Default              | Purpose                                                                            |
+| ---------------------- | -------------------- | ---------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL` | `site.url` in config | Overrides the config URL for canonical, hreflang, Open Graph, sitemap and robots.  |
+| `NEXT_PUBLIC_NOINDEX`  | unset                | Set to `true` for preview builds to add `noindex` and disallow crawling in robots. |
+| `STATIC_OUT_DIR`       | `out`                | Override the directory inspected by `pnpm verify:static`.                          |
+| `GITHUB_TOKEN`         | unset                | Optional development-only token for resolving Giscus discussion categories.        |
 
 `NEXT_PUBLIC_*` values are inlined at build time. Set them before `pnpm build`, not
 only when starting the static file server.

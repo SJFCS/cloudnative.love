@@ -10,6 +10,6 @@ export async function generateDocsOgImage(lang: string, slug: string[]) {
   return generateOGImage({
     title: page.data.title,
     description: page.data.description,
-    site: getContentConfig().site.name,
+    site: getContentConfig().site.title,
   });
 }

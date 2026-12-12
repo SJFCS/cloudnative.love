@@ -1,4 +1,4 @@
-import { isBrandThemeId } from "@/lib/brand-themes";
+import { isBrandThemeSelection } from "@/lib/brand-themes";
 import {
   type DevConfigPatch,
   DevConfigValidationError,
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
         patch.theme = body.theme;
         break;
       case "brandTheme":
-        if (typeof body.brandTheme !== "string" || !isBrandThemeId(body.brandTheme)) {
+        if (!isBrandThemeSelection(body.brandTheme)) {
           return Response.json({ error: "Invalid brand theme" }, { status: 400 });
         }
         patch.brandTheme = body.brandTheme;
@@ -81,6 +81,24 @@ export async function POST(request: Request) {
           return Response.json({ error: "Invalid Giscus setting" }, { status: 400 });
         }
         patch.giscusEnabled = body.giscusEnabled;
+        break;
+      case "giscusRepo":
+        if (typeof body.giscusRepo !== "string" || !body.giscusRepo.trim()) {
+          return Response.json({ error: "Invalid Giscus repository" }, { status: 400 });
+        }
+        patch.giscusRepo = body.giscusRepo.trim();
+        break;
+      case "giscusRepoId":
+        if (typeof body.giscusRepoId !== "string" || !body.giscusRepoId.trim()) {
+          return Response.json({ error: "Invalid Giscus repository id" }, { status: 400 });
+        }
+        patch.giscusRepoId = body.giscusRepoId.trim();
+        break;
+      case "giscusCategoryId":
+        if (typeof body.giscusCategoryId !== "string" || !body.giscusCategoryId.trim()) {
+          return Response.json({ error: "Invalid Giscus category id" }, { status: 400 });
+        }
+        patch.giscusCategoryId = body.giscusCategoryId.trim();
         break;
       default:
         return Response.json({ error: `Unknown setting: ${key}` }, { status: 400 });

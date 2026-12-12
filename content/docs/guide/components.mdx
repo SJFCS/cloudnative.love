@@ -215,15 +215,16 @@ npm install fumadocs-core fumadocs-ui
 
 ::terminal[neofetch 终端录屏]{src=/casts/demo.cast}
 
-全局默认值在 `content/config.yaml` 的 `terminal` 段配置：
+全局默认值在 `content/config.yaml` 的 `components.terminal` 段配置：
 
 ```yaml title="config.yaml"
-terminal:
-  collapsed: false
-  maxLines: 6
-  fit: width
-  theme: auto
-  terminalFontSize: medium
+components:
+  terminal:
+    collapsed: false
+    maxLines: 6
+    fit: width
+    theme: auto
+    terminalFontSize: medium
 ```
 
 - `collapsed`：命令列表是否默认收起。
@@ -294,16 +295,17 @@ terminal:
 博客和文档页面支持 [Giscus](https://giscus.app)，在 `content/config.yaml` 中配置：
 
 ```yaml title="config.yaml"
-giscus:
-  enabled: true
-  pages: blog # blog | docs | all
-  repo: SJFCS/cloudnative.love
-  repoId: your-repo-id
-  category: General
-  categoryId: your-category-id
-  mapping: specific
-  reactionsEnabled: true
-  inputPosition: bottom
+site:
+  giscus:
+    enabled: true
+    pages: blog # blog | docs | all
+    repo: SJFCS/cloudnative.love
+    repoId: your-repo-id
+    category: General
+    categoryId: your-category-id
+    mapping: specific
+    reactionsEnabled: true
+    inputPosition: bottom
 ```
 
 请先在 GitHub 仓库启用 Discussions，再从 [giscus.app](https://giscus.app) 获取 `repoId` 和 `categoryId`。`pages` 默认只在博客文章下显示评论；设置为 `docs` 或 `all` 可以扩展到文档页面。`mapping: specific` 使用构建时的内容 slug 作为讨论 key，因此同一页面的不同语言版本会共享评论。评论主题会自动读取站点的 `--color-fd-*` 变量，随明暗模式和主题预设切换；评论语言也会自动跟随页面语言，不需要额外配置。

@@ -1,86 +1,107 @@
 # Site identity and repository links.
 site:
-  name: cloudnative.love
+  # Display name used in the header, browser title, and feed metadata.
+  title: cloudnative.love
+  # Public deployment URL used for canonical URLs, sitemap, and Open Graph.
+  # NEXT_PUBLIC_SITE_URL overrides this value at build time.
+  url: https://cloudnative.love
+  # Browser tab icon. Use a path from public/ or an absolute URL.
+  favicon: /icon.svg
+  # Icon shown next to the title. Omit to use the built-in animated mark.
+  titleIcon: /icon.svg
   github:
     url: https://github.com/SJFCS/cloudnative.love
     branch: main
   # Active official theme. Change it from the dev theme panel and click save.
   theme: ocean
-  # Animated wordmark gradient; independent from the site theme.
+  # Title gradient preset. Use false to follow the active site theme.
   brandTheme: classic
+  # Additional links shown in the header "more" menu.
+  moreMenu:
+    links: []
+    # links:
+    #   - label: { zh: 关于, en: About }
+    #     href: /about/
+    #     icon: lucide:info
+    #   - label: GitHub
+    #     href: https://github.com/SJFCS/cloudnative.love
+    #     icon: simple-icons:github
+    #     # http(s), mailto, tel, and // links are detected automatically.
+    #     external: true
+  # Footer metadata for documentation pages and blog posts.
+  pageFooter:
+    # Show the GitHub edit link, last updated date, and commit hash.
+    gitInfo: true
 
+  # Giscus comments. Fill repoId and categoryId from https://giscus.app.
+  giscus:
+    # Set to false to hide comments everywhere.
+    enabled: true
+    # Where comments appear: blog | docs | all.
+    pages: all
+    # GitHub repository that hosts Discussions.
+    repo: SJFCS/cloudnative.love
+    repoId: "R_kgDOIG1UNg"
+    # Discussion category.
+    category: Announcements
+    categoryId: "DIC_kwDOIG1UNs4CRyF9"
+    # Discussion mapping: pathname | url | title | og:title | specific | number.
+    # "specific" uses the locale-independent content slug as data-term, so all
+    # translations of the same page share one discussion thread.
+    mapping: specific
+    # Only applies to title and og:title mappings. It has no effect with
+    # "specific", which always matches the exact data-term.
+    strict: false
+    # Show GitHub reactions (thumbs up, heart, etc.) below the comments.
+    reactionsEnabled: true
+    # Send discussion metadata (comment and reaction counts) to the page via
+    # postMessage. Leave disabled unless the page consumes those messages.
+    emitMetadata: false
+    # Input box position: top | bottom.
+    inputPosition: top
+    # Theme and language follow the site theme and page locale automatically.
+    # lazy | eager.
+    loading: lazy
+
+# Global component defaults.
+components:
+  # Fenced code blocks.
+  codeBlock:
+    # Show line numbers by default. Override per block with lineNumbers or lineNumbers=false.
+    lineNumbers: false
+    # Show the language icon and name when a code block has no title.
+    showLanguage: true
+    # Hide code block headers globally.
+    noHeader: false
+
+  # File Explorer.
+  fileExplorer:
+    # Show the file tree by default. Override per group with sidebarOpen=true/false.
+    sidebarOpen: true
+
+  # Terminal recordings (`::terminal` and AsciinemaPlayer).
+  terminal:
+    # Start the command list collapsed. Override per recording with collapsed=false.
+    collapsed: false
+    # Maximum visible command rows before the list scrolls. Override with maxLines=<n>.
+    maxLines: 6
+    # Player fit: width | height | both | none, or false to disable. Override with fit=height.
+    fit: width
+    # auto follows the site card colors. Or use an asciinema-player theme name/URL.
+    # Override per recording with theme=monokai.
+    theme: auto
+    # Terminal font size: small | medium | big, a number (px), or a CSS size.
+    # Only applies when fit is none or false; otherwise the player scales to fit.
+    # terminalFontSize: medium
+    # terminalFontSize: 16       # 16px
+    # terminalFontSize: 1.2rem
+    # terminalFontSize: big
 # Smooth scrolling. Change it from the dev panel and click save.
 smoothScroll:
   # Only one mode is active: off | lerp | duration
   mode: lerp
   # lerp: interpolation range 0.01–1; duration: time in seconds, 0.1–5
   value: 0.12
-
-# Global defaults for fenced code blocks.
-codeBlock:
-  # Show line numbers by default. Override per block with lineNumbers or lineNumbers=false.
-  lineNumbers: false
-  # Show the language icon and name when a code block has no title.
-  showLanguage: true
-  # Hide code block headers globally.
-  noHeader: false
-
-# Global defaults for File Explorer.
-fileExplorer:
-  # Show the file tree by default. Override per group with sidebarOpen=true/false.
-  sidebarOpen: true
-
-# Global defaults for terminal recordings (`::terminal` and AsciinemaPlayer).
-terminal:
-  # Start the command list collapsed. Override per recording with collapsed=false.
-  collapsed: false
-  # Maximum visible command rows before the list scrolls. Override with maxLines=<n>.
-  maxLines: 6
-  # Player fit: width | height | both | none, or false to disable. Override with fit=height.
-  fit: width
-  # auto follows the site card colors. Or use an asciinema-player theme name/URL.
-  # Override per recording with theme=monokai.
-  theme: auto
-  # Terminal font size: small | medium | big, a number (px), or a CSS size.
-  # Only applies when fit is none or false; otherwise the player scales to fit.
-  # terminalFontSize: medium
-  # terminalFontSize: 16       # 16px
-  # terminalFontSize: 1.2rem
-  # terminalFontSize: big
-  # Footer metadata for documentation pages and blog posts.
-pageFooter:
-  # Show the GitHub edit link, last updated date, and commit hash.
-  gitInfo: true
-
-# Giscus comments. Fill repoId and categoryId from https://giscus.app.
-giscus:
-  # Set to false to hide comments everywhere.
-  enabled: true
-  # Where comments appear: blog | docs | all.
-  pages: all
-  # GitHub repository that hosts Discussions.
-  repo: SJFCS/cloudnative.love
-  repoId: "R_kgDOIG1UNg"
-  # Discussion category.
-  category: Announcements
-  categoryId: "DIC_kwDOIG1UNs4CRyF9"
-  # Discussion mapping: pathname | url | title | og:title | specific | number.
-  # "specific" uses the locale-independent content slug as data-term, so all
-  # translations of the same page share one discussion thread.
-  mapping: specific
-  # Only applies to title and og:title mappings. It has no effect with
-  # "specific", which always matches the exact data-term.
-  strict: false
-  # Show GitHub reactions (thumbs up, heart, etc.) below the comments.
-  reactionsEnabled: true
-  # Send discussion metadata (comment and reaction counts) to the page via
-  # postMessage. Leave disabled unless the page consumes those messages.
-  emitMetadata: false
-  # Input box position: top | bottom.
-  inputPosition: top
-  # Theme and language follow the site theme and page locale automatically.
-  # lazy | eager.
-  loading: lazy
 
 # Blog article navigation.
 blog:

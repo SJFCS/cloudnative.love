@@ -107,7 +107,7 @@ async function toPlayer(node: DirectiveNode, file: MdxFile): Promise<MdastNode> 
   if (chapters.length > 0)
     attributes.push(expressionAttribute("chapters", JSON.stringify(chapters), chapters));
 
-  for (const [name, value] of Object.entries(getContentConfigFromDisk().terminal)) {
+  for (const [name, value] of Object.entries(getContentConfigFromDisk().components.terminal)) {
     if (!(name in options)) attributes.push(configAttribute(name, value));
   }
 

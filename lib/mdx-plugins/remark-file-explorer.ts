@@ -59,7 +59,11 @@ export function remarkFileExplorer() {
     file.data?._compiler?.addDependency?.(getContentConfigPath());
 
     if (isParent(tree)) {
-      await transformChildren(tree, file, getContentConfigFromDisk().fileExplorer.sidebarOpen);
+      await transformChildren(
+        tree,
+        file,
+        getContentConfigFromDisk().components.fileExplorer.sidebarOpen,
+      );
     }
   };
 }

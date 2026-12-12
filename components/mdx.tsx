@@ -44,7 +44,7 @@ export function createRelativeCard(page: ContentLinkPage): FC<CardProps> {
 }
 
 export function getMDXComponents(components?: MDXComponents) {
-  const codeBlockConfig = getContentConfig().codeBlock;
+  const codeBlockConfig = getContentConfig().components.codeBlock;
 
   return {
     ...defaultMdxComponents,

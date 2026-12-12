@@ -1,9 +1,13 @@
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { extname, join, relative, resolve } from "node:path";
+import { parse } from "yaml";
 
 const outDir = resolve(process.env.STATIC_OUT_DIR ?? "out");
-const siteUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://cloudnative.love");
+const contentConfig = parse(await readFile(join(process.cwd(), "content/config.yaml"), "utf8"));
+const siteUrl = new URL(
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || contentConfig.site?.url || "https://cloudnative.love",
+);
 const expectsNoIndex = process.env.NEXT_PUBLIC_NOINDEX === "true";
 const failures = [];
 
@@ -118,6 +122,7 @@ for (const path of [
 
 check(!existsSync(join(outDir, "zh")), "legacy output directory out/zh must not exist");
 check(!existsSync(join(outDir, "api/dev-config")), "development API must not exist in out/");
+check(!existsSync(join(outDir, "api/dev-giscus")), "development API must not exist in out/");
 const legacyMarkdownOutputs = (
   await Promise.all(
     ["docs", "blog"].map(async (directory) => {

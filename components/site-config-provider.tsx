@@ -3,10 +3,24 @@
 import { createContext, type ReactNode, use } from "react";
 import type { ContentConfig } from "@/lib/content-config-schema";
 
+export interface SiteMenuIcon {
+  body: string;
+  prefix: string;
+  viewBox: string;
+}
+
+export interface SiteMenuLink {
+  label: string | { zh: string; en: string };
+  href: string;
+  external?: boolean;
+  icon?: SiteMenuIcon | null;
+}
+
 export interface SiteConfigValue {
-  name: string;
+  title: string;
   githubUrl: string;
-  terminal: ContentConfig["terminal"];
+  moreMenuLinks: SiteMenuLink[];
+  terminal: ContentConfig["components"]["terminal"];
 }
 
 const SiteConfigContext = createContext<SiteConfigValue | null>(null);

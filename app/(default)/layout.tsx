@@ -13,7 +13,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="zh"
       data-dev-theme={site.theme}
-      data-brand-theme={site.brandTheme}
+      data-brand-theme={site.brandTheme === false ? undefined : site.brandTheme}
       suppressHydrationWarning
     >
       <LocaleShell lang="zh">{children}</LocaleShell>

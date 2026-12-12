@@ -6,7 +6,7 @@ import {
   defaultArticleNavTab,
   defaultRelatedLimit,
 } from "./blog-navigation-shared";
-import { type BrandThemeId, isBrandThemeId } from "./brand-themes";
+import { type BrandThemeSelection, isBrandThemeSelection } from "./brand-themes";
 import { type DevThemeId, isDevThemeId } from "./dev-themes";
 import {
   defaultScrollMode,
@@ -22,28 +22,38 @@ const codeBlockConfigSchema = z.object({
   noHeader: z.boolean().default(false),
 });
 
-const siteConfigSchema = z.object({
-  name: z.string().trim().min(1),
-  github: z.object({
-    url: z
-      .string()
-      .url()
-      .refine((value) => {
-        const url = new URL(value);
-        return url.hostname === "github.com" && url.pathname.split("/").filter(Boolean).length >= 2;
-      }, "Expected a GitHub repository URL"),
-    branch: z.string().trim().min(1).default("main"),
+const siteAssetSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine((value) => {
+    if (value.startsWith("/")) return true;
+
+    try {
+      new URL(value);
+      return true;
+    } catch {
+      return false;
+    }
+  }, "Expected a root-relative path or absolute URL");
+
+const siteMenuItemLabelSchema = z.union([
+  z.string().trim().min(1),
+  z.object({
+    zh: z.string().trim().min(1),
+    en: z.string().trim().min(1),
   }),
-  theme: z
-    .custom<DevThemeId>((value) => typeof value === "string" && isDevThemeId(value), {
-      message: "Expected a valid theme id",
-    })
-    .default("neutral"),
-  brandTheme: z
-    .custom<BrandThemeId>((value) => typeof value === "string" && isBrandThemeId(value), {
-      message: "Expected a valid brand theme id",
-    })
-    .default("classic"),
+]);
+
+const siteMenuLinkSchema = z.object({
+  label: siteMenuItemLabelSchema,
+  href: z.string().trim().min(1),
+  icon: z.string().trim().min(1).optional(),
+  external: z.boolean().optional(),
+});
+
+const siteMoreMenuConfigSchema = z.object({
+  links: z.array(siteMenuLinkSchema).default([]),
 });
 
 const fileExplorerConfigSchema = z.object({
@@ -102,6 +112,71 @@ const giscusConfigSchema = z
     }
   });
 
+const siteConfigSchema = z.object({
+  title: z.string().trim().min(1),
+  url: z.string().trim().url().default("https://cloudnative.love"),
+  favicon: siteAssetSchema.default("/icon.svg"),
+  titleIcon: siteAssetSchema.optional(),
+  github: z.object({
+    url: z
+      .string()
+      .url()
+      .refine((value) => {
+        const url = new URL(value);
+        return url.hostname === "github.com" && url.pathname.split("/").filter(Boolean).length >= 2;
+      }, "Expected a GitHub repository URL"),
+    branch: z.string().trim().min(1).default("main"),
+  }),
+  theme: z
+    .custom<DevThemeId>((value) => typeof value === "string" && isDevThemeId(value), {
+      message: "Expected a valid theme id",
+    })
+    .default("neutral"),
+  brandTheme: z
+    .custom<BrandThemeSelection>((value) => isBrandThemeSelection(value), {
+      message: "Expected a valid brand theme id or false",
+    })
+    .default("classic"),
+  moreMenu: siteMoreMenuConfigSchema.default({
+    links: [],
+  }),
+  pageFooter: pageFooterConfigSchema.default({
+    gitInfo: true,
+  }),
+  giscus: giscusConfigSchema.default({
+    enabled: false,
+    pages: "blog",
+    repo: "SJFCS/cloudnative.love",
+    repoId: "",
+    category: "General",
+    categoryId: "",
+    mapping: "pathname",
+    strict: false,
+    reactionsEnabled: true,
+    emitMetadata: false,
+    inputPosition: "bottom",
+    loading: "lazy",
+  }),
+});
+
+const componentsConfigSchema = z.object({
+  codeBlock: codeBlockConfigSchema.default({
+    lineNumbers: false,
+    showLanguage: true,
+    noHeader: false,
+  }),
+  fileExplorer: fileExplorerConfigSchema.default({
+    sidebarOpen: true,
+  }),
+  terminal: terminalConfigSchema.default({
+    collapsed: false,
+    maxLines: 6,
+    fit: "width",
+    theme: "auto",
+    terminalFontSize: "medium",
+  }),
+});
+
 const blogArticleNavConfigSchema = z.object({
   placement: z.enum(articleNavPlacements).default(defaultArticleNavPlacement),
   defaultTab: z.enum(articleNavTabs).default(defaultArticleNavTab),
@@ -139,37 +214,22 @@ const smoothScrollConfigSchemaWithValidation = smoothScrollConfigSchema.superRef
 
 export const contentConfigSchema = z.object({
   site: siteConfigSchema,
-  codeBlock: codeBlockConfigSchema.default({
-    lineNumbers: false,
-    showLanguage: true,
-    noHeader: false,
-  }),
-  fileExplorer: fileExplorerConfigSchema.default({
-    sidebarOpen: true,
-  }),
-  pageFooter: pageFooterConfigSchema.default({
-    gitInfo: true,
-  }),
-  terminal: terminalConfigSchema.default({
-    collapsed: false,
-    maxLines: 6,
-    fit: "width",
-    theme: "auto",
-    terminalFontSize: "medium",
-  }),
-  giscus: giscusConfigSchema.default({
-    enabled: false,
-    pages: "blog",
-    repo: "SJFCS/cloudnative.love",
-    repoId: "",
-    category: "General",
-    categoryId: "",
-    mapping: "pathname",
-    strict: false,
-    reactionsEnabled: true,
-    emitMetadata: false,
-    inputPosition: "bottom",
-    loading: "lazy",
+  components: componentsConfigSchema.default({
+    codeBlock: {
+      lineNumbers: false,
+      showLanguage: true,
+      noHeader: false,
+    },
+    fileExplorer: {
+      sidebarOpen: true,
+    },
+    terminal: {
+      collapsed: false,
+      maxLines: 6,
+      fit: "width",
+      theme: "auto",
+      terminalFontSize: "medium",
+    },
   }),
   blog: blogConfigSchema.default({
     articleNav: {

@@ -8,6 +8,7 @@ import { getPosts, getTags } from "@/lib/blog";
 import { getContentConfig } from "@/lib/content-config";
 import { createGiscusBootstrapScript } from "@/lib/giscus";
 import { getGitHubRepository } from "@/lib/github";
+import { loadIconifySvg } from "@/lib/iconify";
 import { translations } from "@/lib/layout.shared";
 import { blogSource } from "@/lib/source";
 
@@ -22,11 +23,17 @@ try {
 `;
 
 export async function LocaleShell({ lang, children }: { lang: string; children: ReactNode }) {
-  const { site, smoothScroll, terminal, giscus } = getContentConfig();
+  const { site, components, smoothScroll } = getContentConfig();
   const DevThemePanel =
     process.env.NODE_ENV === "development"
       ? (await import("@/components/dev-theme-panel")).DevThemePanel
       : null;
+  const moreMenuLinks = await Promise.all(
+    site.moreMenu.links.map(async ({ icon, ...link }) => ({
+      ...link,
+      icon: await loadIconifySvg(icon),
+    })),
+  );
   const blogTags = getTags(getPosts(blogSource.getPages(lang), getBlogAuthorRegistry()))
     .map(({ name, count }) => ({ name, count }))
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -38,7 +45,12 @@ export async function LocaleShell({ lang, children }: { lang: string; children: 
       <AppRootProvider
         i18n={i18nProvider(translations, lang)}
         blogTags={blogTags}
-        site={{ name: site.name, githubUrl: getGitHubRepository().url, terminal }}
+        site={{
+          title: site.title,
+          githubUrl: getGitHubRepository().url,
+          moreMenuLinks,
+          terminal: components.terminal,
+        }}
       >
         <SmoothScroll mode={smoothScroll.mode} value={smoothScroll.value} />
         {children}
@@ -48,7 +60,10 @@ export async function LocaleShell({ lang, children }: { lang: string; children: 
             initialBrandTheme={site.brandTheme}
             initialScrollMode={smoothScroll.mode}
             initialScrollValue={smoothScroll.value}
-            initialGiscusEnabled={giscus.enabled}
+            initialGiscusEnabled={site.giscus.enabled}
+            initialGiscusRepo={site.giscus.repo}
+            initialGiscusRepoId={site.giscus.repoId}
+            initialGiscusCategoryId={site.giscus.categoryId}
           />
         )}
       </AppRootProvider>

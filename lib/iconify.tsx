@@ -1,6 +1,6 @@
-const iconCache = new Map<string, Promise<IconSvg | null>>();
+const iconCache = new Map<string, Promise<IconifySvg | null>>();
 
-interface IconSvg {
+export interface IconifySvg {
   body: string;
   prefix: string;
   viewBox: string;
@@ -22,8 +22,15 @@ export function resolveIconifyIcon(name: string | undefined) {
   return <IconifyIcon name={name.trim().toLowerCase()} />;
 }
 
+export function loadIconifySvg(name: string | undefined) {
+  const normalized = name?.trim().toLowerCase();
+  if (!normalized) return Promise.resolve(null);
+
+  return loadIconSvg(normalized);
+}
+
 async function IconifyIcon({ name }: { name: string }) {
-  const icon = await loadIconSvg(name);
+  const icon = await loadIconifySvg(name);
   if (!icon) return iconFallback;
 
   return (
@@ -52,7 +59,7 @@ function loadIconSvg(name: string) {
   return request;
 }
 
-async function fetchIconSvg(name: string): Promise<IconSvg | null> {
+async function fetchIconSvg(name: string): Promise<IconifySvg | null> {
   const [prefix, iconName, ...rest] = name.split(":");
   if (!prefix || !iconName || rest.length > 0) return null;
 

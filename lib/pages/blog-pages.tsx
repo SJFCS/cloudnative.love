@@ -144,7 +144,7 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
   const page = blogSource.getPage([slug], lang);
   if (!page) notFound();
 
-  const { pageFooter, blog, giscus } = getContentConfig();
+  const { site, blog } = getContentConfig();
   const posts = await getBlogNavPostsCached(
     lang,
     blogSource.getPages(lang),
@@ -196,11 +196,11 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
             })}
           />
         </BlogBody>
-        {pageFooter.gitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={lang} />}
+        {site.pageFooter.gitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={lang} />}
         <BlogPostNav newer={newer} older={older} />
-        {giscus.enabled && (giscus.pages === "blog" || giscus.pages === "all") && (
+        {site.giscus.enabled && (site.giscus.pages === "blog" || site.giscus.pages === "all") && (
           <GiscusComments
-            config={giscus}
+            config={site.giscus}
             locale={lang}
             discussionKey={getGiscusDiscussionKey("blog", page.slugs)}
           />

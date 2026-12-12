@@ -217,10 +217,11 @@ const answer = 42;
 Global code block defaults live in `content/config.yaml`:
 
 ```yaml
-codeBlock:
-  lineNumbers: false
-  showLanguage: true
-  noHeader: false
+components:
+  codeBlock:
+    lineNumbers: false
+    showLanguage: true
+    noHeader: false
 ```
 
 - `lineNumbers`: default state for line numbers.
@@ -349,8 +350,9 @@ The entire file tree can be collapsed. When collapsed, it becomes a single-line 
 The global default lives in `content/config.yaml`:
 
 ```yaml
-fileExplorer:
-  sidebarOpen: true
+components:
+  fileExplorer:
+    sidebarOpen: true
 ```
 
 Editing `content/config.yaml` recompiles the affected MDX in dev, with no server restart required.

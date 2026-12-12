@@ -7,12 +7,6 @@ export const brandThemes = [
     swatches: ["#2d6dff", "#35c9ff", "#7a68ff"],
   },
   {
-    id: "blue-gold",
-    name: "蓝金",
-    nameEn: "Blue Gold",
-    swatches: ["#2d6dff", "#35c9ff", "#e8b923"],
-  },
-  {
     id: "emerald",
     name: "翡翠绿",
     nameEn: "Emerald",
@@ -57,9 +51,14 @@ export const brandThemes = [
 ] as const;
 
 export type BrandThemeId = (typeof brandThemes)[number]["id"];
+export type BrandThemeSelection = BrandThemeId | false;
 
 const brandThemeIds = new Set<string>(brandThemes.map((theme) => theme.id));
 
 export function isBrandThemeId(value: string): value is BrandThemeId {
   return brandThemeIds.has(value);
+}
+
+export function isBrandThemeSelection(value: unknown): value is BrandThemeSelection {
+  return value === false || (typeof value === "string" && isBrandThemeId(value));
 }

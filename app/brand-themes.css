@@ -4,7 +4,7 @@
  */
 
 :root {
-  --brand-gradient: linear-gradient(
+  --brand-gradient-follow-theme: linear-gradient(
     100deg,
     var(--color-fd-primary) 0%,
     color-mix(in oklab, var(--color-fd-primary) 55%, var(--color-fd-ring)) 28%,
@@ -12,6 +12,7 @@
     var(--color-fd-primary) 80%,
     color-mix(in oklab, var(--color-fd-primary) 55%, var(--color-fd-ring)) 100%
   );
+  --brand-gradient: var(--brand-gradient-follow-theme);
 }
 
 :root[data-brand-theme="classic"] {
@@ -33,28 +34,6 @@
     #a58dff 55%,
     #5f8dff 80%,
     #7de3ff 100%
-  );
-}
-
-:root[data-brand-theme="blue-gold"] {
-  --brand-gradient: linear-gradient(
-    100deg,
-    #2d6dff 0%,
-    #35c9ff 28%,
-    #e8b923 55%,
-    #2d6dff 80%,
-    #f5d04c 100%
-  );
-}
-
-:root[data-brand-theme="blue-gold"].dark {
-  --brand-gradient: linear-gradient(
-    100deg,
-    #79a4ff 0%,
-    #7de6ff 28%,
-    #f5c542 55%,
-    #79a4ff 80%,
-    #fde68a 100%
   );
 }
 
