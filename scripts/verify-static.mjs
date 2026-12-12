@@ -252,7 +252,7 @@ check(
   "docs search index is missing variant tags",
 );
 check(
-  blogSearchDocuments.some((doc) => doc.tags?.includes("fumadocs") && doc.tags?.includes("guide")),
+  blogSearchDocuments.some((doc) => doc.tags?.includes("Fumadocs") && doc.tags?.includes("Guide")),
   "blog search index is missing blog tag data",
 );
 

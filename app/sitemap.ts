@@ -79,9 +79,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const authorRegistry = getBlogAuthorRegistry();
   for (const lang of i18n.languages) {
     for (const tag of getTags(getPosts(blogSource.getPages(lang), authorRegistry))) {
-      const paths = tagRoutes.get(tag.slug) ?? {};
+      const paths = tagRoutes.get(tag.name) ?? {};
       paths[lang] = tag.url;
-      tagRoutes.set(tag.slug, paths);
+      tagRoutes.set(tag.name, paths);
     }
   }
   for (const paths of tagRoutes.values()) add(paths, "monthly", 0.6);

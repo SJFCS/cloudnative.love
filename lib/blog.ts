@@ -1,5 +1,4 @@
 import { createGetUrl, type Page } from "fumadocs-core/source";
-import slugify from "slugify";
 import type { z } from "zod";
 import type { BlogAuthor, BlogAuthorRegistry } from "./authors";
 import type { blogPageSchema } from "./frontmatter/schemas";
@@ -21,10 +20,8 @@ function resolveAuthors(
 }
 
 export interface BlogTag {
-  /** as written in the first post using it */
+  /** Original tag text and canonical tag identity. */
   name: string;
-  /** URL segment, see `tagSlug()` */
-  slug: string;
   /** URL of the tag page */
   url: string;
 }
@@ -53,16 +50,25 @@ export type BlogPage = Pick<
 /** URL of blog routes, like `getBlogUrl(['tags'], locale)` for the tags page. */
 export const getBlogUrl = createGetUrl("/blog", i18n);
 
-/** URL-safe tag segment; non-Latin tags fall back to a percent-encoded segment. */
-export function tagSlug(tag: string): string {
-  const normalized = tag.trim();
-  return (
-    slugify(normalized, {
-      lower: true,
-      strict: true,
-      trim: true,
-    }) || encodeURIComponent(normalized)
+/**
+ * Development routing decodes the segment once. Static export escapes path
+ * delimiters in its generated directories, so those URLs need one more
+ * transport-encoding pass. This affects transport only; `BlogTag.name` stays exact.
+ */
+function tagPathSegment(tag: string): string {
+  if (process.env.NODE_ENV === "development") {
+    return encodeURIComponent(tag);
+  }
+
+  const staticExportSegment = tag.replace(/([/#?\\]|%(?:2f|23|3f|5c))/gi, (value) =>
+    encodeURIComponent(value),
   );
+  return encodeURIComponent(staticExportSegment);
+}
+
+/** Tag page URL; encoding is limited to the URL transport, never the tag identity. */
+export function getTagUrl(tag: string, locale?: string): string {
+  return getBlogUrl(["tags", tagPathSegment(tag)], locale);
 }
 
 /**
@@ -94,8 +100,7 @@ export function getPosts(
     };
 
     for (const name of data.tags ?? []) {
-      const slug = tagSlug(name);
-      post.tags.push({ name, slug, url: getBlogUrl(["tags", slug], locale) });
+      post.tags.push({ name, url: getTagUrl(name, locale) });
     }
     posts.push(post);
   }
@@ -130,9 +135,9 @@ export function getTags(posts: BlogPost[]): (BlogTag & { count: number })[] {
 
   for (const post of posts) {
     for (const tag of post.tags) {
-      const info = tags.get(tag.slug);
+      const info = tags.get(tag.name);
       if (info) info.count++;
-      else tags.set(tag.slug, { ...tag, count: 1 });
+      else tags.set(tag.name, { ...tag, count: 1 });
     }
   }
 
@@ -140,14 +145,13 @@ export function getTags(posts: BlogPost[]): (BlogTag & { count: number })[] {
 }
 
 /** a tag and its posts, `undefined` when no post has it */
-export function getTagPosts(posts: BlogPost[], slug: string) {
-  const key = decode(slug);
-  const normalizedKey = tagSlug(key);
+export function getTagPosts(posts: BlogPost[], routeParam: string) {
+  const keys = new Set([routeParam, decode(routeParam)]);
   let tag: BlogTag | undefined;
   const tagged: BlogPost[] = [];
 
   for (const post of posts) {
-    const match = post.tags.find((item) => item.slug === key || item.slug === normalizedKey);
+    const match = post.tags.find((item) => keys.has(item.name));
     if (!match) continue;
 
     tag ??= match;

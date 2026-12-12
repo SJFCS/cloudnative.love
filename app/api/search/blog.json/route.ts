@@ -1,5 +1,4 @@
 import { createI18nSearchAPI } from "fumadocs-core/search/server";
-import { tagSlug } from "@/lib/blog";
 import { i18n } from "@/lib/i18n";
 import { blogSource } from "@/lib/source";
 
@@ -20,7 +19,7 @@ const search = createI18nSearchAPI("advanced", {
           description: page.data.description,
           url: page.url,
           locale,
-          tag: Array.from(new Set((page.data.tags ?? []).map(tagSlug))),
+          tag: Array.from(new Set(page.data.tags ?? [])),
           breadcrumbs: [locale === "zh" ? "博客" : "Blog"],
           structuredData: data.structuredData,
         };

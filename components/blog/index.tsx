@@ -336,8 +336,9 @@ export function BlogTags({
       <TagIcon className="size-4 text-fd-muted-foreground" />
       {tags.map((tag) => (
         <Link
-          key={tag.slug}
+          key={tag.name}
           href={tag.url}
+          prefetch={false}
           className="rounded-lg bg-fd-primary px-1.5 py-0.5 font-mono text-sm text-fd-primary-foreground"
         >
           {tag.name}
@@ -433,8 +434,9 @@ export function BlogTagCards({
     >
       {tags.map((tag) => (
         <Link
-          key={tag.slug}
+          key={tag.name}
           href={tag.url}
+          prefetch={false}
           className="flex flex-row items-center gap-2 rounded-lg border bg-fd-card px-2 py-1 font-mono text-fd-card-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
         >
           <TagIcon className="size-3.5 shrink-0 text-fd-muted-foreground" />

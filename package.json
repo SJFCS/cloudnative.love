@@ -34,7 +34,6 @@
     "react-dom": "^19.3.1",
     "remark-directive": "^4.0.0",
     "scroll-into-view-if-needed": "^3.2.1",
-    "slugify": "^1.6.9",
     "yaml": "^2.9.1",
     "yaml-loader": "^0.9.0",
     "zod": "^4.6.7"

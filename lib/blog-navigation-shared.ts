@@ -11,7 +11,7 @@ export const defaultRelatedLimit = 3;
 
 interface RelatedPostCandidate {
   url: string;
-  tags: ReadonlyArray<{ slug: string }>;
+  tags: ReadonlyArray<{ name: string }>;
 }
 
 /**
@@ -97,10 +97,10 @@ function getRelatedCandidates<T extends RelatedPostCandidate>(
   const current = posts.find((post) => post.url === currentUrl);
   if (!current) return [];
 
-  const currentTags = new Set(current.tags.map((tag) => tag.slug));
+  const currentTags = new Set(current.tags.map((tag) => tag.name));
   if (currentTags.size === 0) return [];
 
   return posts.filter(
-    (post) => post.url !== currentUrl && post.tags.some((tag) => currentTags.has(tag.slug)),
+    (post) => post.url !== currentUrl && post.tags.some((tag) => currentTags.has(tag.name)),
   );
 }

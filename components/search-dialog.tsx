@@ -378,7 +378,7 @@ export default function DocsSearchDialog(props: SharedProps) {
         locale === "zh"
           ? `${tag.count} 篇博客`
           : `${tag.count} ${tag.count === 1 ? "blog post" : "blog posts"}`,
-      value: tag.slug,
+      value: tag.name,
     })),
   ] satisfies SearchFilterOption[];
   const hasVariants = variants.length > 0;

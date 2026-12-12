@@ -27,9 +27,19 @@ export const docsPageSchema = commonPageSchema.extend({
   folder: folderPageSchema.optional(),
 });
 
+const blogTagSchema = z
+  .string()
+  .min(1, "Blog tag must not be empty")
+  .refine((tag) => tag === tag.trim(), "Blog tag must not have outer whitespace")
+  .refine(
+    (tag) => tag !== "." && tag !== ".." && !tag.includes("/"),
+    "Blog tag must not contain path separators or be a dot segment",
+  )
+  .refine((tag) => !/\p{Cc}/u.test(tag), "Blog tag must not contain control characters");
+
 export const blogPageSchema = commonPageSchema.extend({
   date: z.coerce.date().optional(),
-  tags: z.array(z.string()).optional(),
+  tags: z.array(blogTagSchema).optional(),
   authors: z.array(authorSchema).optional(),
   pin: z.number().finite().optional(),
   article_nav: z.enum(articleNavPlacements).optional(),

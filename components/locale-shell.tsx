@@ -28,7 +28,7 @@ export async function LocaleShell({ lang, children }: { lang: string; children: 
       ? (await import("@/components/dev-theme-panel")).DevThemePanel
       : null;
   const blogTags = getTags(getPosts(blogSource.getPages(lang), getBlogAuthorRegistry()))
-    .map(({ name, slug, count }) => ({ name, slug, count }))
+    .map(({ name, count }) => ({ name, count }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   return (

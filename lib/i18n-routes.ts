@@ -43,7 +43,7 @@ export function getLocalizedBlogPostParams() {
 
 function getBlogTagParams(lang: string) {
   return getTags(getPosts(blogSource.getPages(lang), getBlogAuthorRegistry())).map((tag) => ({
-    tag: tag.slug,
+    tag: tag.name,
   }));
 }
 
