@@ -39,9 +39,10 @@ directory locally at <http://localhost:4173>.
 `NEXT_PUBLIC_*` values are inlined at build time. Set them before `pnpm build`, not
 only when starting the static file server.
 
-A clean build currently fetches the Inter font from `fonts.googleapis.com` through
-`next/font/google`. The build environment therefore needs outbound network access,
-or the font should be switched to a local/self-hosted copy.
+The site prefers locally installed Maple Mono NF CN, Maple Mono NF, or Maple Mono
+for both body text and code, followed by JetBrains Mono variants and native system
+fonts. Builds do not fetch web fonts and the browser does not download separate
+font files.
 
 Preview build:
 

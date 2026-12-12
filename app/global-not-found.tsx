@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { inter } from "@/lib/fonts";
 import { i18n } from "@/lib/i18n";
 import "./global.css";
 
@@ -67,11 +66,7 @@ export const metadata: Metadata = {
 
 export default function GlobalNotFound() {
   return (
-    <html
-      lang={notFoundDefaultLanguage}
-      data-not-found-language={notFoundDefaultLanguage}
-      className={inter.className}
-    >
+    <html lang={notFoundDefaultLanguage} data-not-found-language={notFoundDefaultLanguage}>
       <body className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
         <style>{notFoundStyle}</style>
         <script

@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { LocaleShell } from "@/components/locale-shell";
 import { getContentConfig } from "@/lib/content-config";
-import { inter } from "@/lib/fonts";
 import { isLocalizedLanguage, localizedLanguages } from "@/lib/i18n-routes";
 import { getRootMetadata } from "@/lib/seo";
 import "../../global.css";
@@ -39,7 +38,6 @@ export default async function RootLayout({
   return (
     <html
       lang={lang}
-      className={inter.className}
       data-dev-theme={site.theme}
       data-brand-theme={site.brandTheme}
       suppressHydrationWarning
