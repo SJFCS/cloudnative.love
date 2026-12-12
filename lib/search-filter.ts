@@ -18,15 +18,18 @@ const docsSectionTags = new Set<string>(["guide", "framework", "headless"]);
 const variantTags = new Set<string>(searchVariants);
 
 export function getSearchTags(slugs: readonly string[]): string[] {
-  const tags = ["docs"];
-  const sectionIndex = slugs.findIndex((slug) => docsSectionTags.has(slug));
-  if (sectionIndex === -1) return tags;
+  const [section, variant] = slugs;
+  if (section === undefined || !docsSectionTags.has(section)) return [];
 
-  const section = slugs[sectionIndex];
-  const variant = slugs[sectionIndex + 1];
-  tags.push(section);
+  const tags = [section];
 
-  if (variant && variantTags.has(variant)) tags.push(variant);
+  if (
+    variant &&
+    variantTags.has(variant) &&
+    searchSectionVariants[section as SearchSection].includes(variant as SearchVariant)
+  ) {
+    tags.push(variant);
+  }
   return tags;
 }
 
@@ -85,7 +88,7 @@ export function getSearchFilterConfig(locale?: string) {
       options: [
         {
           name: isZh ? "不限" : "Any",
-          description: isZh ? "不按分类筛选" : "Do not filter by category",
+          description: isZh ? "不按文档分类筛选" : "Do not filter by docs category",
           value: undefined,
         },
         {

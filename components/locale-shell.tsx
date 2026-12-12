@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { InlineScript } from "@/components/inline-script";
 import { AppRootProvider } from "@/components/root-provider";
 import { SmoothScroll } from "@/components/smooth-scroll";
-import { tagSlug } from "@/lib/blog";
+import { getBlogAuthorRegistry } from "@/lib/authors-config";
+import { getPosts, getTags } from "@/lib/blog";
 import { getContentConfig } from "@/lib/content-config";
 import { createGiscusBootstrapScript } from "@/lib/giscus";
 import { getGitHubRepository } from "@/lib/github";
@@ -26,13 +27,9 @@ export async function LocaleShell({ lang, children }: { lang: string; children: 
     process.env.NODE_ENV === "development"
       ? (await import("@/components/dev-theme-panel")).DevThemePanel
       : null;
-  const blogTags = Array.from(
-    blogSource
-      .getPages(lang)
-      .flatMap((page) => page.data.tags ?? [])
-      .reduce((tags, name) => tags.set(tagSlug(name), name), new Map<string, string>()),
-    ([slug, name]) => ({ name, slug }),
-  ).sort((a, b) => a.name.localeCompare(b.name));
+  const blogTags = getTags(getPosts(blogSource.getPages(lang), getBlogAuthorRegistry()))
+    .map(({ name, slug, count }) => ({ name, slug, count }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <body className="flex flex-col min-h-screen">

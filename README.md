@@ -72,7 +72,7 @@ search locales and tag data, and internal `href`/`src` targets. The workflow is 
 - English uses `/en`: `/en`, `/en/docs`, `/en/blog`.
 - `/zh/...` is intentionally not generated.
 - Locale switching between root layouts performs a full page reload.
-- Search downloads `/api/search.json` and filters it in the browser.
+- Search downloads `/api/search/docs.json` and `/api/search/blog.json` separately, then filters each index in the browser.
 - Markdown copies and `llms.txt` links use `/llms.mdx/...`, not request-time rewrites.
 
 Relative Markdown links and images are resolved from the source file path (`./` or
@@ -144,14 +144,15 @@ rewrites; they should return 404.
   `index.html`, and preserve `_next/` unchanged.
 - Return `out/404.html` with HTTP status `404` for unknown paths. Never use a SPA
   fallback that returns the home page with status `200`.
-- Serve `api/search.json` as JSON, `llms.txt` as plain text, files under
-  `llms.mdx/` as Markdown, `sitemap.xml`/`robots.txt` as XML/plain text, and OG
-  images as PNG.
+- Serve `api/search/docs.json` and `api/search/blog.json` as JSON, `llms.txt` as
+  plain text, files under `llms.mdx/` as Markdown, `sitemap.xml`/`robots.txt` as
+  XML/plain text, and OG images as PNG.
 - Enable gzip or Brotli for HTML, JavaScript, CSS, JSON, text and Markdown files.
 - Cache hashed files under `_next/static/` with
   `public, max-age=31536000, immutable`; revalidate HTML on each request.
-- Do not cache `api/search.json`, `llms.txt`, `llms-full.txt` and `llms.mdx/`
-  immutably across deployments. Use a short TTL or deployment-versioned URLs.
+- Do not cache `api/search/docs.json`, `api/search/blog.json`, `llms.txt`,
+  `llms-full.txt` and `llms.mdx/` immutably across deployments. Use a short TTL
+  or deployment-versioned URLs.
 - If GitHub Pages is used, publish `.nojekyll` so `_next/` is not ignored.
 
 ## Explore
@@ -163,12 +164,13 @@ In the project, you can see:
 - `lib/frontmatter/slug.ts`: Parses and validates the language-neutral frontmatter `slug`.
 - `lib/layout.shared.tsx`: Shared options for layouts, optional but preferred to keep.
 
-| Route                          | Description                                 |
-| ------------------------------ | ------------------------------------------- |
-| `app/(default)`                | Chinese root layout and root-path routes.   |
-| `app/(localized)/[lang]`       | English root layout and `/en` routes.       |
-| `app/api/search.json/route.ts` | Build-time static search index.             |
-| `lib/pages`                    | Shared page views used by both route trees. |
+| Route                               | Description                                 |
+| ----------------------------------- | ------------------------------------------- |
+| `app/(default)`                     | Chinese root layout and root-path routes.   |
+| `app/(localized)/[lang]`            | English root layout and `/en` routes.       |
+| `app/api/search/docs.json/route.ts` | Build-time static docs search index.        |
+| `app/api/search/blog.json/route.ts` | Build-time static blog search index.        |
+| `lib/pages`                         | Shared page views used by both route trees. |
 
 ### Fumadocs MDX
 

@@ -43,26 +43,75 @@ function getRouteSection(pathname: string, locale: string): SearchSection | unde
   if (pathname === docsUrl || pathname.startsWith(`${docsUrl}/`)) return "docs";
 }
 
+function splitPageGroups(results: SortedResult[]) {
+  const groups: SortedResult[][] = [];
+
+  for (const result of results) {
+    if (result.type === "page" || groups.length === 0) {
+      groups.push([result]);
+    } else {
+      groups[groups.length - 1].push(result);
+    }
+  }
+
+  return groups;
+}
+
 function mergeResults(groups: SortedResult[][], limit: number) {
   const results: SortedResult[] = [];
   const seen = new Set<string>();
-  const maxLength = Math.max(0, ...groups.map((group) => group.length));
+  const pageGroups = groups.map(splitPageGroups);
+  const maxLength = Math.max(0, ...pageGroups.map((group) => group.length));
 
   for (let index = 0; index < maxLength && results.length < limit; index++) {
-    for (const group of groups) {
-      const result = group[index];
-      if (!result) continue;
+    for (const group of pageGroups) {
+      const pageGroup = group[index];
+      if (!pageGroup) continue;
 
-      const key = `${result.type}:${result.id}`;
-      if (seen.has(key)) continue;
+      for (const result of pageGroup) {
+        const key = `${result.type}:${result.id}`;
+        if (seen.has(key)) continue;
 
-      seen.add(key);
-      results.push(result);
+        seen.add(key);
+        results.push(result);
+        if (results.length >= limit) break;
+      }
       if (results.length >= limit) break;
     }
   }
 
   return results;
+}
+
+function createTagClient({
+  from,
+  locale,
+  allTags,
+  anyTags,
+}: {
+  from: string;
+  locale?: string;
+  allTags: readonly string[];
+  anyTags: readonly string[];
+}) {
+  if (anyTags.length < 2) {
+    return staticClient({ from, locale, tag: [...allTags, ...anyTags] });
+  }
+
+  return staticClient({
+    from,
+    locale,
+    tag: [],
+    search: {
+      where: {
+        and: [
+          ...(locale ? [{ locale: { eq: locale } }] : []),
+          ...(allTags.length > 0 ? [{ tags: { containsAll: [...allTags] } }] : []),
+          { tags: { containsAny: [...anyTags] } },
+        ],
+      },
+    },
+  });
 }
 
 interface SearchFilterMenuProps {
@@ -186,8 +235,15 @@ function FilterModeToggle({
         };
 
   return (
-    <fieldset className="m-0 inline-flex min-w-0 items-center gap-0.5 rounded-md border bg-fd-secondary/40 p-0.5 text-[10px] font-semibold tracking-wide">
+    <fieldset className="m-0 relative inline-flex min-w-0 items-center rounded-md border bg-fd-secondary/40 p-0.5 text-[10px] font-semibold tracking-wide">
       <legend className="sr-only">{copy.label}</legend>
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-y-0.5 left-0.5 w-9 rounded bg-fd-primary shadow-sm will-change-transform transition-transform duration-300 ease-out motion-reduce:transition-none",
+          mode === "or" && "translate-x-9",
+        )}
+      />
       {searchFilterModes.map((item) => (
         <button
           key={item}
@@ -196,10 +252,8 @@ function FilterModeToggle({
           title={copy[item]}
           onClick={() => onChange(item)}
           className={cn(
-            "rounded px-1.5 py-0.5 transition-colors",
-            mode === item
-              ? "bg-fd-primary text-fd-primary-foreground shadow-sm"
-              : "text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-accent-foreground",
+            "relative z-10 flex h-5 w-9 items-center justify-center rounded text-fd-muted-foreground",
+            mode === item && "text-fd-primary-foreground",
           )}
         >
           {item.toUpperCase()}
@@ -209,13 +263,88 @@ function FilterModeToggle({
   );
 }
 
+const filterModeHints = {
+  and: {
+    zh: {
+      title: "AND 筛选",
+      lines: ["文档匹配全部分类，博客匹配全部标签。", "若两者都涉及，结果合并为并集。"],
+      emptyDocsNote: "AND 下选择多个分类时，文档结果为空。",
+    },
+    en: {
+      title: "AND filter",
+      lines: [
+        "Docs match all categories, and blog posts match all tags.",
+        "If both are involved, results are merged into a union.",
+      ],
+      emptyDocsNote: "Selecting multiple categories in AND mode returns no docs.",
+    },
+  },
+  or: {
+    zh: {
+      title: "OR 筛选",
+      lines: ["文档匹配任一分类，博客匹配任一标签。", "若两者都涉及，结果合并为并集。"],
+    },
+    en: {
+      title: "OR filter",
+      lines: [
+        "Docs may match any category, and blog posts may match any tag.",
+        "If both are involved, results are merged into a union.",
+      ],
+    },
+  },
+} as const;
+
+function FilterModeHint({
+  mode,
+  locale,
+  warn,
+}: {
+  mode: SearchFilterMode;
+  locale?: string;
+  warn?: boolean;
+}) {
+  const isZh = locale === "zh";
+  const copy = filterModeHints[mode][isZh ? "zh" : "en"];
+
+  return (
+    <Popover>
+      <PopoverTrigger
+        type="button"
+        aria-label={
+          isZh ? `查看 ${mode.toUpperCase()} 筛选说明` : `Explain ${mode.toUpperCase()} filter`
+        }
+        className={cn(
+          "inline-flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold",
+          warn
+            ? "border-fd-primary/30 bg-fd-primary/10 text-fd-primary"
+            : "border-fd-border text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-accent-foreground",
+        )}
+      >
+        {warn ? "!" : "?"}
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-72 space-y-2 p-3">
+        <p className="text-sm font-medium">{copy.title}</p>
+        <ul className="list-disc space-y-1 ps-4 text-xs text-fd-muted-foreground">
+          {copy.lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        {warn && "emptyDocsNote" in copy && (
+          <p className="rounded-md border border-fd-primary/30 bg-fd-primary/10 px-2 py-1.5 text-xs font-medium text-fd-primary">
+            {copy.emptyDocsNote}
+          </p>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 export default function DocsSearchDialog(props: SharedProps) {
   const { locale } = useI18n();
   const pathname = usePathname();
   const availableBlogTags = useBlogSearchTags();
   const filters = getSearchFilterConfig(locale);
   const routeSection = getRouteSection(pathname, locale ?? i18n.defaultLanguage);
-  const docsOnly = routeSection === "docs";
   const [section, setSection] = useState<SearchSection | undefined>(routeSection);
   const [variants, setVariants] = useState<SearchVariant[]>([]);
   const [selectedBlogTags, setSelectedBlogTags] = useState<string[]>([]);
@@ -227,28 +356,6 @@ export default function DocsSearchDialog(props: SharedProps) {
     setSelectedBlogTags([]);
   }, [routeSection]);
 
-  const tags = Array.from(new Set([...(docsOnly ? ["docs"] : []), ...(section ? [section] : [])]));
-  const filterTags = Array.from(new Set([...variants, ...selectedBlogTags]));
-  const sectionOptions =
-    variants.length > 0
-      ? filters.section.options.filter(
-          (item) =>
-            item.value === undefined ||
-            variants.every((variant) =>
-              searchSectionVariants[item.value as SearchSection].includes(variant),
-            ),
-        )
-      : filters.section.options;
-  const availableSections = sectionOptions
-    .filter((item) => !docsOnly || item.value !== "blog")
-    .map((item) =>
-      docsOnly && item.value === undefined
-        ? {
-            ...item,
-            description: locale === "zh" ? "显示全部文档" : "Search all documentation",
-          }
-        : item,
-    );
   const availableVariants = section
     ? filters.variant.options.filter(
         (item) =>
@@ -267,44 +374,59 @@ export default function DocsSearchDialog(props: SharedProps) {
     },
     ...availableBlogTags.map((tag) => ({
       name: tag.name,
-      description: locale === "zh" ? "按博客标签筛选" : "Filter by blog tag",
+      description:
+        locale === "zh"
+          ? `${tag.count} 篇博客`
+          : `${tag.count} ${tag.count === 1 ? "blog post" : "blog posts"}`,
       value: tag.slug,
     })),
   ] satisfies SearchFilterOption[];
-  const tagKey = tags.join(",");
-  const filterTagKey = filterTags.join(",");
+  const hasVariants = variants.length > 0;
+  const hasBlogTags = selectedBlogTags.length > 0;
+  const docsActive = section === undefined ? hasVariants || !hasBlogTags : section !== "blog";
+  const blogActive = section === undefined ? hasBlogTags || !hasVariants : section === "blog";
   const run = useMemo(() => {
-    const baseTags = tagKey.length > 0 ? tagKey.split(",") : [];
-    const filters = filterTagKey.length > 0 ? filterTagKey.split(",") : [];
-    const tagGroups =
-      filters.length === 0
-        ? [baseTags]
-        : filterMode === "or"
-          ? filters.map((filter) => [...baseTags, filter])
-          : [[...baseTags, ...filters]];
-    const clients = tagGroups.map((tag) =>
-      staticClient({
-        from: "/api/search.json",
-        locale,
-        tag,
-      }),
-    );
+    const variantFilters = variants;
+    const blogTagFilters = selectedBlogTags;
+    const docsBaseTags = section && section !== "blog" && section !== "docs" ? [section] : [];
+    const clients = [
+      ...(docsActive
+        ? [
+            createTagClient({
+              from: "/api/search/docs.json",
+              locale,
+              allTags: filterMode === "and" ? [...docsBaseTags, ...variantFilters] : docsBaseTags,
+              anyTags: filterMode === "or" ? variantFilters : [],
+            }),
+          ]
+        : []),
+      ...(blogActive
+        ? [
+            createTagClient({
+              from: "/api/search/blog.json",
+              locale,
+              allTags: filterMode === "and" ? blogTagFilters : [],
+              anyTags: filterMode === "or" ? blogTagFilters : [],
+            }),
+          ]
+        : []),
+    ];
 
     return async (query: string) => {
+      if (clients.length === 0) return [];
       const results = await Promise.all(clients.map((client) => client.search(query)));
       return clients.length === 1 ? results[0] : mergeResults(results, 60);
     };
-  }, [filterMode, filterTagKey, locale, tagKey]);
+  }, [blogActive, docsActive, filterMode, locale, section, selectedBlogTags, variants]);
   const search = useSearch(run);
 
   function onSectionChange(value?: string) {
     const nextSection = value as SearchSection | undefined;
     setSection(nextSection);
-    setSelectedBlogTags([]);
     setVariants((current) =>
-      current.filter(
-        (variant) => !nextSection || searchSectionVariants[nextSection].includes(variant),
-      ),
+      nextSection === undefined || nextSection === "blog"
+        ? current
+        : current.filter((variant) => searchSectionVariants[nextSection].includes(variant)),
     );
   }
 
@@ -340,7 +462,7 @@ export default function DocsSearchDialog(props: SharedProps) {
             <SearchFilterMenu
               label={filters.section.label}
               selected={section ? [section] : []}
-              options={availableSections}
+              options={filters.section.options}
               onChange={(values) => onSectionChange(values[0])}
             />
             {section !== "blog" && (
@@ -377,6 +499,11 @@ export default function DocsSearchDialog(props: SharedProps) {
               </>
             )}
             <FilterModeToggle mode={filterMode} locale={locale} onChange={setFilterMode} />
+            <FilterModeHint
+              mode={filterMode}
+              locale={locale}
+              warn={filterMode === "and" && docsActive && variants.length > 1}
+            />
           </div>
         </SearchDialogFooter>
       </SearchDialogContent>

@@ -5,6 +5,7 @@ import { createContext, type ReactNode, use } from "react";
 export interface BlogSearchTag {
   name: string;
   slug: string;
+  count: number;
 }
 
 const BlogSearchTagsContext = createContext<readonly BlogSearchTag[]>([]);

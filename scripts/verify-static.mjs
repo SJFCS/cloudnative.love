@@ -105,7 +105,8 @@ for (const path of [
   "blog/index.html",
   "en/blog/index.html",
   "404.html",
-  "api/search.json",
+  "api/search/docs.json",
+  "api/search/blog.json",
   "llms.txt",
   "llms-full.txt",
   "sitemap.xml",
@@ -211,9 +212,13 @@ if (expectsNoIndex) {
 const notFound = await read("404.html");
 check(notFound.includes('<meta name="robots" content="noindex"/>'), "404.html must be noindex");
 
-const searchIndex = JSON.parse(await read("api/search.json"));
-const searchDocuments = Object.values(searchIndex.docs?.docs ?? {});
-check(searchDocuments.length > 0, "search index must contain documents");
+const docsSearchIndex = JSON.parse(await read("api/search/docs.json"));
+const blogSearchIndex = JSON.parse(await read("api/search/blog.json"));
+const docsSearchDocuments = Object.values(docsSearchIndex.docs?.docs ?? {});
+const blogSearchDocuments = Object.values(blogSearchIndex.docs?.docs ?? {});
+const searchDocuments = [...docsSearchDocuments, ...blogSearchDocuments];
+check(docsSearchDocuments.length > 0, "docs search index must contain documents");
+check(blogSearchDocuments.length > 0, "blog search index must contain documents");
 check(
   searchDocuments.every((doc) => doc.locale === "zh" || doc.locale === "en"),
   "search index contains an unexpected locale",
@@ -223,20 +228,32 @@ check(
   "search index contains an unsupported /zh URL",
 );
 check(
-  searchDocuments.some((doc) => doc.url?.startsWith("/docs") && doc.tags?.includes("docs")),
-  "search index is missing Chinese docs",
+  docsSearchDocuments.every(
+    (doc) => doc.url?.startsWith("/docs") || doc.url?.startsWith("/en/docs"),
+  ),
+  "docs search index contains non-docs pages",
 );
 check(
-  searchDocuments.some((doc) => doc.url?.startsWith("/en/docs") && doc.tags?.includes("docs")),
-  "search index is missing English docs",
+  blogSearchDocuments.every(
+    (doc) => doc.url?.startsWith("/blog") || doc.url?.startsWith("/en/blog"),
+  ),
+  "blog search index contains non-blog pages",
 );
 check(
-  searchDocuments.some((doc) => doc.tags?.includes("blog") && doc.tags?.includes("guide")),
-  "search index is missing blog tag data",
+  docsSearchDocuments.some((doc) => doc.url?.startsWith("/docs") && doc.tags?.includes("guide")),
+  "docs search index is missing Chinese docs",
 );
 check(
-  searchDocuments.some((doc) => doc.tags?.includes("nextjs")),
-  "search index is missing docs variant tags",
+  docsSearchDocuments.some((doc) => doc.url?.startsWith("/en/docs") && doc.tags?.includes("guide")),
+  "docs search index is missing English docs",
+);
+check(
+  docsSearchDocuments.some((doc) => doc.tags?.includes("nextjs")),
+  "docs search index is missing variant tags",
+);
+check(
+  blogSearchDocuments.some((doc) => doc.tags?.includes("fumadocs") && doc.tags?.includes("guide")),
+  "blog search index is missing blog tag data",
 );
 
 const htmlFiles = await collectHtmlFiles(outDir);

@@ -11,6 +11,42 @@ discoverable by its title and headings.
 Try searching for `Markdown`, `MDX`, or `i18n`. The result should open the matching page in the
 current locale.
 
+## Search filters
+
+Docs and blog posts use separate search indexes:
+
+- The docs index contains scopes, categories, and page content.
+- The blog index contains posts and frontmatter tags.
+
+Categories therefore only filter docs, and tags only filter blog posts. A tag shared by docs and a
+blog post never matches the other index.
+
+### Scope
+
+The scope decides which index is queried:
+
+| Scope                                | Index         |
+| ------------------------------------ | ------------- |
+| Docs / Guides / Framework / Headless | Docs          |
+| Blog                                 | Blog          |
+| All                                  | Docs and blog |
+
+With the "All" scope, the selected filters narrow the queried indexes:
+
+| Selected              | Docs index | Blog index |
+| --------------------- | ---------- | ---------- |
+| No categories or tags | Query      | Query      |
+| Categories only       | Query      | Skip       |
+| Tags only             | Skip       | Query      |
+| Categories and tags   | Query      | Query      |
+
+### AND / OR
+
+- **AND**: docs match all categories, and blog posts match all tags.
+- **OR**: docs may match any category, and blog posts may match any tag.
+- Selecting multiple categories in AND mode returns no docs.
+- If both are involved, results are merged into a union per page.
+
 ## Breadcrumbs
 
 Breadcrumbs follow the nested content structure. For example:
