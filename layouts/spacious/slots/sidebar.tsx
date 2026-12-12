@@ -12,11 +12,10 @@ import type { ComponentProps } from "react";
 import * as Base from "../../../components/docs-sidebar/base";
 import { getLinkItemKey, SidebarLinkItem } from "../../../components/docs-sidebar/link-item";
 import { SidebarPageTree } from "../../../components/docs-sidebar/page-tree";
-import { SiteLogoProvider } from "../../../components/site-logo";
 import { buttonVariants } from "../../../components/ui/button";
 import { cn } from "../../../lib/cn";
 import { mergeRefs } from "../../../lib/merge-refs";
-import { useSpaciousLayout } from "./..";
+import { useSpaciousLayout } from "../context";
 
 export type SidebarProviderProps = Omit<Base.SidebarProviderProps, "collapsible">;
 export type SidebarProps = ComponentProps<"aside">;
@@ -106,9 +105,7 @@ export function Sidebar({
             >
               <div className="flex min-h-0 w-(--fd-sidebar-width) flex-1 flex-col">
                 <div className="flex items-center gap-2 h-(--fd-header-height) my-2 ps-5.5 pe-3">
-                  <SiteLogoProvider placement="sidebar">
-                    <slots.navTitle className="inline-flex items-center gap-2 min-w-0 me-auto text-[0.9375rem] font-semibold" />
-                  </SiteLogoProvider>
+                  <slots.navTitle className="inline-flex items-center gap-2 min-w-0 me-auto text-[0.9375rem] font-semibold" />
                   <Base.SidebarCollapseTrigger
                     className={cn(
                       buttonVariants({ variant: "ghost", size: "icon-sm" }),

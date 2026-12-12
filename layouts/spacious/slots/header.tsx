@@ -2,10 +2,9 @@
 import { SidebarIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 import { SidebarTrigger } from "../../../components/docs-sidebar/base";
-import { SiteLogoProvider } from "../../../components/site-logo";
 import { buttonVariants } from "../../../components/ui/button";
 import { cn } from "../../../lib/cn";
-import { useSpaciousLayout } from "./..";
+import { useSpaciousLayout } from "../context";
 
 /** the mobile navbar */
 export function Header({ className, ...props }: ComponentProps<"header">) {
@@ -20,9 +19,7 @@ export function Header({ className, ...props }: ComponentProps<"header">) {
       )}
       {...props}
     >
-      <SiteLogoProvider placement="mobile-header">
-        <slots.navTitle className="inline-flex items-center gap-2.5 me-auto font-semibold" />
-      </SiteLogoProvider>
+      <slots.navTitle className="inline-flex items-center gap-2.5 me-auto font-semibold" />
       {slots.searchTrigger && <slots.searchTrigger.sm hideIfDisabled className="p-2" />}
       <SidebarTrigger
         data-mobile-menu=""

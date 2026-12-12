@@ -22,7 +22,7 @@ import {
   CollapsibleTrigger,
 } from "../../../../components/ui/collapsible";
 import { cn } from "../../../../lib/cn";
-import { useSpaciousLayout } from "../..";
+import { useSpaciousLayout } from "../../context";
 
 const variants = { normal: TocDefault, clerk: TocClerk, block: TocBlock };
 

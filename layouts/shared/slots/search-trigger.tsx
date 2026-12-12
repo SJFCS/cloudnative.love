@@ -37,7 +37,7 @@ export function SearchTrigger({
   variant = color ?? "ghost",
   ...props
 }: SearchTriggerProps) {
-  const { enabled, dialogHandle } = useSearchContext();
+  const { enabled, dialogHandle, setOpenSearch } = useSearchContext();
   const t = useTranslations({ note: "search trigger" });
   if (hideIfDisabled && !enabled) return null;
 
@@ -55,6 +55,7 @@ export function SearchTrigger({
         )}
         data-search=""
         aria-label={t("Open Search", { note: "aria-label" })}
+        onClick={() => setOpenSearch(true)}
       >
         <Search />
       </Dialog.Trigger>
@@ -67,7 +68,7 @@ export interface FullSearchTriggerProps extends ComponentProps<"button"> {
 }
 
 export function FullSearchTrigger({ hideIfDisabled, ...props }: FullSearchTriggerProps) {
-  const { enabled, hotKey, dialogHandle } = useSearchContext();
+  const { enabled, hotKey, dialogHandle, setOpenSearch } = useSearchContext();
   const t = useTranslations({ note: "search trigger" });
   if (hideIfDisabled && !enabled) return null;
 
@@ -78,6 +79,10 @@ export function FullSearchTrigger({ hideIfDisabled, ...props }: FullSearchTrigge
         type="button"
         data-search-full=""
         {...props}
+        onClick={(event) => {
+          props.onClick?.(event);
+          setOpenSearch(true);
+        }}
         className={cn(
           "inline-flex items-center gap-2 rounded-lg border bg-fd-secondary/50 p-1.5 ps-2 text-sm text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground",
           props.className,

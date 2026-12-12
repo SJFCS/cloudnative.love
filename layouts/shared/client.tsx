@@ -138,25 +138,25 @@ function useBaseSlotsProps(): BaseSlotsProps {
   return props;
 }
 
-function InlineThemeSwitch(props: ThemeSwitchProps) {
+export function InlineThemeSwitch(props: ThemeSwitchProps) {
   const { themeSwitch } = useBaseSlotsProps();
   if (themeSwitch.component) return themeSwitch.component;
   return <ThemeSwitch {...props} {...themeSwitch} />;
 }
 
-function InlineSearchTrigger(props: SearchTriggerProps) {
+export function InlineSearchTrigger(props: SearchTriggerProps) {
   const { searchToggle } = useBaseSlotsProps();
   if (searchToggle.components?.sm) return searchToggle.components.sm;
   return <SearchTrigger {...props} {...searchToggle.sm} />;
 }
 
-function InlineSearchTriggerFull(props: FullSearchTriggerProps) {
+export function InlineSearchTriggerFull(props: FullSearchTriggerProps) {
   const { searchToggle } = useBaseSlotsProps();
   if (searchToggle.components?.lg) return searchToggle.components.lg;
   return <FullSearchTrigger {...props} {...searchToggle.full} />;
 }
 
-function InlineNavTitle({ href: defaultUrl = "/", ...props }: ComponentProps<"a">) {
+export function InlineNavTitle({ href: defaultUrl = "/", ...props }: ComponentProps<"a">) {
   const { url = defaultUrl, title } = useBaseSlotsProps().nav ?? {};
 
   if (typeof title === "function") return title({ href: url, ...props });

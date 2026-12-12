@@ -190,6 +190,28 @@ figure[data-command-hover="true"] .ap-marker-container[data-command-active="true
   transition: none;
 }
 
+.site-logo {
+  view-transition-name: site-logo;
+  view-transition-class: morph;
+}
+
+#nd-sidebar .site-logo,
+#nd-subnav .site-logo {
+  view-transition-name: none;
+}
+
+@media (min-width: 768px) {
+  #nd-sidebar .site-logo {
+    view-transition-name: site-logo;
+  }
+}
+
+@media (max-width: 767px) {
+  #nd-subnav .site-logo {
+    view-transition-name: site-logo;
+  }
+}
+
 ::view-transition-group(.morph) {
   animation-duration: var(--site-motion-morph);
   animation-timing-function: var(--site-motion-ease-out);

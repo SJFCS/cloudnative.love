@@ -16,7 +16,7 @@ import { SidebarCollapseTrigger, useSidebar } from "../../../components/docs-sid
 import { buttonVariants } from "../../../components/ui/button";
 import { cn } from "../../../lib/cn";
 import { sitePanelClassName } from "../../../lib/site-styles";
-import { useSpaciousLayout } from "./..";
+import { useSpaciousLayout } from "../context";
 import { Breadcrumb, type BreadcrumbProps, useBreadcrumbItems } from "./slots/breadcrumb";
 import { Footer, type FooterProps } from "./slots/footer";
 import { MobileDocsPanelFrame } from "./slots/mobile-panel";
