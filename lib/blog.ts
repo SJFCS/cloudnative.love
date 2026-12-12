@@ -15,6 +15,7 @@ function resolveAuthors(
       title: entry.title ?? author?.title,
       url: entry.url ?? author?.url,
       image: entry.image ?? author?.image,
+      icon: entry.icon ?? author?.icon,
     };
   });
 }

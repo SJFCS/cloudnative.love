@@ -5,6 +5,7 @@ export const authorSchema = z.object({
   title: z.string().optional(),
   url: z.string().optional(),
   image: z.string().optional(),
+  icon: z.string().optional(),
 });
 
 export type BlogAuthor = z.infer<typeof authorSchema>;
@@ -31,6 +32,7 @@ export function createBlogAuthorRegistry(config: AuthorsFile): BlogAuthorRegistr
       title: author.title,
       url: author.url,
       image: author.image,
+      icon: author.icon,
     };
     entries[author.name] = value;
     entries[author.name.toLowerCase()] = value;
@@ -49,6 +51,7 @@ export function createBlogAuthorRegistry(config: AuthorsFile): BlogAuthorRegistr
       title: entry.title ?? author.title,
       url: entry.url ?? author.url,
       image: entry.image ?? author.image,
+      icon: entry.icon ?? author.icon,
     };
   });
 

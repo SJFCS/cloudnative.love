@@ -1,17 +1,29 @@
 defaultAuthors:
   - name: CloudNative Love
-  - name: Joel Marcey
+  - name: DeepSeek
 
 authors:
   - name: CloudNative Love
     title: Maintainer
     url: https://cloudnative.love
     image: https://github.com/SJFCS.png
-  - name: Joel Marcey
-    title: Co-creator of Docusaurus 1
-    url: https://github.com/JoelMarcey
-    image: https://github.com/JoelMarcey.png
-  - name: Sébastien Lorber
-    title: Docusaurus maintainer
-    url: https://sebastienlorber.com
-    image: https://github.com/slorber.png
+
+  - name: GPT
+    title: OpenAI
+    url: https://openai.com
+    icon: bi:openai
+
+  - name: DeepSeek
+    title: DeepSeek AI
+    url: https://www.deepseek.com
+    icon: devicon:deepseek
+
+  - name: Gemini
+    title: Google AI
+    url: https://gemini.google.com
+    icon: devicon:gemini
+
+  - name: Claude
+    title: Anthropic
+    url: https://claude.ai
+    icon: devicon:claude

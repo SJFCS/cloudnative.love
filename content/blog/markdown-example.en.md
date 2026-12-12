@@ -49,7 +49,7 @@ Use only the `name` field in each author object; title, avatar, and URL are fill
 ```yaml
 authors:
   - name: CloudNative Love
-  - name: Joel Marcey
+ - name: DeepSeek
 ```
 
 Or provide a full inline object to override details for one post:

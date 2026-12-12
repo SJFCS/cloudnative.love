@@ -49,7 +49,7 @@ authors:
 ```yaml
 authors:
   - name: CloudNative Love
-  - name: Joel Marcey
+  - name: DeepSeek
 ```
 
 也可以直接写成完整对象，适合从 Docusaurus 迁移或为单篇文章覆盖作者信息：

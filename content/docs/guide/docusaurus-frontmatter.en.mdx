@@ -111,8 +111,9 @@ Blog frontmatter `authors` and `content/authors.yaml` use the same author fields
 | `title` | string | No       | Job title, role, or description     |
 | `url`   | string | No       | Author profile or website URL       |
 | `image` | string | No       | Author avatar URL or path           |
+| `icon`  | string | No       | Iconify ID used as the avatar       |
 
-`image_url` has been removed; author avatars use `image`. Inline author fields override matching fields from `content/authors.yaml`.
+`image_url` has been removed; author avatars use `image`, falling back to `icon` when no image is set. `icon` accepts an Iconify ID such as `devicon:deepseek`. Inline author fields override matching fields from `content/authors.yaml`.
 
 ## Author registry
 

@@ -111,8 +111,9 @@ sidebar_position: 2
 | `title` | string | 否   | 职位、头衔或角色           |
 | `url`   | string | 否   | 作者主页或资料链接         |
 | `image` | string | 否   | 作者头像 URL 或路径        |
+| `icon`  | string | 否   | Iconify 图标 ID，用作头像  |
 
-`image_url` 已移除，作者头像统一使用 `image`。frontmatter 中的作者字段会覆盖 `content/authors.yaml` 中同名作者的对应字段。
+`image_url` 已移除，作者头像使用 `image`，没有 `image` 时回退到 `icon`。`icon` 使用 Iconify ID，例如 `devicon:deepseek`。frontmatter 中的作者字段会覆盖 `content/authors.yaml` 中同名作者的对应字段。
 
 ## 作者注册表
 

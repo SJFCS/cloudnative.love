@@ -20,6 +20,7 @@ import {
   defaultArticleNavTab,
 } from "../../lib/blog-navigation-shared";
 import { cn } from "../../lib/cn";
+import { resolveIconifyIcon } from "../../lib/iconify";
 import { TOCProvider } from "../toc";
 import { BlogPanel, BlogTOCSidebar } from "./panel";
 import { BlogSidebar } from "./sidebar";
@@ -49,6 +50,45 @@ function BlogImage({ src, alt, width, height, loading = "lazy", ...props }: Blog
   }
 
   return <Image src={src} alt={alt} width={width} height={height} loading={loading} {...props} />;
+}
+
+function BlogAuthorAvatar({
+  author,
+  className,
+  title,
+}: {
+  author: BlogAuthor;
+  className?: string;
+  title?: string;
+}) {
+  if (author.image) {
+    return (
+      <BlogImage
+        src={author.image}
+        alt=""
+        title={title}
+        width={28}
+        height={28}
+        className={cn("size-7 rounded-full", className)}
+      />
+    );
+  }
+
+  const icon = resolveIconifyIcon(author.icon);
+  if (!icon) return null;
+
+  return (
+    <span
+      aria-hidden="true"
+      title={title}
+      className={cn(
+        "inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-fd-secondary text-fd-secondary-foreground [&_svg]:size-4",
+        className,
+      )}
+    >
+      {icon}
+    </span>
+  );
 }
 
 export function BlogCards({
@@ -91,20 +131,14 @@ export function BlogCard({ post }: { post: BlogPost }) {
         </div>
         <p className="text-sm text-fd-muted-foreground empty:hidden">{post.description}</p>
         <div className="mt-auto flex flex-row items-center pt-4">
-          {post.authors.map(
-            (author) =>
-              author.image && (
-                <BlogImage
-                  key={author.name}
-                  src={author.image}
-                  alt={author.name}
-                  title={author.name}
-                  width={24}
-                  height={24}
-                  className="-ms-2 size-6 rounded-full border-2 border-fd-card first:ms-0 group-hover:border-fd-accent"
-                />
-              ),
-          )}
+          {post.authors.map((author) => (
+            <BlogAuthorAvatar
+              key={author.name}
+              author={author}
+              title={author.name}
+              className="-ms-2 size-6 border-2 border-fd-card first:ms-0 group-hover:border-fd-accent"
+            />
+          ))}
           {post.date && <BlogDate date={post.date} className="ms-auto text-xs text-fd-primary" />}
         </div>
       </div>
@@ -288,15 +322,7 @@ export function BlogAuthors({
       {authors.map((author) => {
         const content = (
           <>
-            {author.image && (
-              <BlogImage
-                src={author.image}
-                alt=""
-                width={28}
-                height={28}
-                className="size-7 rounded-full"
-              />
-            )}
+            <BlogAuthorAvatar author={author} />
             <span className="flex flex-col leading-tight">
               <span className="font-medium">{author.name}</span>
               {author.title && (
