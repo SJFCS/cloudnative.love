@@ -18,7 +18,13 @@ import {
 } from "fumadocs-ui/components/dialog/search";
 import { useI18n } from "fumadocs-ui/contexts/i18n";
 import { Check, ChevronDown } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import {
+  type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useBlogSearchTags } from "@/components/blog-search-tags";
 import { buttonVariants } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -120,6 +126,7 @@ interface SearchFilterMenuProps {
   disabled?: boolean;
   multiple?: boolean;
   multiHint?: string;
+  longPressHint?: string;
   placeholder?: string;
   options: readonly SearchFilterOption[];
   onChange: (values: string[]) => void;
@@ -131,11 +138,65 @@ function SearchFilterMenu({
   disabled = false,
   multiple = false,
   multiHint,
+  longPressHint,
   placeholder,
   options,
   onChange,
 }: SearchFilterMenuProps) {
   const [open, setOpen] = useState(false);
+  const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressStart = useRef<{ x: number; y: number } | null>(null);
+  const longPressTriggered = useRef(false);
+
+  useEffect(
+    () => () => {
+      if (longPressTimer.current !== null) clearTimeout(longPressTimer.current);
+    },
+    [],
+  );
+
+  function clearLongPress() {
+    if (longPressTimer.current !== null) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+    longPressStart.current = null;
+  }
+
+  function toggleItem(item: SearchFilterOption) {
+    if (item.value === undefined) {
+      onChange([]);
+    } else if (selected.includes(item.value)) {
+      onChange(selected.filter((value) => value !== item.value));
+    } else {
+      onChange([...selected, item.value]);
+    }
+  }
+
+  function startLongPress(event: ReactPointerEvent<HTMLButtonElement>, item: SearchFilterOption) {
+    if (!multiple) return;
+
+    longPressTriggered.current = false;
+    if (event.pointerType === "mouse") return;
+
+    clearLongPress();
+    longPressStart.current = { x: event.clientX, y: event.clientY };
+    longPressTimer.current = setTimeout(() => {
+      longPressTimer.current = null;
+      longPressStart.current = null;
+      longPressTriggered.current = true;
+      toggleItem(item);
+    }, 500);
+  }
+
+  function moveLongPress(event: ReactPointerEvent<HTMLButtonElement>) {
+    if (!longPressStart.current) return;
+
+    const deltaX = event.clientX - longPressStart.current.x;
+    const deltaY = event.clientY - longPressStart.current.y;
+    if (Math.hypot(deltaX, deltaY) > 10) clearLongPress();
+  }
+
   const selectedOptions = selected
     .map((value) => options.find((item) => item.value === value))
     .filter((option) => option !== undefined);
@@ -171,15 +232,23 @@ function SearchFilterMenu({
               <button
                 key={item.value ?? "all"}
                 type="button"
+                onPointerDown={(event) => startLongPress(event, item)}
+                onPointerMove={moveLongPress}
+                onPointerUp={clearLongPress}
+                onPointerCancel={clearLongPress}
+                onPointerLeave={clearLongPress}
+                onContextMenu={(event) => {
+                  if (multiple) event.preventDefault();
+                }}
                 onClick={(event) => {
+                  if (longPressTriggered.current) {
+                    longPressTriggered.current = false;
+                    event.preventDefault();
+                    return;
+                  }
+
                   if (multiple && (event.ctrlKey || event.metaKey)) {
-                    if (item.value === undefined) {
-                      onChange([]);
-                    } else if (selected.includes(item.value)) {
-                      onChange(selected.filter((value) => value !== item.value));
-                    } else {
-                      onChange([...selected, item.value]);
-                    }
+                    toggleItem(item);
                     return;
                   }
 
@@ -187,7 +256,7 @@ function SearchFilterMenu({
                   setOpen(false);
                 }}
                 className={cn(
-                  "flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-start",
+                  "flex w-full touch-manipulation select-none items-start gap-2 rounded-lg px-2 py-1.5 text-start",
                   isSelected
                     ? "bg-fd-primary/10 text-fd-primary"
                     : "hover:bg-fd-accent hover:text-fd-accent-foreground",
@@ -201,9 +270,12 @@ function SearchFilterMenu({
               </button>
             );
           })}
-          {multiple && multiHint && (
+          {multiple && (multiHint || longPressHint) && (
             <p className="mt-1 border-t border-fd-border/60 px-2 pt-1.5 text-[10px] text-fd-muted-foreground">
-              {multiHint}
+              {multiHint && <span className="pointer-coarse:hidden">{multiHint}</span>}
+              {longPressHint && (
+                <span className="hidden pointer-coarse:inline">{longPressHint}</span>
+              )}
             </p>
           )}
         </PopoverContent>
@@ -294,6 +366,17 @@ const filterModeHints = {
   },
 } as const;
 
+const multiSelectHints = {
+  zh: {
+    keyboard: "按住 Ctrl/⌘ 点击可多选",
+    touch: "长按条目可多选",
+  },
+  en: {
+    keyboard: "Hold Ctrl/⌘ and click to select multiple",
+    touch: "Long-press an item to select multiple",
+  },
+} as const;
+
 function FilterModeHint({
   mode,
   locale,
@@ -344,6 +427,7 @@ export default function DocsSearchDialog(props: SharedProps) {
   const pathname = usePathname();
   const availableBlogTags = useBlogSearchTags();
   const filters = getSearchFilterConfig(locale);
+  const multiSelectHint = multiSelectHints[locale === "zh" ? "zh" : "en"];
   const routeSection = getRouteSection(pathname, locale ?? i18n.defaultLanguage);
   const [section, setSection] = useState<SearchSection | undefined>(routeSection);
   const [variants, setVariants] = useState<SearchVariant[]>([]);
@@ -470,11 +554,8 @@ export default function DocsSearchDialog(props: SharedProps) {
                 label={filters.variant.label}
                 selected={variants}
                 multiple
-                multiHint={
-                  locale === "zh"
-                    ? "按住 Ctrl/⌘ 点击可多选"
-                    : "Hold Ctrl/⌘ and click to select multiple"
-                }
+                multiHint={multiSelectHint.keyboard}
+                longPressHint={multiSelectHint.touch}
                 disabled={variantDisabled}
                 placeholder={locale === "zh" ? "无分类" : "No categories"}
                 options={availableVariants}
@@ -488,11 +569,8 @@ export default function DocsSearchDialog(props: SharedProps) {
                   label={locale === "zh" ? "标签" : "Tag"}
                   selected={selectedBlogTags}
                   multiple
-                  multiHint={
-                    locale === "zh"
-                      ? "按住 Ctrl/⌘ 点击可多选"
-                      : "Hold Ctrl/⌘ and click to select multiple"
-                  }
+                  multiHint={multiSelectHint.keyboard}
+                  longPressHint={multiSelectHint.touch}
                   options={blogTagOptions}
                   onChange={setSelectedBlogTags}
                 />
