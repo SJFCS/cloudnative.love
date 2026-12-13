@@ -1,8 +1,7 @@
 "use client";
 
-import type { SharedProps } from "fumadocs-ui/contexts/search";
 import { RootProvider } from "fumadocs-ui/provider/next";
-import { type ComponentProps, lazy, Suspense, useEffect, useState } from "react";
+import { type ComponentProps, lazy } from "react";
 import { type BlogSearchTag, BlogSearchTagsProvider } from "@/components/blog-search-tags";
 import { SiteConfigProvider, type SiteConfigValue } from "@/components/site-config-provider";
 import { SiteNavigationGuard } from "@/components/site-navigation";
@@ -11,24 +10,6 @@ import { SiteSectionRestoreGuard } from "@/components/site-section-restore";
 import { SiteRouteTransitionTrigger } from "@/components/site-view-transition";
 
 const LazyDocsSearchDialog = lazy(() => import("@/components/search-dialog"));
-
-function DeferredSearchDialog(props: SharedProps) {
-  const [mounted, setMounted] = useState(props.open);
-
-  useEffect(() => {
-    if (props.open) setMounted(true);
-  }, [props.open]);
-
-  if (!mounted) {
-    return null;
-  }
-
-  return (
-    <Suspense fallback={null}>
-      <LazyDocsSearchDialog {...props} />
-    </Suspense>
-  );
-}
 
 export function AppRootProvider({
   theme,
@@ -50,7 +31,7 @@ export function AppRootProvider({
         <SiteRouteTransitionTrigger />
         <RootProvider
           {...props}
-          search={{ SearchDialog: DeferredSearchDialog, ...search }}
+          search={{ SearchDialog: LazyDocsSearchDialog, ...search }}
           theme={{
             ...theme,
             scriptProps: {
