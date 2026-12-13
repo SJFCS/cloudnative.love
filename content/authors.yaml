@@ -6,7 +6,8 @@ authors:
   - name: CloudNative Love
     title: Maintainer
     url: https://cloudnative.love
-    image: https://github.com/SJFCS.png
+    icon: andrsrxn:user-circle
+    # image: https://github.com/SJFCS.png
 
   - name: GPT
     title: OpenAI
