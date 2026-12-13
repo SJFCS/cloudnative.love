@@ -108,6 +108,10 @@ for (const path of [
   "en/docs/index.html",
   "blog/index.html",
   "en/blog/index.html",
+  "blog/atom.xml",
+  "blog/rss.xml",
+  "en/blog/atom.xml",
+  "en/blog/rss.xml",
   "404.html",
   "api/search/docs.json",
   "api/search/blog.json",
@@ -217,6 +221,20 @@ if (expectsNoIndex) {
 const llms = await read("llms.txt");
 check(llms.includes("](/llms.mdx/blog/"), "llms.txt must include Chinese blog pages");
 check(llms.includes("](/llms.mdx/en/blog/"), "llms.txt must include English blog pages");
+
+const rss = await read("blog/rss.xml");
+const atom = await read("blog/atom.xml");
+check(rss.includes('<rss version="2.0"'), "blog/rss.xml must be an RSS 2.0 feed");
+check(
+  atom.includes('<feed xmlns="http://www.w3.org/2005/Atom"'),
+  "blog/atom.xml must be an Atom feed",
+);
+check(
+  (await read("blog/index.html")).includes(
+    `<link rel="alternate" type="application/rss+xml" href="${new URL("/blog/rss.xml", siteUrl).toString()}"`,
+  ),
+  "blog page must advertise the RSS feed",
+);
 
 const notFound = await read("404.html");
 check(notFound.includes('<meta name="robots" content="noindex"/>'), "404.html must be noindex");

@@ -28,6 +28,7 @@ import { ReadingStatsBadge } from "@/components/reading-stats";
 import { SitePage } from "@/components/site-page";
 import { getBlogAuthorRegistry } from "@/lib/authors-config";
 import { findPost, getBlogUrl, getPosts, getTagPosts, getTags } from "@/lib/blog";
+import { withBlogFeedLinks } from "@/lib/blog-feed";
 import { getBlogNavPostsCached, getRelatedPosts } from "@/lib/blog-navigation";
 import { resolveArticleNavPlacement } from "@/lib/blog-navigation-shared";
 import { getContentConfig } from "@/lib/content-config";
@@ -74,13 +75,16 @@ export function getBlogListMetadata(lang: string): Metadata {
           description: "Notes on cloud native practices, tooling, and learning.",
         };
 
-  return createPageMetadata({
+  return withBlogFeedLinks(
+    createPageMetadata({
+      lang,
+      path: getBlogUrl([], lang),
+      title: copy.title,
+      description: copy.description,
+      languages: getBlogRouteLanguagePaths([]),
+    }),
     lang,
-    path: getBlogUrl([], lang),
-    title: copy.title,
-    description: copy.description,
-    languages: getBlogRouteLanguagePaths([]),
-  });
+  );
 }
 
 export function BlogListPage({ lang }: { lang: string }) {
@@ -128,17 +132,20 @@ export async function getBlogPostMetadata(lang: string, slug: string): Promise<M
   if (!page) notFound();
   const publishedTime = page.data.date ? new Date(page.data.date).toISOString() : undefined;
 
-  return createPageMetadata({
+  return withBlogFeedLinks(
+    createPageMetadata({
+      lang,
+      path: page.url,
+      title: page.data.title,
+      description: page.data.description,
+      image: page.data.image ?? getBlogPostImageUrl(page).url,
+      type: "article",
+      publishedTime,
+      keywords: page.data.tags,
+      languages: getBlogPostLanguagePaths(slug),
+    }),
     lang,
-    path: page.url,
-    title: page.data.title,
-    description: page.data.description,
-    image: page.data.image ?? getBlogPostImageUrl(page).url,
-    type: "article",
-    publishedTime,
-    keywords: page.data.tags,
-    languages: getBlogPostLanguagePaths(slug),
-  });
+  );
 }
 
 export async function BlogPostPage({ lang, slug }: { lang: string; slug: string }) {
@@ -221,13 +228,16 @@ export function getBlogTagsMetadata(lang: string): Metadata {
       ? { title: "博客标签", description: "按标签浏览博客文章。" }
       : { title: "Blog Tags", description: "Browse blog posts by tag." };
 
-  return createPageMetadata({
+  return withBlogFeedLinks(
+    createPageMetadata({
+      lang,
+      path: getBlogUrl(["tags"], lang),
+      title: copy.title,
+      description: copy.description,
+      languages: getBlogRouteLanguagePaths(["tags"]),
+    }),
     lang,
-    path: getBlogUrl(["tags"], lang),
-    title: copy.title,
-    description: copy.description,
-    languages: getBlogRouteLanguagePaths(["tags"]),
-  });
+  );
 }
 
 export function BlogTagsPage({ lang }: { lang: string }) {
@@ -257,16 +267,19 @@ export function getBlogTagMetadata(lang: string, tag: string): Metadata {
   const result = getTagPosts(getPosts(blogSource.getPages(lang), getBlogAuthorRegistry()), tag);
   if (!result) notFound();
 
-  return createPageMetadata({
+  return withBlogFeedLinks(
+    createPageMetadata({
+      lang,
+      path: result.tag.url,
+      title: `${result.tag.name} · ${lang === "zh" ? "博客" : "Blog"}`,
+      description:
+        lang === "zh"
+          ? `标签「${result.tag.name}」下的博客文章。`
+          : `Blog posts tagged "${result.tag.name}".`,
+      languages: getBlogTagLanguagePaths(tag),
+    }),
     lang,
-    path: result.tag.url,
-    title: `${result.tag.name} · ${lang === "zh" ? "博客" : "Blog"}`,
-    description:
-      lang === "zh"
-        ? `标签「${result.tag.name}」下的博客文章。`
-        : `Blog posts tagged "${result.tag.name}".`,
-    languages: getBlogTagLanguagePaths(tag),
-  });
+  );
 }
 
 export function BlogTagPage({ lang, tag }: { lang: string; tag: string }) {

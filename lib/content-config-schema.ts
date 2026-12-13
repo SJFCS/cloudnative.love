@@ -45,9 +45,17 @@ const siteMenuItemLabelSchema = z.union([
   }),
 ]);
 
+const siteMenuItemHrefSchema = z.union([
+  z.string().trim().min(1),
+  z.object({
+    zh: z.string().trim().min(1),
+    en: z.string().trim().min(1),
+  }),
+]);
+
 const siteMenuLinkSchema = z.object({
   label: siteMenuItemLabelSchema,
-  href: z.string().trim().min(1),
+  href: siteMenuItemHrefSchema,
   icon: z.string().trim().min(1).optional(),
   external: z.boolean().optional(),
 });

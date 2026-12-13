@@ -53,6 +53,9 @@ components:
   terminal: {}
 ```
 
+`moreMenu.links[].href` accepts either a string or a locale map such as
+`{ zh: /blog/rss.xml, en: /en/blog/rss.xml }`.
+
 Menu links accept a string or `{ zh, en }` label. External links are detected for
 `http(s)`, `mailto`, `tel`, and protocol-relative URLs; set `external` explicitly
 only to override that behavior. Missing optional component fields receive the
@@ -130,6 +133,7 @@ search locales and tag data, and internal `href`/`src` targets. The workflow is 
 
 - Chinese is the default language and has no locale prefix: `/`, `/docs`, `/blog`.
 - English uses `/en`: `/en`, `/en/docs`, `/en/blog`.
+- Blog feeds are available at `/blog/rss.xml` and `/blog/atom.xml`; English feeds use `/en/blog/rss.xml` and `/en/blog/atom.xml`.
 - `/zh/...` is intentionally not generated.
 - Locale switching between root layouts performs a full page reload.
 - Search downloads `/api/search/docs.json` and `/api/search/blog.json` separately, then filters each index in the browser.
@@ -206,7 +210,8 @@ rewrites; they should return 404.
   fallback that returns the home page with status `200`.
 - Serve `api/search/docs.json` and `api/search/blog.json` as JSON, `llms.txt` as
   plain text, files under `llms.mdx/` as Markdown, `sitemap.xml`/`robots.txt` as
-  XML/plain text, and OG images as PNG.
+  XML/plain text, blog feeds as `application/rss+xml` or `application/atom+xml`,
+  and OG images as PNG.
 - Enable gzip or Brotli for HTML, JavaScript, CSS, JSON, text and Markdown files.
 - Cache hashed files under `_next/static/` with
   `public, max-age=31536000, immutable`; revalidate HTML on each request.

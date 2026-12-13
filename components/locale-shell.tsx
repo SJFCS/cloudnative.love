@@ -29,8 +29,9 @@ export async function LocaleShell({ lang, children }: { lang: string; children: 
       ? (await import("@/components/dev-theme-panel")).DevThemePanel
       : null;
   const moreMenuLinks = await Promise.all(
-    site.moreMenu.links.map(async ({ icon, ...link }) => ({
+    site.moreMenu.links.map(async ({ href, icon, ...link }) => ({
       ...link,
+      href: typeof href === "string" ? href : href[lang === "zh" ? "zh" : "en"],
       icon: await loadIconifySvg(icon),
     })),
   );
