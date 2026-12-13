@@ -34,6 +34,9 @@ export default (phase) => {
           loaders: ["yaml-loader"],
           as: "*.js",
         },
+        "*.cast": {
+          type: "asset",
+        },
       },
     },
   };

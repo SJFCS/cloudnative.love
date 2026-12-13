@@ -71,24 +71,40 @@ const numberOptions = new Set([
 export function remarkDirectiveTerminal() {
   return async (tree: unknown, file: MdxFile) => {
     file.data?._compiler?.addDependency?.(getContentConfigPath());
-    if (isParent(tree)) await transformChildren(tree, file);
+    if (!isParent(tree)) return;
+
+    const context: TransformContext = {
+      imports: [],
+      importedCasts: new Map(),
+    };
+    await transformChildren(tree, file, context);
+    tree.children.unshift(...context.imports);
   };
 }
 
-async function transformChildren(parent: ParentNode, file: MdxFile) {
+interface TransformContext {
+  imports: MdastNode[];
+  importedCasts: Map<string, string>;
+}
+
+async function transformChildren(parent: ParentNode, file: MdxFile, context: TransformContext) {
   for (const child of parent.children) {
-    if (isParent(child)) await transformChildren(child, file);
+    if (isParent(child)) await transformChildren(child, file, context);
   }
 
   for (let index = 0; index < parent.children.length; index++) {
     const node = parent.children[index];
     if (!isTerminal(node)) continue;
 
-    parent.children.splice(index, 1, await toPlayer(node, file));
+    parent.children.splice(index, 1, await toPlayer(node, file, context));
   }
 }
 
-async function toPlayer(node: DirectiveNode, file: MdxFile): Promise<MdastNode> {
+async function toPlayer(
+  node: DirectiveNode,
+  file: MdxFile,
+  context: TransformContext,
+): Promise<MdastNode> {
   const options = readAttributes(node.attributes);
   const src = options.src;
   if (!src) {
@@ -102,6 +118,7 @@ async function toPlayer(node: DirectiveNode, file: MdxFile): Promise<MdastNode> 
     node.type === "containerDirective" ? readChapters(node.children) : ([] as TerminalChapter[]);
   const chapters = manualChapters.length > 0 ? manualChapters : await readCastChapters(src, file);
   const attributes: JsxAttribute[] = [];
+  const srcAttribute = isRelativeLocalSource(src) ? importSource(src, file, context) : undefined;
 
   if (label) attributes.push(stringAttribute("aria-label", label));
   if (chapters.length > 0)
@@ -113,6 +130,10 @@ async function toPlayer(node: DirectiveNode, file: MdxFile): Promise<MdastNode> 
 
   for (const [name, value] of Object.entries(options)) {
     if (name === "aria-label" || name === "label") continue;
+    if (name === "src" && srcAttribute) {
+      attributes.push(srcAttribute);
+      continue;
+    }
     attributes.push(toAttribute(name, value));
   }
 
@@ -122,6 +143,54 @@ async function toPlayer(node: DirectiveNode, file: MdxFile): Promise<MdastNode> 
     attributes,
     children: [],
     position: node.position,
+  };
+}
+
+function isRelativeLocalSource(src: string) {
+  return !/^(?:[a-z]+:)?\/\//i.test(src) && !src.startsWith("data:") && !src.startsWith("/");
+}
+
+function importSource(src: string, file: MdxFile, context: TransformContext): JsxAttribute {
+  const baseDir = file.dirname ?? file.cwd ?? process.cwd();
+  const absolutePath = path.resolve(baseDir, src);
+  const existing = context.importedCasts.get(absolutePath);
+  if (existing) return identifierAttribute("src", existing);
+
+  const identifier = `__cast${context.importedCasts.size}`;
+  const importPath = toImportPath(absolutePath, baseDir);
+  context.importedCasts.set(absolutePath, identifier);
+  context.imports.push(importDeclaration(identifier, importPath));
+  return identifierAttribute("src", identifier);
+}
+
+function toImportPath(filePath: string, dir: string) {
+  const relativePath = path.relative(dir, filePath);
+  const posixPath = relativePath.split(path.sep).join("/");
+  if (path.isAbsolute(relativePath) || posixPath.startsWith("../")) return posixPath;
+  return `./${posixPath}`;
+}
+
+function importDeclaration(identifier: string, importPath: string): MdastNode {
+  return {
+    type: "mdxjsEsm",
+    data: {
+      estree: {
+        type: "Program",
+        sourceType: "module",
+        body: [
+          {
+            type: "ImportDeclaration",
+            source: { type: "Literal", value: importPath },
+            specifiers: [
+              {
+                type: "ImportDefaultSpecifier",
+                local: { type: "Identifier", name: identifier },
+              },
+            ],
+          },
+        ],
+      },
+    },
   };
 }
 
@@ -281,6 +350,29 @@ function booleanAttribute(name: string, value: boolean): JsxAttribute {
 
 function numberAttribute(name: string, value: number): JsxAttribute {
   return expressionAttribute(name, String(value), value);
+}
+
+function identifierAttribute(name: string, identifier: string): JsxAttribute {
+  return {
+    type: "mdxJsxAttribute",
+    name,
+    value: {
+      type: "mdxJsxAttributeValueExpression",
+      value: identifier,
+      data: {
+        estree: {
+          type: "Program",
+          sourceType: "module",
+          body: [
+            {
+              type: "ExpressionStatement",
+              expression: { type: "Identifier", name: identifier },
+            },
+          ],
+        },
+      },
+    },
+  };
 }
 
 function expressionAttribute(name: string, value: string, expression: unknown): JsxAttribute {
