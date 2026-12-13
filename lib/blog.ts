@@ -3,6 +3,7 @@ import type { z } from "zod";
 import type { BlogAuthor, BlogAuthorRegistry } from "./authors";
 import type { blogPageSchema } from "./frontmatter/schemas";
 import { i18n } from "./i18n";
+import { getBlogPostImageUrl } from "./shared";
 
 function resolveAuthors(
   entries: z.output<typeof blogPageSchema>["authors"],
@@ -35,7 +36,7 @@ export interface BlogPost {
   title: string;
   description?: string;
   date?: Date;
-  /** cover image URL */
+  /** cover image URL, falling back to the generated social image */
   image?: string;
   /** pinned posts come first, lower values have higher priority */
   pin?: number;
@@ -94,7 +95,7 @@ export function getPosts(
       title: data.title,
       description: data.description,
       date: data.date === undefined ? undefined : new Date(data.date),
-      image: data.image,
+      image: data.image ?? getBlogPostImageUrl({ slugs, locale }).url,
       pin: data.pin,
       tags: [],
       authors: postAuthors,

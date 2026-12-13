@@ -11,12 +11,20 @@ pnpm dev
 
 Open <http://localhost:3000> with your browser to see the result.
 
+Development loads `.env.development`, which sets `NEXT_PUBLIC_SITE_URL` to
+`http://localhost:3000`, so canonical and Open Graph URLs point at the local
+server. Production builds do not load this file.
+
 `pnpm dev` runs `next dev` directly. The development theme panel saves changes through
 the same-origin `/api/dev-config` Route Handler in
 `app/api/dev-config/route.dev.ts`. The `.dev.ts` route is only registered while the
 development server is running and is excluded from production builds. Giscus
 `repoId` and `categoryId` lookups use `/api/dev-giscus` so GitHub requests happen on
 the server.
+
+`pnpm dev:og` starts the same development server with
+`NEXT_PUBLIC_SITE_URL=http://localhost:3000` pinned in the command, for previewing
+OG cards against local URLs.
 
 ## Site configuration
 
@@ -78,6 +86,22 @@ The site prefers locally installed Maple Mono NF CN, Maple Mono NF, or Maple Mon
 for both body text and code, followed by JetBrains Mono variants and native system
 fonts. Builds do not fetch web fonts and the browser does not download separate
 font files.
+
+OG images also prefer a local Maple Mono NF CN installation. Set `OG_FONT_PATH`
+and optionally `OG_FONT_BOLD_PATH` to font files when building on a machine with a
+different font location; otherwise generation falls back to the bundled JetBrains
+Mono files.
+
+The deterministic background system includes 16 compositions, spanning blueprint
+grids, halftone dots, constellation maps, square-grid fields, perspective horizons,
+layered light beams, radial halos, network graphs, Voronoi cells, particle fields,
+frosted glass, audio waveforms, oscilloscope traces, crystal lattices, pixel noise,
+and mechanical diagrams. Generated cards show the title, an optional two-line
+description, and the site.
+
+In development, open <http://localhost:3000/og-demo/> to preview every composition.
+The dev-only image route accepts `composition` and `palette` query parameters, for
+example <http://localhost:3000/og-demo/image/?composition=voronoi&palette=2>.
 
 Preview build:
 

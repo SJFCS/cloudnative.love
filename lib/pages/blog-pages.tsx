@@ -35,6 +35,7 @@ import { getGiscusDiscussionKey } from "@/lib/giscus";
 import { i18n } from "@/lib/i18n";
 import { readReadingStats } from "@/lib/reading-stats";
 import { createPageMetadata, type LanguagePaths } from "@/lib/seo";
+import { getBlogPostImageUrl } from "@/lib/shared";
 import { blogSource } from "@/lib/source";
 
 function getBlogRouteLanguagePaths(parts: string[]) {
@@ -132,7 +133,7 @@ export async function getBlogPostMetadata(lang: string, slug: string): Promise<M
     path: page.url,
     title: page.data.title,
     description: page.data.description,
-    image: page.data.image,
+    image: page.data.image ?? getBlogPostImageUrl(page).url,
     type: "article",
     publishedTime,
     keywords: page.data.tags,

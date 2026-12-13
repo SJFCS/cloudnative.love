@@ -5,7 +5,9 @@ import Lenis from "lenis";
 import {
   CheckIcon,
   ChevronDownIcon,
+  ExternalLinkIcon,
   GaugeIcon,
+  ImageIcon,
   PaletteIcon,
   RefreshCwIcon,
   RotateCcwIcon,
@@ -71,6 +73,9 @@ const devPanelCopyZh = {
   title: "开发调试",
   description: "切换站点主题、标题渐变、滚动模式、动画速度和评论区。",
   introNote: "这里只展示常用调试项，不是全部参数配置。完整参数请查看 content/config.yaml。",
+  quickLinks: "快捷地址",
+  ogDemo: "OG 图片预览",
+  ogDemoDescription: "查看全部 OG 背景构图和分享卡片。",
   animationSpeed: "动画速度",
   animationSpeedDescription: "临时调整所有正在运行和新出现的动画，不写入配置。",
   animationRate: "播放速率",
@@ -143,6 +148,9 @@ const devPanelCopyEn: Record<keyof typeof devPanelCopyZh, string> = {
   description: "Switch site theme, title gradient, scroll mode, animation speed, and comments.",
   introNote:
     "Only common debugging options are shown here, not every setting. Edit content/config.yaml for the full configuration.",
+  quickLinks: "Quick links",
+  ogDemo: "OG image preview",
+  ogDemoDescription: "Browse every OG background composition and share card.",
   animationSpeed: "Animation speed",
   animationSpeedDescription:
     "Temporarily changes every current and new animation without writing the config.",
@@ -797,6 +805,28 @@ export function DevThemePanel({
 
           <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             <div ref={scrollContentRef} className="px-4 py-4">
+              <div className="mb-4 border-b pb-4">
+                <div className="mb-2 text-xs font-medium">{copy.quickLinks}</div>
+                <a
+                  href="/og-demo/"
+                  target="_blank"
+                  rel="noreferrer"
+                  title={copy.ogDemoDescription}
+                  className="flex min-w-0 items-center gap-2 rounded-lg border px-2 py-2 text-start transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+                >
+                  <span className="grid size-7 shrink-0 place-items-center rounded-md border bg-fd-muted text-fd-muted-foreground">
+                    <ImageIcon className="size-3.5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-xs font-medium">{copy.ogDemo}</span>
+                    <span className="block truncate font-mono text-[10px] text-fd-muted-foreground">
+                      /og-demo/
+                    </span>
+                  </span>
+                  <ExternalLinkIcon className="size-3.5 shrink-0 text-fd-muted-foreground" />
+                </a>
+              </div>
+
               <div className="mb-4 border-b pb-4">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="text-xs font-medium">{copy.theme}</span>

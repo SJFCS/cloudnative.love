@@ -5,6 +5,7 @@
   "scripts": {
     "build": "next build",
     "dev": "next dev",
+    "dev:og": "NEXT_PUBLIC_SITE_URL=http://localhost:3000 next dev",
     "start": "next start",
     "serve": "serve out",
     "types:check": "next typegen && tsc --noEmit",

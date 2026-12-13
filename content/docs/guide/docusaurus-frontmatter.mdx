@@ -31,6 +31,17 @@ sidebar_position: 2
 
 `auto` 会跳过 frontmatter、代码块、import、JSX/HTML 等非正文内容。`<!-- truncate -->` 是 Docusaurus 的摘要标记，本项目不会识别。
 
+## OG 图片
+
+未设置 `image` 时，文档和博客文章都会在构建时自动生成 Open Graph 图片：
+
+| 页面类型 | 中文地址                    | 英文地址                       |
+| -------- | --------------------------- | ------------------------------ |
+| 文档     | `/og/docs/<slug>/image.png` | `/en/og/docs/<slug>/image.png` |
+| 博客文章 | `/og/blog/<slug>/image.png` | `/en/og/blog/<slug>/image.png` |
+
+frontmatter 中的 `image` 优先于自动生成的图片，可以继续用于指定博客封面或自定义分享图。
+
 ## slug 字段
 
 `slug` 覆盖由文件路径生成的 URL。它描述语言无关的页面路径，不包含 `/en` 或 `.en` 等语言标记；语言前缀由页面语言自动添加。

@@ -360,9 +360,14 @@ import { Banner } from "@/components/banner";
 The OG image generator runs on the server and should not be embedded in MDX content:
 
 ```tsx title="app/[lang]/og/docs/[...slug]/route.tsx"
-import { generate, getImageResponseOptions } from "@/lib/og/mono";
-import { ImageResponse } from "next/og";
+import { generateOgImage } from "@/lib/og/render";
 
-const options = await getImageResponseOptions();
-return new ImageResponse(generate({ title, description }), options);
+return generateOgImage({
+  seed: page.url,
+  title: page.data.title,
+  description: page.data.description,
+  site: "cloudnative.love",
+});
 ```
+
+The page URL seed deterministically selects the background palette and composition, so rebuilding the same page produces the same image. Generated cards show the title, an optional description, and the site. Descriptions are limited to two lines with responsive font sizing. The 16 compositions cover blueprint grids, halftone dots, constellations, square-grid fields, perspective horizons, layered light beams, radial halos, network graphs, Voronoi cells, particle fields, glass, audio waveforms, oscilloscopes, crystals, pixel noise, and mechanical diagrams. In development, open `/og-demo/` to preview every composition, or use `/og-demo/image/?composition=voronoi&palette=2` for a single image. Text prefers the locally installed Maple Mono NF CN and falls back to the bundled JetBrains Mono.

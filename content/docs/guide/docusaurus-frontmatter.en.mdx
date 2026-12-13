@@ -31,6 +31,17 @@ These fields work on both documentation and blog pages.
 
 `auto` skips frontmatter, code fences, imports, JSX/HTML, and other non-prose blocks. `<!-- truncate -->` is a Docusaurus-only marker and is not recognized here.
 
+## OG images
+
+When `image` is not set, documentation pages and blog posts both generate an Open Graph image at build time:
+
+| Page type | Chinese URL                 | English URL                    |
+| --------- | --------------------------- | ------------------------------ |
+| Docs      | `/og/docs/<slug>/image.png` | `/en/og/docs/<slug>/image.png` |
+| Blog post | `/og/blog/<slug>/image.png` | `/en/og/blog/<slug>/image.png` |
+
+The `image` frontmatter field takes precedence over the generated image, so it can still be used for a blog cover or a custom social image.
+
 ## slug field
 
 `slug` overrides the URL derived from the file path. It describes a language-neutral page path and must not contain locale markers such as `/en` or `.en`; the language prefix is added automatically from the page locale.

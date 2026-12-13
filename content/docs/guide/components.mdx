@@ -343,9 +343,14 @@ import { Banner } from "@/components/banner";
 OG 图片生成器运行在服务端，不应直接放进 MDX 正文：
 
 ```tsx title="app/[lang]/og/docs/[...slug]/route.tsx"
-import { generate, getImageResponseOptions } from "@/lib/og/mono";
-import { ImageResponse } from "next/og";
+import { generateOgImage } from "@/lib/og/render";
 
-const options = await getImageResponseOptions();
-return new ImageResponse(generate({ title, description }), options);
+return generateOgImage({
+  seed: page.url,
+  title: page.data.title,
+  description: page.data.description,
+  site: "cloudnative.love",
+});
 ```
+
+背景配色和构图由页面 URL 的稳定哈希选择，同一页面多次构建会得到相同图片。生成图显示标题、可选描述和站点；描述最多保留两行并自动调整字号。现有的 16 种构图覆盖蓝图网格、点阵渐变、星阵、方格点阵、透视网格、光束、径向光晕、网络节点、沃罗诺伊、粒子场、玻璃拟态、声波频谱、示波器、晶体结构、像素噪声和机械结构。开发环境可打开 `/og-demo/` 预览全部构图；单图可通过 `/og-demo/image/?composition=voronoi&palette=2` 查看。字体优先使用本机的 Maple Mono NF CN，缺失时回退到仓库内置的 JetBrains Mono。

@@ -1,7 +1,7 @@
 import { getBlogAuthorRegistry } from "@/lib/authors-config";
 import { getPosts, getTags } from "@/lib/blog";
 import { i18n } from "@/lib/i18n";
-import { getPageImageUrl } from "@/lib/shared";
+import { getBlogPostImageUrl, getPageImageUrl } from "@/lib/shared";
 import { blogSource, source } from "@/lib/source";
 
 export const localizedLanguages = i18n.languages.filter((lang) => lang !== i18n.defaultLanguage);
@@ -68,6 +68,21 @@ export function getLocalizedDocsOgParams() {
     source.getPages(lang).map((page) => ({
       lang,
       slug: getPageImageUrl(page).segments,
+    })),
+  );
+}
+
+export function getDefaultBlogOgParams() {
+  return blogSource.getPages(i18n.defaultLanguage).map((page) => ({
+    slug: getBlogPostImageUrl(page).segments,
+  }));
+}
+
+export function getLocalizedBlogOgParams() {
+  return localizedLanguages.flatMap((lang) =>
+    blogSource.getPages(lang).map((page) => ({
+      lang,
+      slug: getBlogPostImageUrl(page).segments,
     })),
   );
 }
