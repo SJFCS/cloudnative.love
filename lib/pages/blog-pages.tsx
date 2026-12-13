@@ -180,7 +180,11 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
           </div>
           <BlogDescription>{post.description}</BlogDescription>
           <BlogAuthors authors={post.authors} />
-          <BlogTags tags={post.tags} />
+          <BlogTags
+            tags={post.tags}
+            tagsUrl={getBlogUrl(["tags"], lang)}
+            tagsLabel={lang === "zh" ? "查看全部标签" : "Browse all tags"}
+          />
           {(post.date || readingStats) && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fd-muted-foreground">
               {post.date && <BlogDate date={post.date} />}

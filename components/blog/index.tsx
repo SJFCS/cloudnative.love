@@ -11,7 +11,7 @@ import {
 import NextImage from "next/image";
 import type { ComponentProps, ReactNode } from "react";
 import type { BlogAuthor } from "../../lib/authors";
-import type { BlogPost, BlogTag } from "../../lib/blog";
+import { type BlogPost, type BlogTag, isTagPrefetchable } from "../../lib/blog";
 import type { BlogNavPost } from "../../lib/blog-navigation";
 import {
   type ArticleNavPlacement,
@@ -352,19 +352,28 @@ export function BlogAuthors({
 
 export function BlogTags({
   tags,
+  tagsUrl,
+  tagsLabel,
   className,
   ...props
-}: ComponentProps<"div"> & { tags: BlogTag[] }) {
+}: ComponentProps<"div"> & { tags: BlogTag[]; tagsUrl: string; tagsLabel: string }) {
   if (tags.length === 0) return;
 
   return (
     <div {...props} className={cn("flex flex-row flex-wrap items-center gap-2", className)}>
-      <TagIcon className="size-4 text-fd-muted-foreground" />
+      <Link
+        href={tagsUrl}
+        aria-label={tagsLabel}
+        title={tagsLabel}
+        className="-m-1 rounded-md p-1 text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-primary"
+      >
+        <TagIcon className="size-4" />
+      </Link>
       {tags.map((tag) => (
         <Link
           key={tag.name}
           href={tag.url}
-          prefetch={false}
+          prefetch={isTagPrefetchable(tag) ? undefined : false}
           className="rounded-lg bg-fd-primary px-1.5 py-0.5 font-mono text-sm text-fd-primary-foreground"
         >
           {tag.name}
@@ -462,7 +471,7 @@ export function BlogTagCards({
         <Link
           key={tag.name}
           href={tag.url}
-          prefetch={false}
+          prefetch={isTagPrefetchable(tag) ? undefined : false}
           className="flex flex-row items-center gap-2 rounded-lg border bg-fd-card px-2 py-1 font-mono text-fd-card-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
         >
           <TagIcon className="size-3.5 shrink-0 text-fd-muted-foreground" />

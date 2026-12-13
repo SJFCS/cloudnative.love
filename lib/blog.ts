@@ -59,18 +59,24 @@ export const getBlogUrl = createGetUrl("/blog", i18n);
  */
 function tagPathSegment(tag: string): string {
   if (process.env.NODE_ENV === "development") {
-    return encodeURIComponent(tag);
+    return encodeURIComponent(tag).replaceAll(".", "%2E");
   }
 
   const staticExportSegment = tag.replace(/([/#?\\]|%(?:2f|23|3f|5c))/gi, (value) =>
     encodeURIComponent(value),
   );
-  return encodeURIComponent(staticExportSegment);
+  return encodeURIComponent(staticExportSegment).replaceAll(".", "%2E");
 }
 
 /** Tag page URL; encoding is limited to the URL transport, never the tag identity. */
 export function getTagUrl(tag: string, locale?: string): string {
-  return getBlogUrl(["tags", tagPathSegment(tag)], locale);
+  const url = getBlogUrl(["tags", tagPathSegment(tag)], locale);
+  return url.endsWith("/") ? url : `${url}/`;
+}
+
+/** Static-export prefetches loop for tags containing URL path delimiters. */
+export function isTagPrefetchable(tag: BlogTag): boolean {
+  return !/[/%#?\\]/.test(tag.name);
 }
 
 /**
