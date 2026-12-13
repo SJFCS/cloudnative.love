@@ -35,13 +35,19 @@ under `components`:
 site:
   brandTheme: false # false follows site.theme; or use a preset id
   moreMenu:
+    prefetch: false
     links:
-      - label: { zh: 关于, en: About }
-        href: /about/
-        icon: lucide:info # Iconify id, inlined at build time
+      - label: { zh: 资源, en: Resources }
+        icon: lucide:library # Iconify id, inlined at build time
+        collapse: auto
+        children:
+          - label: { zh: 关于, en: About }
+            href: { zh: /about/, en: /en/about/ }
+            prefetch: true
       - label: GitHub
         href: https://github.com/SJFCS/cloudnative.love
         icon: simple-icons:github
+        collapse: always
   pageFooter:
     gitInfo: true
   giscus:
@@ -53,12 +59,20 @@ components:
   terminal: {}
 ```
 
-`moreMenu.links[].href` accepts either a string or a locale map such as
-`{ zh: /blog/rss.xml, en: /en/blog/rss.xml }`.
+Menu `label` and `href` accept either a string or a locale map. Locale-map keys must
+match `i18n.languages` in `lib/i18n.ts`; a missing current locale falls back to the
+default language. Children are recursive and can carry their own `href`, `icon`,
+`children`, and `prefetch`.
 
-Menu links accept a string or `{ zh, en }` label. External links are detected for
-`http(s)`, `mailto`, `tel`, and protocol-relative URLs; set `external` explicitly
-only to override that behavior. Missing optional component fields receive the
+Top-level links also accept `collapse`: `always` keeps the whole link tree in the
+More menu, `mobile` shows it in the desktop navbar but moves it to More on mobile,
+and `auto` keeps it in the navbar while there is room. Overflow is never dropped:
+the full tree moves into More. Parent links may omit `href`; clicking the row then
+expands or collapses its children.
+
+`prefetch` defaults to `false` and is inherited from the nearest parent. External
+links (`http(s)`, `mailto`, `tel`, and protocol-relative URLs) and non-HTML targets
+such as RSS XML never prefetch. Missing optional component fields receive the
 defaults defined in `lib/content-config-schema.ts`.
 
 ## Deployment

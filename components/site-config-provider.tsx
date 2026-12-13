@@ -2,19 +2,7 @@
 
 import { createContext, type ReactNode, use } from "react";
 import type { ContentConfig } from "@/lib/content-config-schema";
-
-export interface SiteMenuIcon {
-  body: string;
-  prefix: string;
-  viewBox: string;
-}
-
-export interface SiteMenuLink {
-  label: string | { zh: string; en: string };
-  href: string;
-  external?: boolean;
-  icon?: SiteMenuIcon | null;
-}
+import type { SiteMenuLink } from "@/lib/site-menu";
 
 export interface SiteConfigValue {
   title: string;

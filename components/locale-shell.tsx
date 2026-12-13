@@ -6,10 +6,13 @@ import { SmoothScroll } from "@/components/smooth-scroll";
 import { getBlogAuthorRegistry } from "@/lib/authors-config";
 import { getPosts, getTags } from "@/lib/blog";
 import { getContentConfig } from "@/lib/content-config";
+import type { SiteMenuLinkConfig } from "@/lib/content-config-schema";
 import { createGiscusBootstrapScript } from "@/lib/giscus";
 import { getGitHubRepository } from "@/lib/github";
+import { i18n } from "@/lib/i18n";
 import { loadIconifySvg } from "@/lib/iconify";
 import { translations } from "@/lib/layout.shared";
+import { isExternalHref, isPrefetchableHref, type SiteMenuLink } from "@/lib/site-menu";
 import { blogSource } from "@/lib/source";
 
 const themeChoiceScript = `
@@ -22,6 +25,39 @@ try {
 }
 `;
 
+function resolveLocalizedText(value: string | Record<string, string>, lang: string) {
+  if (typeof value === "string") return value;
+
+  return value[lang] ?? value[i18n.defaultLanguage] ?? Object.values(value)[0] ?? "";
+}
+
+async function resolveMenuLink(
+  link: SiteMenuLinkConfig,
+  lang: string,
+  inheritedPrefetch: boolean,
+  depth = 0,
+  path = "0",
+): Promise<SiteMenuLink> {
+  const href = link.href ? resolveLocalizedText(link.href, lang) : undefined;
+  const inherited = link.prefetch ?? inheritedPrefetch;
+  const children = await Promise.all(
+    (link.children ?? []).map((child, index) =>
+      resolveMenuLink(child, lang, inherited, depth + 1, `${path}-${index}`),
+    ),
+  );
+
+  return {
+    id: path,
+    label: resolveLocalizedText(link.label, lang),
+    href,
+    external: href ? isExternalHref(href) : false,
+    prefetch: href ? inherited && isPrefetchableHref(href) : false,
+    icon: await loadIconifySvg(link.icon),
+    children,
+    ...(depth === 0 && link.collapse ? { collapse: link.collapse } : {}),
+  };
+}
+
 export async function LocaleShell({ lang, children }: { lang: string; children: ReactNode }) {
   const { site, components, smoothScroll } = getContentConfig();
   const DevThemePanel =
@@ -29,11 +65,9 @@ export async function LocaleShell({ lang, children }: { lang: string; children: 
       ? (await import("@/components/dev-theme-panel")).DevThemePanel
       : null;
   const moreMenuLinks = await Promise.all(
-    site.moreMenu.links.map(async ({ href, icon, ...link }) => ({
-      ...link,
-      href: typeof href === "string" ? href : href[lang === "zh" ? "zh" : "en"],
-      icon: await loadIconifySvg(icon),
-    })),
+    site.moreMenu.links.map((link, index) =>
+      resolveMenuLink(link, lang, site.moreMenu.prefetch, 0, `${index}`),
+    ),
   );
   const blogTags = getTags(getPosts(blogSource.getPages(lang), getBlogAuthorRegistry()))
     .map(({ name, count }) => ({ name, count }))

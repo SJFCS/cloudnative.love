@@ -18,16 +18,34 @@ site:
   brandTheme: classic
   # Additional links shown in the header "more" menu.
   moreMenu:
-    links: []
-    # links:
-    #   - label: { zh: 关于, en: About }
-    #     href: /about/
-    #     icon: lucide:info
-    #   - label: GitHub
-    #     href: https://github.com/SJFCS/cloudnative.love
-    #     icon: simple-icons:github
-    #     # http(s), mailto, tel, and // links are detected automatically.
-    #     external: true
+    # Inherited by every link unless the link or its nearest parent overrides it.
+    prefetch: false
+    links:
+      - label: { zh: 博客订阅, en: Blog Subscribe }
+        icon: lucide:rss
+        # always: always lives in "more";
+        # mobile: navbar on desktop, "more" on mobile;
+        # auto: stays in the navbar while there is room, otherwise moves to "more".
+        collapse: always
+        children:
+          - label: { zh: RSS 订阅, en: RSS Feed }
+            href: { zh: /blog/rss.xml, en: /en/blog/rss.xml }
+          - label: { zh: Atom 订阅, en: Atom Feed }
+            href: { zh: /blog/atom.xml, en: /en/blog/atom.xml }
+      # More examples:
+      # - label: { zh: 关于, en: About }
+      #   href: /about/
+      #   icon: lucide:info
+      #   collapse: auto
+      #   children:
+      #     - label: { zh: 团队, en: Team }
+      #       href: { zh: /about/team/, en: /en/about/team/ }
+      #       prefetch: true
+      # - label: GitHub
+      #   href: https://github.com/SJFCS/cloudnative.love
+      #   icon: simple-icons:github
+      #   collapse: always
+      #   # http(s), mailto, tel, and // links are detected automatically.
   # Footer metadata for documentation pages and blog posts.
   pageFooter:
     # Show the GitHub edit link, last updated date, and commit hash.

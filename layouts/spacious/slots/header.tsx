@@ -2,6 +2,7 @@
 import { SidebarIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 import { SidebarTrigger } from "../../../components/docs-sidebar/base";
+import { SiteMoreMenu } from "../../../components/site-more-menu";
 import { buttonVariants } from "../../../components/ui/button";
 import { cn } from "../../../lib/cn";
 import { useSpaciousLayout } from "../context";
@@ -21,6 +22,7 @@ export function Header({ className, ...props }: ComponentProps<"header">) {
     >
       <slots.navTitle className="inline-flex items-center gap-2.5 me-auto font-semibold" />
       {slots.searchTrigger && <slots.searchTrigger.sm hideIfDisabled className="p-2" />}
+      <SiteMoreMenu triggerClassName="text-fd-muted-foreground" />
       <SidebarTrigger
         data-mobile-menu=""
         data-site-mobile-action=""

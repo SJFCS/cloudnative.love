@@ -8,6 +8,8 @@ import {
 } from "./blog-navigation-shared";
 import { type BrandThemeSelection, isBrandThemeSelection } from "./brand-themes";
 import { type DevThemeId, isDevThemeId } from "./dev-themes";
+import { i18n } from "./i18n";
+import { type SiteMenuCollapse, siteMenuCollapseValues } from "./site-menu";
 import {
   defaultScrollMode,
   defaultScrollValue,
@@ -37,32 +39,90 @@ const siteAssetSchema = z
     }
   }, "Expected a root-relative path or absolute URL");
 
-const siteMenuItemLabelSchema = z.union([
+const siteMenuLanguages = new Set<string>(i18n.languages);
+
+const siteMenuItemTextSchema = z.union([
   z.string().trim().min(1),
-  z.object({
-    zh: z.string().trim().min(1),
-    en: z.string().trim().min(1),
+  z.record(z.string(), z.string().trim().min(1)).superRefine((value, context) => {
+    const entries = Object.entries(value);
+
+    if (entries.length === 0) {
+      context.addIssue({
+        code: "custom",
+        message: "Expected at least one locale",
+      });
+    }
+
+    for (const [language] of entries) {
+      if (!siteMenuLanguages.has(language)) {
+        context.addIssue({
+          code: "custom",
+          path: [language],
+          message: `Unknown locale "${language}"; expected one of ${i18n.languages.join(", ")}`,
+        });
+      }
+    }
   }),
 ]);
 
-const siteMenuItemHrefSchema = z.union([
-  z.string().trim().min(1),
-  z.object({
-    zh: z.string().trim().min(1),
-    en: z.string().trim().min(1),
-  }),
-]);
+export interface SiteMenuLinkConfig {
+  label: string | Record<string, string>;
+  href?: string | Record<string, string>;
+  icon?: string;
+  collapse?: SiteMenuCollapse;
+  prefetch?: boolean;
+  children?: SiteMenuLinkConfig[];
+}
 
-const siteMenuLinkSchema = z.object({
-  label: siteMenuItemLabelSchema,
-  href: siteMenuItemHrefSchema,
-  icon: z.string().trim().min(1).optional(),
-  external: z.boolean().optional(),
-});
+const siteMenuLinkSchema: z.ZodType<SiteMenuLinkConfig> = z.lazy(() =>
+  z
+    .object({
+      label: siteMenuItemTextSchema,
+      href: siteMenuItemTextSchema.optional(),
+      icon: z.string().trim().min(1).optional(),
+      collapse: z.enum(siteMenuCollapseValues).optional(),
+      prefetch: z.boolean().optional(),
+      children: z.array(siteMenuLinkSchema).default([]),
+    })
+    .strict()
+    .superRefine((link, context) => {
+      if (!link.href && !link.children?.length) {
+        context.addIssue({
+          code: "custom",
+          path: ["href"],
+          message: "A menu link needs an href or at least one child",
+        });
+      }
+    }),
+);
 
-const siteMoreMenuConfigSchema = z.object({
-  links: z.array(siteMenuLinkSchema).default([]),
-});
+const siteMoreMenuConfigSchema = z
+  .object({
+    prefetch: z.boolean().default(false),
+    links: z.array(siteMenuLinkSchema).default([]),
+  })
+  .superRefine(({ links }, context) => {
+    const validateChildren = (items: SiteMenuLinkConfig[], path: PropertyKey[]) => {
+      items.forEach((item, index) => {
+        if (item.collapse) {
+          context.addIssue({
+            code: "custom",
+            path: [...path, index, "collapse"],
+            message: "collapse is only available on top-level menu links",
+          });
+        }
+        if (item.children?.length) {
+          validateChildren(item.children, [...path, index, "children"]);
+        }
+      });
+    };
+
+    links.forEach((link, index) => {
+      if (link.children?.length) {
+        validateChildren(link.children, ["links", index, "children"]);
+      }
+    });
+  });
 
 const fileExplorerConfigSchema = z.object({
   sidebarOpen: z.boolean().default(true),
@@ -146,6 +206,7 @@ const siteConfigSchema = z.object({
     })
     .default("classic"),
   moreMenu: siteMoreMenuConfigSchema.default({
+    prefetch: false,
     links: [],
   }),
   pageFooter: pageFooterConfigSchema.default({
