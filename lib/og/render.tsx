@@ -809,14 +809,20 @@ export async function generateOgImage({
               display: "flex",
               maxHeight: descriptionText ? "270px" : "330px",
               overflow: "hidden",
-              fontSize: `${titleSize}px`,
-              fontWeight: 700,
-              lineHeight: 1.12,
-              letterSpacing: "-0.035em",
-              textShadow: "0 3px 28px rgba(2, 6, 23, 0.3)",
             }}
           >
-            {title}
+            <div
+              style={{
+                display: "flex",
+                fontSize: `${titleSize}px`,
+                fontWeight: 700,
+                lineHeight: 1.45,
+                letterSpacing: "-0.035em",
+                textShadow: "0 3px 28px rgba(2, 6, 23, 0.3)",
+              }}
+            >
+              {title}
+            </div>
           </div>
           {descriptionText && (
             <div
