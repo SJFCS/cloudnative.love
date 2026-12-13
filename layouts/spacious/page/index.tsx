@@ -210,7 +210,7 @@ function BackButton() {
       title={label}
       className={cn(
         buttonVariants({ variant: "ghost", size: "icon-sm" }),
-        "-ms-2 size-8 shrink-0 text-fd-muted-foreground",
+        "-ms-2 size-8 shrink-0 cursor-pointer bg-transparent text-fd-muted-foreground hover:bg-transparent",
       )}
       onClick={() => router.back()}
     >
