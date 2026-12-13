@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Cirro Kinetic identity mark</title>
+  <desc id="desc">Cirro / 卷云, Kinetic direction for the documentation and blog identity.</desc>
+  <defs>
+    <linearGradient id="magpie-a-gradient" x1="31" y1="36" x2="99" y2="101">
+          <stop stop-color="#67F6DC" />
+          <stop offset="0.48" stop-color="#38BDF8" />
+          <stop offset="1" stop-color="#7A68FF" />
+        </linearGradient>
+        <linearGradient id="ginkgo-a-gradient" x1="28" y1="48" x2="99" y2="103">
+          <stop stop-color="#FFE47A" />
+          <stop offset="0.5" stop-color="#FFAF5B" />
+          <stop offset="1" stop-color="#FF6E8E" />
+        </linearGradient>
+        <linearGradient id="fern-a-gradient" x1="31" y1="31" x2="91" y2="103">
+          <stop stop-color="#D6FF68" />
+          <stop offset="0.5" stop-color="#42E8A0" />
+          <stop offset="1" stop-color="#37BCFF" />
+        </linearGradient>
+        <linearGradient id="cirro-a-gradient" x1="28" y1="39" x2="103" y2="91">
+          <stop stop-color="#6EFAFF" />
+          <stop offset="0.48" stop-color="#4E8CFF" />
+          <stop offset="1" stop-color="#9B63FF" />
+        </linearGradient>
+        <filter id="soft-glow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+  </defs>
+
+          <rect width="128" height="128" rx="28" fill="#07111F" />
+          <circle cx="88" cy="32" r="36" fill="#5FF2FF" opacity=".08" />
+          <circle cx="25" cy="98" r="30" fill="#8A63FF" opacity=".1" />
+          <g filter="url(#soft-glow)">
+            <path
+              d="M24 46C43 33 72 31 98 42C105 45 103 53 95 52C74 48 52 52 35 66Z"
+              fill="url(#cirro-a-gradient)"
+            />
+            <path
+              d="M29 67C51 54 75 55 105 67C112 70 108 78 101 76C77 68 53 72 37 85Z"
+              fill="#F7FBFF"
+              opacity=".92"
+            />
+            <path
+              d="M40 89C56 82 76 82 91 89C98 92 95 100 88 98C74 94 59 95 48 102Z"
+              fill="url(#cirro-a-gradient)"
+            />
+          </g>
+          <path d="M103 34L111 42L101 47L97 38Z" fill="#64F5FF" />
+</svg>

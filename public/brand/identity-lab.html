@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Brand Identity Lab</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #eef5ff;
+        --muted: #8e9db6;
+        --line: rgba(168, 195, 235, 0.16);
+        --panel: rgba(12, 22, 38, 0.74);
+        --panel-strong: rgba(15, 27, 47, 0.92);
+        --page: #060b14;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--page);
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background:
+          radial-gradient(circle at 8% 4%, rgba(53, 201, 255, 0.15), transparent 26rem),
+          radial-gradient(circle at 92% 18%, rgba(122, 104, 255, 0.16), transparent 30rem),
+          linear-gradient(180deg, #07101c 0%, #050a12 56%, #080d16 100%);
+        color: var(--ink);
+        font-family:
+          "Maple Mono NF CN", "JetBrains Mono", "PingFang SC", "Microsoft YaHei",
+          ui-sans-serif, system-ui, sans-serif;
+      }
+
+      .page {
+        width: min(1480px, 100%);
+        margin: 0 auto;
+        padding: 72px clamp(20px, 4vw, 64px) 112px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+        align-items: end;
+        gap: 48px;
+        padding-bottom: 56px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 22px;
+        color: #73e9ff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow::before {
+        width: 30px;
+        height: 1px;
+        background: currentColor;
+        content: "";
+      }
+
+      h1 {
+        max-width: 860px;
+        margin: 0;
+        font-size: clamp(54px, 9vw, 122px);
+        font-weight: 800;
+        letter-spacing: -0.075em;
+        line-height: 0.82;
+      }
+
+      .gradient-text {
+        background: linear-gradient(102deg, #f7fbff 8%, #72eaff 44%, #a48dff 82%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .hero-copy {
+        margin: 0 0 6px;
+        color: #a8b7cf;
+        font-size: 15px;
+        line-height: 1.8;
+      }
+
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 24px;
+      }
+
+      .pill {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 7px 11px;
+        background: rgba(255, 255, 255, 0.025);
+        color: #b9c7da;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .style-key {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 34px;
+      }
+
+      .key {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.025);
+      }
+
+      .key strong {
+        display: block;
+        margin-bottom: 5px;
+        color: #f4f8ff;
+        font-size: 12px;
+      }
+
+      .key span {
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.55;
+      }
+
+      .families {
+        display: flex;
+        flex-direction: column;
+        gap: 86px;
+        padding-top: 74px;
+      }
+
+      .family-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 22px;
+      }
+
+      .family-name {
+        margin: 0;
+        font-size: clamp(28px, 4vw, 48px);
+        font-weight: 700;
+        letter-spacing: -0.045em;
+      }
+
+      .family-name span {
+        margin-left: 12px;
+        color: #75849c;
+        font-size: 0.44em;
+        font-weight: 500;
+        letter-spacing: 0.03em;
+      }
+
+      .family-note {
+        max-width: 460px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.75;
+        text-align: right;
+      }
+
+      .variants {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .card {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        padding: 18px;
+        background: linear-gradient(145deg, rgba(16, 29, 50, 0.86), rgba(8, 15, 27, 0.92));
+        box-shadow: 0 24px 65px rgba(0, 0, 0, 0.18);
+      }
+
+      .card::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(125deg, rgba(255, 255, 255, 0.055), transparent 32%);
+        pointer-events: none;
+        content: "";
+      }
+
+      .card-top {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+
+      .style-no {
+        color: #63738c;
+        font-size: 10px;
+        letter-spacing: 0.18em;
+      }
+
+      .style-name {
+        color: #dbe8fb;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+      }
+
+      .art {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        min-height: 262px;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 20px;
+        background:
+          radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.07), transparent 55%),
+          #09111e;
+      }
+
+      .art::before {
+        position: absolute;
+        inset: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.055);
+        border-radius: 14px;
+        content: "";
+      }
+
+      .mark {
+        position: relative;
+        z-index: 1;
+        width: min(58%, 190px);
+        height: auto;
+        filter: drop-shadow(0 18px 25px rgba(0, 0, 0, 0.3));
+        transform-origin: 50% 60%;
+        transition:
+          transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
+          filter 400ms ease;
+      }
+
+      .card:hover .mark {
+        filter: drop-shadow(0 23px 30px rgba(0, 0, 0, 0.36));
+        transform: translateY(-5px) rotate(-1.2deg) scale(1.035);
+      }
+
+      .card[data-style="editorial"] .art {
+        background:
+          linear-gradient(rgba(20, 32, 47, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(20, 32, 47, 0.045) 1px, transparent 1px), #dcd6ca;
+        background-size: 24px 24px;
+      }
+
+      .card[data-style="editorial"] .art::before {
+        border-color: rgba(20, 32, 47, 0.12);
+      }
+
+      .card[data-style="pop"] .art {
+        background:
+          radial-gradient(circle at 22% 20%, rgba(255, 255, 255, 0.8), transparent 7%),
+          radial-gradient(circle at 82% 78%, rgba(255, 255, 255, 0.55), transparent 4%),
+          #141a25;
+      }
+
+      .info {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: end;
+        gap: 18px;
+        padding: 16px 3px 2px;
+      }
+
+      .info h3 {
+        margin: 0 0 5px;
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .info p {
+        margin: 0;
+        color: #8090a9;
+        font-size: 10px;
+        line-height: 1.6;
+      }
+
+      .mini {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        color: #66768e;
+        font-size: 8px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .mini svg {
+        width: 32px;
+        height: 32px;
+      }
+
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin-top: 96px;
+        padding-top: 22px;
+        border-top: 1px solid var(--line);
+        color: #687891;
+        font-size: 10px;
+        letter-spacing: 0.05em;
+      }
+
+      @media (max-width: 1000px) {
+        .hero {
+          grid-template-columns: 1fr;
+          align-items: start;
+          gap: 28px;
+        }
+
+        .hero-copy {
+          max-width: 680px;
+        }
+
+        .variants {
+          grid-template-columns: 1fr;
+        }
+
+        .art {
+          min-height: 240px;
+        }
+
+        .family-head {
+          align-items: start;
+          flex-direction: column;
+        }
+
+        .family-note {
+          max-width: 680px;
+          text-align: left;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .page {
+          padding-top: 48px;
+        }
+
+        .style-key {
+          grid-template-columns: 1fr;
+        }
+
+        .families {
+          gap: 68px;
+          padding-top: 56px;
+        }
+
+        .footer {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <defs>
+        <linearGradient id="magpie-a-gradient" x1="31" y1="36" x2="99" y2="101">
+          <stop stop-color="#67F6DC" />
+          <stop offset="0.48" stop-color="#38BDF8" />
+          <stop offset="1" stop-color="#7A68FF" />
+        </linearGradient>
+        <linearGradient id="ginkgo-a-gradient" x1="28" y1="48" x2="99" y2="103">
+          <stop stop-color="#FFE47A" />
+          <stop offset="0.5" stop-color="#FFAF5B" />
+          <stop offset="1" stop-color="#FF6E8E" />
+        </linearGradient>
+        <linearGradient id="fern-a-gradient" x1="31" y1="31" x2="91" y2="103">
+          <stop stop-color="#D6FF68" />
+          <stop offset="0.5" stop-color="#42E8A0" />
+          <stop offset="1" stop-color="#37BCFF" />
+        </linearGradient>
+        <linearGradient id="cirro-a-gradient" x1="28" y1="39" x2="103" y2="91">
+          <stop stop-color="#6EFAFF" />
+          <stop offset="0.48" stop-color="#4E8CFF" />
+          <stop offset="1" stop-color="#9B63FF" />
+        </linearGradient>
+        <filter id="soft-glow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+
+        <symbol id="magpie-a" viewBox="0 0 128 128">
+          <rect width="128" height="128" rx="28" fill="#07111F" />
+          <circle cx="101" cy="24" r="34" fill="#62F5D8" opacity=".08" />
+          <circle cx="24" cy="104" r="30" fill="#7A68FF" opacity=".08" />
+          <g filter="url(#soft-glow)">
+            <path
+              d="M55 35C69 33 83 41 89 54C94 65 90 76 81 83L105 92L84 97L73 89C60 94 47 88 42 77C37 67 40 56 48 49L31 45L53 41Z"
+              fill="url(#magpie-a-gradient)"
+            />
+          </g>
+          <path d="M49 47L31 41L45 57Z" fill="#F8FCFF" />
+          <circle cx="61" cy="58" r="4.2" fill="#07111F" />
+          <path
+            d="M51 66C62 59 75 60 85 67C77 74 64 77 52 73Z"
+            fill="#F8FCFF"
+            opacity=".94"
+          />
+          <path d="M88 85L113 97L94 101L79 93Z" fill="#68F6D8" />
+          <path d="M100 34L108 38L100 44L97 38Z" fill="#68F6D8" />
+        </symbol>
+
+        <symbol id="magpie-b" viewBox="0 0 128 128">
+          <rect width="128" height="128" rx="28" fill="#F2EEE5" />
+          <path d="M20 104H108" stroke="#1C2A35" stroke-opacity=".12" stroke-width="1" />
+          <circle cx="99" cy="29" r="22" fill="none" stroke="#1C2A35" stroke-opacity=".1" />
+          <path
+            d="M55 38C69 35 82 43 89 55C94 65 90 77 81 84C68 93 52 89 45 78C39 68 42 56 49 50L31 46L53 44Z"
+            fill="none"
+            stroke="#162532"
+            stroke-linejoin="round"
+            stroke-width="4.8"
+          />
+          <path d="M89 84L110 95L94 99L79 91Z" fill="#E8613C" />
+          <circle cx="61" cy="58" r="4.2" fill="#E8613C" />
+          <path
+            d="M51 67C63 60 75 61 85 68"
+            fill="none"
+            stroke="#E8613C"
+            stroke-linecap="round"
+            stroke-width="4"
+          />
+          <path d="M102 39L109 42L102 47L99 42Z" fill="#149B8D" />
+        </symbol>
+
+        <symbol id="magpie-c" viewBox="0 0 128 128">
+          <rect width="128" height="128" rx="28" fill="#FFD66E" />
+          <circle cx="103" cy="26" r="30" fill="#FF8A63" opacity=".72" />
+          <path d="M18 104L112 104" stroke="#102136" stroke-opacity=".14" stroke-width="5" />
+          <path
+            d="M52 39C73 34 92 49 93 68C94 87 78 101 57 99C38 97 25 82 28 63C30 50 39 43 52 39Z"
+            fill="#102136"
+          />
+          <path d="M52 40L28 45L47 57Z" fill="#FF7548" />
+          <circle cx="55" cy="61" r="7" fill="#FFF9EB" />
+          <circle cx="57" cy="62" r="3.5" fill="#102136" />
+          <circle cx="58.5" cy="60.5" r="1.1" fill="#FFF9EB" />
+          <path
+            d="M43 74C57 66 75 67 87 76C79 91 62 98 47 91C42 88 40 82 43 74Z"
+            fill="#4BE2C5"
+          />
+          <path d="M81 91L108 104L91 111L70 101Z" fill="#102136" />
+          <path d="M84 95L101 103L91 106L79 100Z" fill="#4BE2C5" />
+          <path d="M34 33L41 39L33 45L27 38Z" fill="#FFF9EB" />
+        </symbol>
+
+        <symbol id="ginkgo-a" viewBox="0 0 128 128">
+          <rect width="128" height="128" rx="28" fill="#07111F" />
+          <circle cx="100" cy="31" r="28" fill="#FFC95E" opacity=".1" />
+          <g filter="url(#soft-glow)">
+            <path
+              d="M64 102C56 90 35 84 27 68C21 56 31 43 48 46C55 48 60 50 64 54C68 50 73 48 80 46C97 43 107 56 101 68C93 84 72 90 64 102Z"
+              fill="url(#ginkgo-a-gradient)"
+            />
+          </g>
+          <path
+            d="M64 99L64 113"
+            stroke="#FFD46D"
+            stroke-linecap="round"
+            stroke-width="4"
+          />
+          <g stroke="#40291C" stroke-linecap="round" stroke-width="2.2" opacity=".38">
+            <path d="M64 95L44 57" />
+            <path d="M64 95L52 49" />
+            <path d="M64 95L61 47" />
+            <path d="M64 95L69 47" />
+            <path d="M64 95L78 50" />
+            <path d="M64 95L86 58" />
+          </g>
+          <circle cx="99" cy="42" r="3" fill="#FFE88B" />
+          <circle cx="32" cy="79" r="2" fill="#FFB35E" />
+        </symbol>
+
+        <symbol id="ginkgo-b" viewBox="0 0 128 128">
+          <rect width="128" height="128" rx="28" fill="#F2EEE5" />
+          <path
+            d="M69 105C61 93 40 87 32 71C26 59 36 46 53 49C60 51 65 53 69 57C73 53 78 51 85 49C102 46 112 59 106 71C98 87 77 93 69 105Z"
+            fill="none"
+            stroke="#17342C"
+            stroke-opacity=".14"
+            stroke-width="4"
+          />
+          <path
+            d="M64 103C56 91 35 85 27 69C21 57 31 44 48 47C55 49 60 51 64 55C68 51 73 49 80 47C97 44 107 57 101 69C93 85 72 91 64 103Z"
+            fill="none"
+            stroke="#17342C"
+            stroke-linejoin="round"
+            stroke-width="4.5"
+          />
+          <path
+            d="M64 100L64 114"
+            stroke="#D9683C"
+            stroke-linecap="round"
+            stroke-width="4"
+          />
+          <g stroke="#17342C" stroke-linecap="round" stroke-width="2.2">
+            <path d="M64 96L45 59" />
+            <path d="M64 96L53 51" />
+            <path d="M64 96L62 49" />
+            <path d="M64 96L70 49" />
+            <path d="M64 96L79 52" />
+            <path d="M64 96L86 60" />
+          </g>
+          <circle cx="98" cy="42" r="3.7" fill="#E8613C" />
+        </symbol>
+
+        <symbol id="ginkgo-c" viewBox="0 0 128 128">
+          <rect width="128" height="128" rx="28" fill="#C8F36B" />
+          <circle cx="28" cy="99" r="35" fill="#7FE4AF" opacity=".52" />
+          <circle cx="98" cy="25" r="20" fill="#FFF5D6" opacity=".7" />
+          <g transform="rotate(-11 64 68)">
+            <path
+              d="M64 104C55 91 35 85 27 68C21 55 32 42 49 46C55 47 60 50 64 54C68 50 73 47 79 46C96 42 107 55 101 68C93 85 73 91 64 104Z"
+              fill="#0B3B2E"
+              stroke="#FFF7E8"
+              stroke-linejoin="round"
+              stroke-width="6"
+            />
+            <path
+              d="M64 100L64 115"
+              stroke="#FFF7E8"
+              stroke-linecap="round"
+              stroke-width="5"
+            />
+            <g stroke="#FFF7E8" stroke-linecap="round" stroke-width="3">
+              <path d="M64 96L46 61" />
+              <path d="M64 96L54 53" />
+              <path d="M64 96L63 50" />
+              <path d="M64 96L72 52" />
+              <path d="M64 96L84 61" />
+            </g>
+          </g>
+          <circle cx="99" cy="87" r="7" fill="#FF7A5C" />
+        </symbol>
+
+        <symbol id="fern-a" viewBox="0 0 128 128">
+          <rect width="128" height="128" rx="28" fill="#07111F" />
+          <circle cx="26" cy="25" r="29" fill="#3AECA4" opacity=".08" />
+          <circle cx="106" cy="100" r="28" fill="#38BDF8" opacity=".08" />
+          <g filter="url(#soft-glow)">
+            <path
+              d="M85 107C48 107 24 78 35 51C43 28 75 25 88 46C98 62 87 82 68 82C53 82 45 68 53 56C60 46 75 49 80 60C83 67 78 73 71 72"
+              fill="none"
+              stroke="url(#fern-a-gradient)"
+              stroke-linecap="round"
+              stroke-width="12"
+            />
+          </g>
+          <path d="M43 58C30 54 27 42 36 35C44 41 47 50 43 58Z" fill="#CFFF67" />
+          <path d="M56 35C54 22 64 13 75 16C72 26 65 33 56 35Z" fill="#47E7A4" />
+          <path d="M91 63C104 59 113 67 111 77C101 77 94 72 91 63Z" fill="#52C8FF" />
+          <circle cx="72" cy="72" r="5" fill="#EFFFF8" />
+        </symbol>
+
+        <symbol id="fern-b" viewBox="0 0 128 128">
+          <rect width="128" height="128" rx="28" fill="#F2EEE5" />
+          <path
+            d="M63 111C65 88 60 58 70 22"
+            fill="none"
+            stroke="#17372D"
+            stroke-linecap="round"
+            stroke-width="4.4"
+          />
+          <g fill="#17372D" stroke="#17372D" stroke-linejoin="round" stroke-width="2">
+            <path d="M63 96C49 94 39 87 34 77C48 78 58 84 63 96Z" />
+            <path d="M64 84C78 82 88 75 93 65C79 66 69 72 64 84Z" />
+            <path d="M60 72C47 69 39 61 36 51C49 53 57 60 60 72Z" />
+            <path d="M66 61C79 59 88 52 92 42C79 43 70 50 66 61Z" />
+            <path d="M63 50C52 47 45 40 43 31C54 34 61 40 63 50Z" />
+            <path d="M69 40C80 38 87 32 90 24C79 25 72 31 69 40Z" />
+          </g>
+          <circle cx="70" cy="22" r="5" fill="#149B8D" />
+          <circle cx="91" cy="91" r="4" fill="#E8613C" />
+        </symbol>
+
+        <symbol id="fern-c" viewBox="0 0 128 128">
+          <rect width="128" height="128" rx="28" fill="#FFC95F" />
+          <circle cx="101" cy="26" r="29" fill="#FF815E" opacity=".72" />
+          <circle cx="23" cy="101" r="34" fill="#FFF1BB" opacity=".6" />
+          <path
+            d="M88 110C49 110 24 79 36 52C44 29 76 26 90 47C100 63 89 84 69 84C54 84 45 69 53 57C60 47 76 50 81 62C84 69 79 76 71 74"
+            fill="none"
+            stroke="#0D3A2F"
+            stroke-linecap="round"
+            stroke-width="14"
+            transform="translate(3 4)"
+            opacity=".18"
+          />
+          <path
+            d="M85 106C48 106 24 77 35 51C43 28 75 25 88 46C98 62 87 82 68 82C53 82 45 68 53 56C60 46 75 49 80 60C83 67 78 73 71 72"
+            fill="none"
+            stroke="#0D3A2F"
+            stroke-linecap="round"
+            stroke-width="13"
+          />
+          <path d="M43 57C29 53 26 41 35 34C44 40 47 49 43 57Z" fill="#FFF7E8" />
+          <path d="M56 34C54 21 65 12 76 15C73 26 65 33 56 34Z" fill="#4BE2C5" />
+          <path d="M91 62C105 58 114 66 112 77C102 77 94 71 91 62Z" fill="#FF7A5C" />
+        </symbol>
+
+        <symbol id="cirro-a" viewBox="0 0 128 128">
+          <rect width="128" height="128" rx="28" fill="#07111F" />
+          <circle cx="88" cy="32" r="36" fill="#5FF2FF" opacity=".08" />
+          <circle cx="25" cy="98" r="30" fill="#8A63FF" opacity=".1" />
+          <g filter="url(#soft-glow)">
+            <path
+              d="M24 46C43 33 72 31 98 42C105 45 103 53 95 52C74 48 52 52 35 66Z"
+              fill="url(#cirro-a-gradient)"
+            />
+            <path
+              d="M29 67C51 54 75 55 105 67C112 70 108 78 101 76C77 68 53 72 37 85Z"
+              fill="#F7FBFF"
+              opacity=".92"
+            />
+            <path
+              d="M40 89C56 82 76 82 91 89C98 92 95 100 88 98C74 94 59 95 48 102Z"
+              fill="url(#cirro-a-gradient)"
+            />
+          </g>
+          <path d="M103 34L111 42L101 47L97 38Z" fill="#64F5FF" />
+        </symbol>
+
+        <symbol id="cirro-b" viewBox="0 0 128 128">
+          <rect width="128" height="128" rx="28" fill="#F2EEE5" />
+          <circle cx="31" cy="33" r="18" fill="none" stroke="#183442" stroke-opacity=".12" />
+          <g fill="none" stroke-linecap="round">
+            <path
+              d="M92 38C67 32 44 41 34 59"
+              stroke="#173B51"
+              stroke-width="4.5"
+            />
+            <path
+              d="M27 72C34 91 50 103 70 102C80 101 89 96 95 88"
+              stroke="#173B51"
+              stroke-width="4.5"
+            />
+            <path
+              d="M91 78C103 62 99 46 85 39"
+              stroke="#E8613C"
+              stroke-width="4.5"
+            />
+          </g>
+          <path d="M104 27L112 35L102 40L98 31Z" fill="#149B8D" />
+          <circle cx="27" cy="72" r="4.3" fill="#E8613C" />
+          <path d="M38 40H51" stroke="#173B51" stroke-width="2" opacity=".35" />
+          <path d="M76 112H94" stroke="#173B51" stroke-width="2" opacity=".2" />
+        </symbol>
+
+        <symbol id="cirro-c" viewBox="0 0 128 128">
+          <rect width="128" height="128" rx="28" fill="#9D66FF" />
+          <circle cx="26" cy="26" r="31" fill="#66EBFF" opacity=".62" />
+          <circle cx="105" cy="103" r="33" fill="#FF78B7" opacity=".55" />
+          <g transform="translate(4 5)" opacity=".26">
+            <path
+              d="M24 43C48 27 79 28 102 41C109 45 106 55 97 52C74 45 51 49 35 63Z"
+              fill="#38104F"
+            />
+            <path
+              d="M31 66C54 52 81 55 105 69C112 73 107 82 99 78C75 68 51 72 37 86Z"
+              fill="#38104F"
+            />
+            <path
+              d="M43 90C58 83 78 84 93 92C100 96 96 105 88 101C74 96 59 98 50 105Z"
+              fill="#38104F"
+            />
+          </g>
+          <path
+            d="M24 39C48 23 79 24 102 37C109 41 106 51 97 48C74 41 51 45 35 59Z"
+            fill="#FFF7E8"
+          />
+          <path
+            d="M31 62C54 48 81 51 105 65C112 69 107 78 99 74C75 64 51 68 37 82Z"
+            fill="#FFF7E8"
+          />
+          <path
+            d="M43 86C58 79 78 80 93 88C100 92 96 101 88 97C74 92 59 94 50 101Z"
+            fill="#FFD76E"
+          />
+          <path d="M102 23L111 32L100 38L95 28Z" fill="#FF7A5C" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <main class="page">
+      <header class="hero">
+        <div>
+          <div class="eyebrow">Identity Lab · 12 Marks</div>
+          <h1>Four names.<br /><span class="gradient-text">Three energies.</span></h1>
+        </div>
+        <div>
+          <p class="hero-copy">
+            不是把同一个云朵换颜色，而是为每个名字建立三条完全不同的视觉语言：动感、纸本、玩具感。
+            所有标记同时接受 32px 检验。
+          </p>
+          <div class="hero-meta">
+            <span class="pill">SVG-native</span>
+            <span class="pill">32px tested</span>
+            <span class="pill">Hover motion</span>
+          </div>
+          <div class="style-key">
+            <div class="key">
+              <strong>01 Kinetic</strong>
+              <span>深色底、渐变、速度线。最接近 Hono / Firecracker 的冲劲。</span>
+            </div>
+            <div class="key">
+              <strong>02 Editorial</strong>
+              <span>纸感底色、精细线条。更像成熟的技术出版品牌。</span>
+            </div>
+            <div class="key">
+              <strong>03 Playground</strong>
+              <span>高饱和、厚轮廓、吉祥物感。最适合做社区和博客。</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="families">
+        <section>
+          <div class="family-head">
+            <h2 class="family-name">Magpie <span>喜鹊</span></h2>
+            <p class="family-note">
+              喜鹊收集闪亮的东西，也把看到的事物讲出去。最像“筛选知识 → 写成文章”的文档博客。
+            </p>
+          </div>
+          <div class="variants">
+            <article class="card">
+              <div class="card-top">
+                <span class="style-no">01 / KINETIC</span>
+                <span class="style-name">两翼切面</span>
+              </div>
+              <div class="art">
+                <svg class="mark" viewBox="0 0 128 128" role="img" aria-label="Magpie kinetic mark">
+                  <use href="#magpie-a" />
+                </svg>
+              </div>
+              <div class="info">
+                <div>
+                  <h3>Speed wing</h3>
+                  <p>由两片页角组成飞翼，青色尾羽作为识别点。</p>
+                </div>
+                <div class="mini">
+                  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#magpie-a" /></svg>
+                  32px
+                </div>
+              </div>
+            </article>
+            <article class="card" data-style="editorial">
+              <div class="card-top">
+                <span class="style-no">02 / EDITORIAL</span>
+                <span class="style-name">钢笔轮廓</span>
+              </div>
+              <div class="art">
+                <svg class="mark" viewBox="0 0 128 128" role="img" aria-label="Magpie editorial mark">
+                  <use href="#magpie-b" />
+                </svg>
+              </div>
+              <div class="info">
+                <div>
+                  <h3>Ink magpie</h3>
+                  <p>像印章或出版物插图，适合长期使用，不易过时。</p>
+                </div>
+                <div class="mini">
+                  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#magpie-b" /></svg>
+                  32px
+                </div>
+              </div>
+            </article>
+            <article class="card" data-style="pop">
+              <div class="card-top">
+                <span class="style-no">03 / PLAYGROUND</span>
+                <span class="style-name">吉祥物头像</span>
+              </div>
+              <div class="art">
+                <svg class="mark" viewBox="0 0 128 128" role="img" aria-label="Magpie playground mark">
+                  <use href="#magpie-c" />
+                </svg>
+              </div>
+              <div class="info">
+                <div>
+                  <h3>Cheeky magpie</h3>
+                  <p>更像社区角色，适合 favicon、空状态和周边。</p>
+                </div>
+                <div class="mini">
+                  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#magpie-c" /></svg>
+                  32px
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section>
+          <div class="family-head">
+            <h2 class="family-name">Ginkgo <span>银杏</span></h2>
+            <p class="family-note">
+              银杏代表记忆、长期积累和东方气质。扇形叶天然像一页被展开的纸，叶脉可以变成目录线。
+            </p>
+          </div>
+          <div class="variants">
+            <article class="card">
+              <div class="card-top">
+                <span class="style-no">01 / KINETIC</span>
+                <span class="style-name">日轮叶脉</span>
+              </div>
+              <div class="art">
+                <svg class="mark" viewBox="0 0 128 128" role="img" aria-label="Ginkgo kinetic mark">
+                  <use href="#ginkgo-a" />
+                </svg>
+              </div>
+              <div class="info">
+                <div>
+                  <h3>Solar leaf</h3>
+                  <p>暖色渐变像发光的知识源，叶脉保持 32px 可读。</p>
+                </div>
+                <div class="mini">
+                  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#ginkgo-a" /></svg>
+                  32px
+                </div>
+              </div>
+            </article>
+            <article class="card" data-style="editorial">
+              <div class="card-top">
+                <span class="style-no">02 / EDITORIAL</span>
+                <span class="style-name">标本图鉴</span>
+              </div>
+              <div class="art">
+                <svg class="mark" viewBox="0 0 128 128" role="img" aria-label="Ginkgo editorial mark">
+                  <use href="#ginkgo-b" />
+                </svg>
+              </div>
+              <div class="info">
+                <div>
+                  <h3>Herbarium</h3>
+                  <p>植物图鉴式线条，带一点错版印刷和纸张气质。</p>
+                </div>
+                <div class="mini">
+                  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#ginkgo-b" /></svg>
+                  32px
+                </div>
+              </div>
+            </article>
+            <article class="card" data-style="pop">
+              <div class="card-top">
+                <span class="style-no">03 / PLAYGROUND</span>
+                <span class="style-name">厚涂贴纸</span>
+              </div>
+              <div class="art">
+                <svg class="mark" viewBox="0 0 128 128" role="img" aria-label="Ginkgo playground mark">
+                  <use href="#ginkgo-c" />
+                </svg>
+              </div>
+              <div class="info">
+                <div>
+                  <h3>Leaf sticker</h3>
+                  <p>厚轮廓和奶油叶脉，更像可以贴在任何地方的品牌贴纸。</p>
+                </div>
+                <div class="mini">
+                  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#ginkgo-c" /></svg>
+                  32px
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section>
+          <div class="family-head">
+            <h2 class="family-name">Fern <span>蕨</span></h2>
+            <p class="family-note">
+              蕨芽卷曲、展开、生长，正好对应文档从草稿到成形的过程。圆形螺旋在图标尺寸下非常稳定。
+            </p>
+          </div>
+          <div class="variants">
+            <article class="card">
+              <div class="card-top">
+                <span class="style-no">01 / KINETIC</span>
+                <span class="style-name">发光卷芽</span>
+              </div>
+              <div class="art">
+                <svg class="mark" viewBox="0 0 128 128" role="img" aria-label="Fern kinetic mark">
+                  <use href="#fern-a" />
+                </svg>
+              </div>
+              <div class="info">
+                <div>
+                  <h3>Unfurl</h3>
+                  <p>螺旋像加载中的知识线，三片叶尖提供色彩节奏。</p>
+                </div>
+                <div class="mini">
+                  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#fern-a" /></svg>
+                  32px
+                </div>
+              </div>
+            </article>
+            <article class="card" data-style="editorial">
+              <div class="card-top">
+                <span class="style-no">02 / EDITORIAL</span>
+                <span class="style-name">植物图鉴</span>
+              </div>
+              <div class="art">
+                <svg class="mark" viewBox="0 0 128 128" role="img" aria-label="Fern editorial mark">
+                  <use href="#fern-b" />
+                </svg>
+              </div>
+              <div class="info">
+                <div>
+                  <h3>Field note</h3>
+                  <p>像一本自然观察手册，安静但细节丰富。</p>
+                </div>
+                <div class="mini">
+                  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#fern-b" /></svg>
+                  32px
+                </div>
+              </div>
+            </article>
+            <article class="card" data-style="pop">
+              <div class="card-top">
+                <span class="style-no">03 / PLAYGROUND</span>
+                <span class="style-name">玩具螺旋</span>
+              </div>
+              <div class="art">
+                <svg class="mark" viewBox="0 0 128 128" role="img" aria-label="Fern playground mark">
+                  <use href="#fern-c" />
+                </svg>
+              </div>
+              <div class="info">
+                <div>
+                  <h3>Spring coil</h3>
+                  <p>粗线条和偏移阴影，适合做加载动画和社区徽章。</p>
+                </div>
+                <div class="mini">
+                  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#fern-c" /></svg>
+                  32px
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section>
+          <div class="family-head">
+            <h2 class="family-name">Cirro <span>卷云</span></h2>
+            <p class="family-note">
+              如果保留 Cirro，标记不该画成完整云朵，而应表现“被风切开的卷云线”，让名字和速度感同时成立。
+            </p>
+          </div>
+          <div class="variants">
+            <article class="card">
+              <div class="card-top">
+                <span class="style-no">01 / KINETIC</span>
+                <span class="style-name">风切 C</span>
+              </div>
+              <div class="art">
+                <svg class="mark" viewBox="0 0 128 128" role="img" aria-label="Cirro kinetic mark">
+                  <use href="#cirro-a" />
+                </svg>
+              </div>
+              <div class="info">
+                <div>
+                  <h3>Wind cut</h3>
+                  <p>三条速度线暗含 C 字，不使用任何云朵轮廓。</p>
+                </div>
+                <div class="mini">
+                  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#cirro-a" /></svg>
+                  32px
+                </div>
+              </div>
+            </article>
+            <article class="card" data-style="editorial">
+              <div class="card-top">
+                <span class="style-no">02 / EDITORIAL</span>
+                <span class="style-name">气象图</span>
+              </div>
+              <div class="art">
+                <svg class="mark" viewBox="0 0 128 128" role="img" aria-label="Cirro editorial mark">
+                  <use href="#cirro-b" />
+                </svg>
+              </div>
+              <div class="info">
+                <div>
+                  <h3>Weather chart</h3>
+                  <p>断续弧线像气象记录，冷静、专业、适合文档。</p>
+                </div>
+                <div class="mini">
+                  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#cirro-b" /></svg>
+                  32px
+                </div>
+              </div>
+            </article>
+            <article class="card" data-style="pop">
+              <div class="card-top">
+                <span class="style-no">03 / PLAYGROUND</span>
+                <span class="style-name">霓虹气流</span>
+              </div>
+              <div class="art">
+                <svg class="mark" viewBox="0 0 128 128" role="img" aria-label="Cirro playground mark">
+                  <use href="#cirro-c" />
+                </svg>
+              </div>
+              <div class="info">
+                <div>
+                  <h3>Neon current</h3>
+                  <p>奶油色气流压在紫底上，最年轻，也最适合社交头像。</p>
+                </div>
+                <div class="mini">
+                  <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#cirro-c" /></svg>
+                  32px
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <footer class="footer">
+        <span>BRAND IDENTITY LAB · 4 NAMES × 3 DIRECTIONS</span>
+        <span>每种标记都同时展示大尺寸与 32px 版本 · 悬停查看运动反馈</span>
+      </footer>
+    </main>
+  </body>
+</html>

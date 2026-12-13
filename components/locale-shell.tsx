@@ -9,9 +9,9 @@ import { getContentConfig } from "@/lib/content-config";
 import type { SiteMenuLinkConfig } from "@/lib/content-config-schema";
 import { createGiscusBootstrapScript } from "@/lib/giscus";
 import { getGitHubRepository } from "@/lib/github";
-import { i18n } from "@/lib/i18n";
 import { loadIconifySvg } from "@/lib/iconify";
 import { translations } from "@/lib/layout.shared";
+import { resolveLocalizedText } from "@/lib/localized-text";
 import { isExternalHref, isPrefetchableHref, type SiteMenuLink } from "@/lib/site-menu";
 import { blogSource } from "@/lib/source";
 
@@ -24,12 +24,6 @@ try {
   document.documentElement.dataset.themeChoice = "system";
 }
 `;
-
-function resolveLocalizedText(value: string | Record<string, string>, lang: string) {
-  if (typeof value === "string") return value;
-
-  return value[lang] ?? value[i18n.defaultLanguage] ?? Object.values(value)[0] ?? "";
-}
 
 async function resolveMenuLink(
   link: SiteMenuLinkConfig,

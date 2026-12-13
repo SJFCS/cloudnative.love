@@ -41,7 +41,7 @@ const siteAssetSchema = z
 
 const siteMenuLanguages = new Set<string>(i18n.languages);
 
-const siteMenuItemTextSchema = z.union([
+const localizedTextSchema = z.union([
   z.string().trim().min(1),
   z.record(z.string(), z.string().trim().min(1)).superRefine((value, context) => {
     const entries = Object.entries(value);
@@ -64,6 +64,8 @@ const siteMenuItemTextSchema = z.union([
     }
   }),
 ]);
+
+const siteMenuItemTextSchema = localizedTextSchema;
 
 export interface SiteMenuLinkConfig {
   label: string | Record<string, string>;
@@ -131,6 +133,56 @@ const fileExplorerConfigSchema = z.object({
 const pageFooterConfigSchema = z.object({
   gitInfo: z.boolean().default(true),
 });
+
+const homeActionVariants = ["primary", "secondary", "github"] as const;
+
+const homeHeroActionSchema = z
+  .object({
+    active: z.boolean().default(true),
+    label: localizedTextSchema,
+    href: localizedTextSchema,
+    icon: z.string().trim().min(1).optional(),
+    variant: z.enum(homeActionVariants).default("secondary"),
+    arrow: z.boolean().default(true),
+  })
+  .strict();
+
+const homeTerminalConfigSchema = z
+  .object({
+    cast: siteAssetSchema.default("/casts/home.cast"),
+  })
+  .strict();
+
+const homeHeroConfigSchema = z
+  .object({
+    eyebrow: localizedTextSchema.optional(),
+    title: localizedTextSchema.optional(),
+    description: localizedTextSchema.optional(),
+    actions: z.array(homeHeroActionSchema).optional(),
+    tags: z.array(localizedTextSchema).optional(),
+    terminal: homeTerminalConfigSchema.optional(),
+    footer: z
+      .object({
+        left: localizedTextSchema.optional(),
+        right: localizedTextSchema.optional(),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
+const homeNotesConfigSchema = z
+  .object({
+    limit: z.number().int().min(1).max(9).default(3),
+  })
+  .strict();
+
+const homeConfigSchema = z
+  .object({
+    hero: homeHeroConfigSchema.optional(),
+    notes: homeNotesConfigSchema.optional(),
+  })
+  .strict();
 
 const terminalConfigSchema = z.object({
   collapsed: z.boolean().default(false),
@@ -284,6 +336,7 @@ const smoothScrollConfigSchemaWithValidation = smoothScrollConfigSchema.superRef
 
 export const contentConfigSchema = z.object({
   site: siteConfigSchema,
+  home: homeConfigSchema.optional(),
   components: componentsConfigSchema.default({
     codeBlock: {
       lineNumbers: false,

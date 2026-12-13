@@ -81,6 +81,54 @@ site:
     # lazy | eager.
     loading: lazy
 
+# Homepage hero. Every text field accepts either one string or { zh, en }.
+home:
+  hero:
+    eyebrow:
+      zh: Cloud Native · Notes & Practice
+      en: Cloud Native · Notes & Practice
+    # Lines after the first use the site gradient.
+    title:
+      zh: |-
+        Build in the cloud.
+        Ship with love.
+      en: |-
+        Build in the cloud.
+        Ship with love.
+    description:
+      zh: 从概念到生产，把云原生拆开、跑通、写下来。这里有可复用的文档、真实的踩坑记录，以及仍在生长的工具链。
+      en: Cloud native notes that are practical, reproducible, and written to be understood. Explore the docs, field notes, and open-source workbench.
+    # Array order is the display order. Set active: false to hide an action.
+    # Icons: book-open-text | newspaper | github | rss | terminal | code | link | home.
+    # Variants: primary | secondary | github.
+    actions:
+      - label: { zh: 阅读文档, en: Read the docs }
+        href: { zh: /docs, en: /en/docs }
+        icon: book-open-text
+        variant: primary
+      - label: { zh: 浏览博客, en: Browse the blog }
+        href: { zh: /blog, en: /en/blog }
+        icon: newspaper
+        variant: secondary
+        arrow: false
+      - label: GitHub
+        href: https://github.com/SJFCS/cloudnative.love
+        icon: github
+        variant: github
+    tags:
+      - { zh: Open source, en: Open source }
+      - { zh: Practical notes, en: Practical notes }
+      - { zh: Built in public, en: Built in public }
+    # Terminal recording shown in the hero. Use a public/ path or absolute URL.
+    terminal:
+      cast: /casts/home.cast
+    footer:
+      left: CN / LOVE
+      right: Ideas → Systems → Notes
+  notes:
+    # Number of latest posts shown on the homepage (1–9).
+    limit: 3
+
 # Global component defaults.
 components:
   # Fenced code blocks.

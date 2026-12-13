@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Cirro Editorial identity mark</title>
+  <desc id="desc">Cirro / 卷云, Editorial direction for the documentation and blog identity.</desc>
+  <defs>
+    <linearGradient id="magpie-a-gradient" x1="31" y1="36" x2="99" y2="101">
+          <stop stop-color="#67F6DC" />
+          <stop offset="0.48" stop-color="#38BDF8" />
+          <stop offset="1" stop-color="#7A68FF" />
+        </linearGradient>
+        <linearGradient id="ginkgo-a-gradient" x1="28" y1="48" x2="99" y2="103">
+          <stop stop-color="#FFE47A" />
+          <stop offset="0.5" stop-color="#FFAF5B" />
+          <stop offset="1" stop-color="#FF6E8E" />
+        </linearGradient>
+        <linearGradient id="fern-a-gradient" x1="31" y1="31" x2="91" y2="103">
+          <stop stop-color="#D6FF68" />
+          <stop offset="0.5" stop-color="#42E8A0" />
+          <stop offset="1" stop-color="#37BCFF" />
+        </linearGradient>
+        <linearGradient id="cirro-a-gradient" x1="28" y1="39" x2="103" y2="91">
+          <stop stop-color="#6EFAFF" />
+          <stop offset="0.48" stop-color="#4E8CFF" />
+          <stop offset="1" stop-color="#9B63FF" />
+        </linearGradient>
+        <filter id="soft-glow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+  </defs>
+
+          <rect width="128" height="128" rx="28" fill="#F2EEE5" />
+          <circle cx="31" cy="33" r="18" fill="none" stroke="#183442" stroke-opacity=".12" />
+          <g fill="none" stroke-linecap="round">
+            <path
+              d="M92 38C67 32 44 41 34 59"
+              stroke="#173B51"
+              stroke-width="4.5"
+            />
+            <path
+              d="M27 72C34 91 50 103 70 102C80 101 89 96 95 88"
+              stroke="#173B51"
+              stroke-width="4.5"
+            />
+            <path
+              d="M91 78C103 62 99 46 85 39"
+              stroke="#E8613C"
+              stroke-width="4.5"
+            />
+          </g>
+          <path d="M104 27L112 35L102 40L98 31Z" fill="#149B8D" />
+          <circle cx="27" cy="72" r="4.3" fill="#E8613C" />
+          <path d="M38 40H51" stroke="#173B51" stroke-width="2" opacity=".35" />
+          <path d="M76 112H94" stroke="#173B51" stroke-width="2" opacity=".2" />
+</svg>

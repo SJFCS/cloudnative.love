@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Magpie Kinetic identity mark</title>
+  <desc id="desc">Magpie / 喜鹊, Kinetic direction for the documentation and blog identity.</desc>
+  <defs>
+    <linearGradient id="magpie-a-gradient" x1="31" y1="36" x2="99" y2="101">
+          <stop stop-color="#67F6DC" />
+          <stop offset="0.48" stop-color="#38BDF8" />
+          <stop offset="1" stop-color="#7A68FF" />
+        </linearGradient>
+        <clipPath id="magpie-body-clip">
+          <path d="M55 35C69 33 83 41 89 54C94 65 90 76 81 83L105 92L84 97L73 89C60 94 47 88 42 77C37 67 40 56 48 49L31 45L53 41Z" />
+        </clipPath>
+        <filter id="soft-glow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+  </defs>
+
+          <g transform="translate(56 60.8) scale(1.1) translate(-64 -64)">
+            <g filter="url(#soft-glow)">
+            <path
+              d="M55 35C69 33 83 41 89 54C94 65 90 76 81 83L105 92L84 97L73 89C60 94 47 88 42 77C37 67 40 56 48 49L31 45L53 41Z"
+              fill="url(#magpie-a-gradient)"
+            />
+            <g clip-path="url(#magpie-body-clip)">
+              <path d="M49 31L76 34L78 56L54 52L45 42Z" fill="#FFD76E" opacity=".9" />
+              <path d="M64 35L94 51L90 80L69 84L61 62Z" fill="#7A68FF" opacity=".86" />
+              <path d="M33 67L52 49L61 78L43 91Z" fill="#FF7A5C" opacity=".8" />
+              <path d="M57 74L76 69L84 85L73 94L57 91Z" fill="#38BDF8" opacity=".82" />
+            </g>
+            </g>
+            <path
+              d="M49 47L31 41L45 57Z"
+              fill="#FF7A5C"
+            />
+            <circle cx="61" cy="58" r="4.2" fill="#07111F" />
+            <path
+              d="M51 66C62 59 75 60 85 67C77 74 64 77 52 73Z"
+              fill="#07111F"
+            />
+            <path d="M88 85L113 97L94 101L79 93Z" fill="#FF7A5C" />
+            <path d="M100 34L108 38L100 44L97 38Z" fill="#FFD76E" />
+          </g>
+</svg>

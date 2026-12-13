@@ -1,0 +1,13 @@
+{"version": 2, "width": 48, "height": 12, "timestamp": 1765641600, "env": {"SHELL": "/bin/zsh", "TERM": "xterm-256color"}}
+[0.20, "o", "\u001b[2J\u001b[H"]
+[0.45, "o", "\u001b[38;5;51m❯\u001b[0m pwd\r\n"]
+[0.75, "o", "\u001b[38;5;250m~/cloudnative.love\u001b[0m\r\n\r\n"]
+[1.10, "o", "\u001b[38;5;51m❯\u001b[0m cat mission.txt\r\n"]
+[1.55, "o", "Make complex systems understandable.\r\n\r\n"]
+[1.95, "o", "\u001b[38;5;51m❯\u001b[0m ls\r\n"]
+[2.35, "o", "\u001b[38;5;114mdocs/\u001b[0m   \u001b[38;5;81mblog/\u001b[0m   \u001b[38;5;141msource/\u001b[0m\r\n\r\n"]
+[2.80, "o", "\u001b[38;5;51m❯\u001b[0m git status --short\r\n"]
+[3.20, "o", "\u001b[38;5;114mworking tree clean\u001b[0m\r\n\r\n"]
+[3.75, "o", "\u001b[38;5;51m❯\u001b[0m echo \"docs + notes, built in public\"\r\n"]
+[4.15, "o", "\u001b[38;5;250mdocs + notes, built in public\u001b[0m\r\n\r\n"]
+[4.75, "o", "\u001b[38;5;51m❯\u001b[0m "]
