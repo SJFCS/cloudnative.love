@@ -14,6 +14,7 @@ import { FileExplorer, FilePreview } from "@/components/file-explorer";
 import { MarkdownPre } from "@/components/markdown-pre";
 import { Tab, Tabs, TabsList, TabsTrigger } from "@/components/tabs";
 import { TerminalPlayer } from "@/components/terminal-player";
+import { ZoomImage } from "@/components/zoom-image";
 import { getContentConfig } from "@/lib/content-config";
 import { type ContentLinkPage, resolveContentHref } from "@/lib/content-links";
 
@@ -26,10 +27,8 @@ export function createRelativeLink(page: ContentLinkPage): FC<ComponentProps<"a"
 }
 
 export function createRelativeImage(page: ContentLinkPage): FC<ComponentProps<"img">> {
-  const ImageComponent = defaultMdxComponents.img;
-
   return ({ src, alt = "", ...props }) => (
-    <ImageComponent
+    <ZoomImage
       src={typeof src === "string" ? resolveContentHref(page, src) : src}
       alt={alt}
       {...props}
@@ -65,6 +64,7 @@ export function getMDXComponents(components?: MDXComponents) {
     Tabs,
     TabsList,
     TabsTrigger,
+    img: ZoomImage,
     pre: (props) => <MarkdownPre {...props} codeBlock={codeBlockConfig} />,
     ...components,
   } satisfies MDXComponents;

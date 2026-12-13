@@ -6,6 +6,7 @@ import { remarkGfm } from "fumadocs-core/mdx-plugins/remark-gfm";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { type ComponentProps, type ReactNode, Suspense } from "react";
+import { ZoomImage } from "@/components/zoom-image";
 import { cn } from "../lib/cn";
 
 export interface ChangelogTimelineEntry extends ChangelogEntry {
@@ -21,7 +22,7 @@ const { Markdown } = createMarkdownRenderer({
 
 const mdxComponents = {
   ...defaultMdxComponents,
-  img: "img" as const,
+  img: ZoomImage,
 };
 
 const monthFormat = new Intl.DateTimeFormat("en-US", {

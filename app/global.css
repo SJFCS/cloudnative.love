@@ -158,6 +158,41 @@ figure[data-command-hover="true"] .ap-marker-container[data-command-active="true
   display: none;
 }
 
+/* zoom.js-style in-place zoom for Markdown images */
+img[data-action="zoom"] {
+  cursor: zoom-in;
+  transition: transform 300ms;
+}
+
+img[data-action="zoom"]:focus-visible {
+  outline: 2px solid var(--color-fd-ring, currentColor);
+  outline-offset: 2px;
+}
+
+.zoom-overlay {
+  position: fixed;
+  inset: 0;
+  /* keep below the sticky page header (z-10) and mobile TOC/header (z-30) */
+  z-index: 8;
+  background: var(--color-fd-background, #fff);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms;
+}
+
+.zoom-overlay-open {
+  cursor: zoom-out;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoom-overlay,
+  img[data-action="zoom"] {
+    transition-duration: 0s;
+  }
+}
+
 @keyframes brand-wordmark-flow {
   0%,
   100% {
