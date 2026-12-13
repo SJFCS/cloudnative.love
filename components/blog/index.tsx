@@ -1,13 +1,7 @@
 import { Image, type ImageProps } from "fumadocs-core/framework";
 import Link from "fumadocs-core/link";
 import type { TOCItemType } from "fumadocs-core/toc";
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  CornerLeftUpIcon,
-  PinIcon,
-  TagIcon,
-} from "lucide-react";
+import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon, PinIcon, TagIcon } from "lucide-react";
 import NextImage from "next/image";
 import type { ComponentProps, ReactNode } from "react";
 import type { BlogAuthor } from "../../lib/authors";
@@ -283,7 +277,7 @@ export function BlogHeader(props: ComponentProps<"div">) {
     <div
       {...props}
       className={cn(
-        "flex flex-col items-start gap-4 border-b bg-fd-secondary/25 px-4 pt-3.5 pb-6 text-fd-card-foreground",
+        "flex flex-col items-start gap-4 rounded-2xl border-b bg-fd-secondary/25 px-4 pt-3.5 pb-6 text-fd-card-foreground",
         props.className,
       )}
     />
@@ -299,7 +293,7 @@ export function BlogBackLink({ children = "Back to Blog", ...props }: ComponentP
         props.className,
       )}
     >
-      <CornerLeftUpIcon className="size-3.5" />
+      <ArrowLeftIcon className="size-3.5" />
       {children}
     </Link>
   );
