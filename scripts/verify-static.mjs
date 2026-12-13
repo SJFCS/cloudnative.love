@@ -214,6 +214,10 @@ if (expectsNoIndex) {
   check(robots.includes("Disallow: /api/"), "robots.txt must disallow the search API");
 }
 
+const llms = await read("llms.txt");
+check(llms.includes("](/llms.mdx/blog/"), "llms.txt must include Chinese blog pages");
+check(llms.includes("](/llms.mdx/en/blog/"), "llms.txt must include English blog pages");
+
 const notFound = await read("404.html");
 check(notFound.includes('<meta name="robots" content="noindex"/>'), "404.html must be noindex");
 

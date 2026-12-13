@@ -152,3 +152,10 @@ export const docsLlms = llms(source, {
 ${await page.data.getText("processed")}`,
   renderUrl: (item) => `/llms.mdx${item.url}`,
 });
+
+export const blogLlms = llms(blogSource, {
+  renderPage: async (page) => `# ${page.data.title} (${page.url})
+
+${await page.data.getText("processed")}`,
+  renderUrl: (item) => `/llms.mdx${item.url}`,
+});

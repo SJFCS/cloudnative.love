@@ -1,13 +1,10 @@
-import { docsLlms } from "@/lib/source";
+import { renderLlmsFull } from "@/lib/llms";
 
 export const dynamic = "force-static";
 export const revalidate = false;
 
 export async function GET() {
-  const response = await docsLlms.serve("/llms-full.txt");
-  if (!response) {
-    return new Response("Not Found", { status: 404 });
-  }
-
-  return response;
+  return new Response(await renderLlmsFull(), {
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
 }
