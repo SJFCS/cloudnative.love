@@ -7,7 +7,7 @@ site:
   url: https://cloudnative.love
   # Browser tab icon. Use a path from public/ or an absolute URL.
   favicon: /icon.svg
-  # Icon shown next to the title. Omit to use the built-in animated mark.
+  # Icon shown next to the title. Use false to hide it; omit to use the built-in animated mark.
   titleIcon: /icon.svg
   github:
     url: https://github.com/SJFCS/cloudnative.love

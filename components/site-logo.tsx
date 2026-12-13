@@ -7,7 +7,7 @@ export function SiteLogo() {
 
   return (
     <span className="site-logo inline-flex items-center gap-2.5 whitespace-nowrap text-fd-foreground">
-      {site.titleIcon ? (
+      {site.titleIcon === false ? null : site.titleIcon ? (
         <Image
           src={site.titleIcon}
           alt=""

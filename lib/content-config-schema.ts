@@ -184,7 +184,7 @@ const siteConfigSchema = z.object({
   title: z.string().trim().min(1),
   url: z.string().trim().url().default("https://cloudnative.love"),
   favicon: siteAssetSchema.default("/icon.svg"),
-  titleIcon: siteAssetSchema.optional(),
+  titleIcon: z.union([siteAssetSchema, z.literal(false)]).optional(),
   github: z.object({
     url: z
       .string()
