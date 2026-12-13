@@ -89,6 +89,7 @@ export function getBlogListMetadata(lang: string): Metadata {
 
 export function BlogListPage({ lang }: { lang: string }) {
   const posts = getPosts(blogSource.getPages(lang), getBlogAuthorRegistry());
+  const { blog } = getContentConfig();
   const copy =
     lang === "zh"
       ? {
@@ -118,7 +119,7 @@ export function BlogListPage({ lang }: { lang: string }) {
           </Link>
         </BlogHeader>
         {posts.length > 0 ? (
-          <BlogCards posts={posts} />
+          <BlogCards posts={posts} showImages={blog.showImages} />
         ) : (
           <p className="text-fd-muted-foreground">{copy.empty}</p>
         )}
@@ -285,6 +286,7 @@ export function getBlogTagMetadata(lang: string, tag: string): Metadata {
 export function BlogTagPage({ lang, tag }: { lang: string; tag: string }) {
   const result = getTagPosts(getPosts(blogSource.getPages(lang), getBlogAuthorRegistry()), tag);
   if (!result) notFound();
+  const { blog } = getContentConfig();
 
   return (
     <SitePage panel="blog">
@@ -292,7 +294,7 @@ export function BlogTagPage({ lang, tag }: { lang: string; tag: string }) {
         <BlogHeader>
           <BlogTitle>{result.tag.name}</BlogTitle>
         </BlogHeader>
-        <BlogCards posts={result.posts} />
+        <BlogCards posts={result.posts} showImages={blog.showImages} />
       </div>
     </SitePage>
   );

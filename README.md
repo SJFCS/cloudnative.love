@@ -57,6 +57,9 @@ components:
   codeBlock: {}
   fileExplorer: {}
   terminal: {}
+
+blog:
+  showImages: true # cover images on blog list and tag cards
 ```
 
 Menu `label` and `href` accept either a string or a locale map. Locale-map keys must

@@ -123,6 +123,8 @@ smoothScroll:
 
 # Blog article navigation.
 blog:
+  # Show cover images on blog list and tag cards.
+  showImages: false
   articleNav:
     # right: share the right sidebar with the TOC; left: standalone article rail; none: hide it.
     placement: right

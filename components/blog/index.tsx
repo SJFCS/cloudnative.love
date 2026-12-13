@@ -93,28 +93,29 @@ function BlogAuthorAvatar({
 
 export function BlogCards({
   posts,
+  showImages = true,
   className,
   ...props
-}: ComponentProps<"div"> & { posts: BlogPost[] }) {
+}: ComponentProps<"div"> & { posts: BlogPost[]; showImages?: boolean }) {
   return (
     <div
       {...props}
       className={cn("grid grid-cols-1 gap-2 md:grid-cols-3 xl:grid-cols-4", className)}
     >
       {posts.map((post) => (
-        <BlogCard key={post.url} post={post} />
+        <BlogCard key={post.url} post={post} showImage={showImages} />
       ))}
     </div>
   );
 }
 
-export function BlogCard({ post }: { post: BlogPost }) {
+export function BlogCard({ post, showImage = true }: { post: BlogPost; showImage?: boolean }) {
   return (
     <Link
       href={post.url}
       className="group flex flex-col overflow-hidden rounded-2xl border bg-fd-card shadow-sm transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
     >
-      {post.image && (
+      {showImage && post.image && (
         <BlogImage
           src={post.image}
           alt=""

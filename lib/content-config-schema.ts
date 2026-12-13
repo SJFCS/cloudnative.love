@@ -253,6 +253,7 @@ const blogArticleNavConfigSchema = z.object({
 });
 
 const blogConfigSchema = z.object({
+  showImages: z.boolean().default(true),
   articleNav: blogArticleNavConfigSchema.default({
     placement: defaultArticleNavPlacement,
     defaultTab: defaultArticleNavTab,
@@ -301,6 +302,7 @@ export const contentConfigSchema = z.object({
     },
   }),
   blog: blogConfigSchema.default({
+    showImages: true,
     articleNav: {
       placement: defaultArticleNavPlacement,
       defaultTab: defaultArticleNavTab,
