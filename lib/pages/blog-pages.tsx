@@ -1,6 +1,7 @@
 import Link from "fumadocs-core/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { MarkdownCopyButton, ViewOptionsPopover } from "@/components/ai/page-actions";
 import {
   BlogAuthors,
   BlogBackLink,
@@ -33,6 +34,7 @@ import { getBlogNavPostsCached, getRelatedPosts } from "@/lib/blog-navigation";
 import { resolveArticleNavPlacement } from "@/lib/blog-navigation-shared";
 import { getContentConfig } from "@/lib/content-config";
 import { getGiscusDiscussionKey } from "@/lib/giscus";
+import { getGitHubFileUrl } from "@/lib/github";
 import { i18n } from "@/lib/i18n";
 import { readReadingStats } from "@/lib/reading-stats";
 import { createPageMetadata, type LanguagePaths } from "@/lib/seo";
@@ -168,6 +170,8 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
   const related = getRelatedPosts(posts, post.url, blog.articleNav.relatedLimit);
   const articleNav = resolveArticleNavPlacement(page.data.article_nav, blog.articleNav.placement);
   const backLabel = lang === "zh" ? "返回博客" : "Back to Blog";
+  const markdownUrl = `/llms.mdx${page.url}.md`;
+  const githubUrl = getGitHubFileUrl(page.absolutePath, "blob");
 
   return (
     <SitePage panel="blog">
@@ -180,7 +184,7 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
         articleNav={articleNav}
         articleNavDefaultTab={blog.articleNav.defaultTab}
       >
-        <BlogHeader>
+        <BlogHeader className="pb-4">
           <BlogBackLink href={getBlogUrl([], lang)}>{backLabel}</BlogBackLink>
           <div className="flex w-full items-start justify-between gap-3">
             <BlogTitle>{post.title}</BlogTitle>
@@ -193,12 +197,18 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
             tagsUrl={getBlogUrl(["tags"], lang)}
             tagsLabel={lang === "zh" ? "查看全部标签" : "Browse all tags"}
           />
-          {(post.date || readingStats) && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fd-muted-foreground">
-              {post.date && <BlogDate date={post.date} />}
-              {readingStats && <ReadingStatsBadge stats={readingStats} locale={lang} />}
+          <div className="flex w-full flex-wrap items-center gap-2 text-sm text-fd-muted-foreground">
+            {(post.date || readingStats) && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                {post.date && <BlogDate date={post.date} />}
+                {readingStats && <ReadingStatsBadge stats={readingStats} locale={lang} />}
+              </div>
+            )}
+            <div className="flex flex-wrap items-center gap-2 sm:ms-auto">
+              <MarkdownCopyButton markdownUrl={markdownUrl} />
+              <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={githubUrl ?? undefined} />
             </div>
-          )}
+          </div>
         </BlogHeader>
         <BlogBody>
           <MDX
