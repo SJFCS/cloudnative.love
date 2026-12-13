@@ -23,6 +23,7 @@ export function Header({ className, ...props }: ComponentProps<"header">) {
       {slots.searchTrigger && <slots.searchTrigger.sm hideIfDisabled className="p-2" />}
       <SidebarTrigger
         data-mobile-menu=""
+        data-site-mobile-action=""
         className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "p-1.5")}
       >
         <SidebarIcon />

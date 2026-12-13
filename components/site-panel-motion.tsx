@@ -6,7 +6,12 @@ import { SITE_MOBILE_MEDIA_QUERY, SITE_REDUCED_MOTION_MEDIA_QUERY } from "@/lib/
 import { getSiteSection } from "@/lib/site-section";
 
 const enterAttribute = "data-site-mobile-panel-enter";
-const enterAnimationNames = new Set(["site-mobile-panel-in", "site-mobile-toc-in"]);
+const actionEnterAttribute = "data-site-mobile-action-enter";
+const enterAnimationNames = new Set([
+  "site-mobile-panel-in",
+  "site-mobile-toc-in",
+  "site-mobile-action-in",
+]);
 let activeGeneration = 0;
 
 export function SitePanelEnterGuard() {
@@ -16,10 +21,12 @@ export function SitePanelEnterGuard() {
   useLayoutEffect(() => {
     const previous = previousPathname.current;
     previousPathname.current = pathname;
+    const previousSection = getSiteSection(previous);
+    const section = getSiteSection(pathname);
 
     if (
       previous === pathname ||
-      getSiteSection(previous) === getSiteSection(pathname) ||
+      previousSection === section ||
       !window.matchMedia(SITE_MOBILE_MEDIA_QUERY).matches ||
       window.matchMedia(SITE_REDUCED_MOTION_MEDIA_QUERY).matches
     ) {
@@ -28,13 +35,18 @@ export function SitePanelEnterGuard() {
 
     const root = document.documentElement;
     const generation = ++activeGeneration;
+    const actionChanges = (previousSection === "docs") !== (section === "docs");
     root.setAttribute(enterAttribute, "");
-    const panels = document.querySelectorAll<HTMLElement>(
-      "[data-site-panel], [data-site-mobile-panel]",
+    root.toggleAttribute(actionEnterAttribute, actionChanges);
+    const animatedElements = document.querySelectorAll<Element>(
+      actionChanges
+        ? "[data-site-panel], [data-site-mobile-panel], [data-site-mobile-action], #nd-nav div.ms-auto > button:last-child"
+        : "[data-site-panel], [data-site-mobile-panel]",
     );
 
-    if (panels.length === 0) {
+    if (animatedElements.length === 0) {
       root.removeAttribute(enterAttribute);
+      root.removeAttribute(actionEnterAttribute);
       return;
     }
 
@@ -44,11 +56,12 @@ export function SitePanelEnterGuard() {
     function finish() {
       if (cancelled || generation !== activeGeneration) return;
       root.removeAttribute(enterAttribute);
+      root.removeAttribute(actionEnterAttribute);
     }
 
     frame = window.requestAnimationFrame(() => {
-      const animations = [...panels].flatMap((panel) =>
-        panel
+      const animations = [...animatedElements].flatMap((element) =>
+        element
           .getAnimations()
           .filter(
             (animation): animation is CSSAnimation =>
@@ -71,6 +84,7 @@ export function SitePanelEnterGuard() {
       if (generation === activeGeneration) {
         activeGeneration += 1;
         root.removeAttribute(enterAttribute);
+        root.removeAttribute(actionEnterAttribute);
       }
     };
   }, [pathname]);

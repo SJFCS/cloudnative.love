@@ -280,6 +280,14 @@ img[data-action="zoom"]:focus-visible {
   html[data-site-mobile-panel-enter] [data-site-mobile-panel]:not([data-site-panel]) {
     animation: site-mobile-toc-in var(--site-motion-enter) var(--site-motion-ease-out) both;
   }
+
+  html[data-site-mobile-action-enter] [data-site-mobile-action] {
+    animation: site-mobile-action-in var(--site-motion-enter) var(--site-motion-ease-out) both;
+  }
+
+  html[data-site-mobile-action-enter] #nd-nav div.ms-auto > button:last-child {
+    animation: site-mobile-action-in var(--site-motion-enter) var(--site-motion-ease-out) both;
+  }
 }
 
 @keyframes site-mobile-panel-in {
@@ -301,6 +309,18 @@ img[data-action="zoom"]:focus-visible {
 
   to {
     translate: 0 0;
+  }
+}
+
+@keyframes site-mobile-action-in {
+  from {
+    opacity: 0.55;
+    scale: 0.85;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
   }
 }
 
@@ -449,6 +469,14 @@ html:active-view-transition-type(to-home)::view-transition-old(site-sidebar) {
 
   html[data-site-mobile-panel-enter] [data-site-panel],
   html[data-site-mobile-panel-enter] [data-site-mobile-panel]:not([data-site-panel]) {
+    animation: none;
+  }
+
+  html[data-site-mobile-action-enter] [data-site-mobile-action] {
+    animation: none;
+  }
+
+  html[data-site-mobile-action-enter] #nd-nav div.ms-auto > button:last-child {
     animation: none;
   }
 

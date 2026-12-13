@@ -4,7 +4,6 @@ import { useTranslations } from "@fuma-translate/react";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useSyncExternalStore } from "react";
-import { flushSync } from "react-dom";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
@@ -15,11 +14,6 @@ const themes = [
 ] as const;
 
 type ThemeChoice = (typeof themes)[number][0];
-
-function resolveTheme(theme: ThemeChoice) {
-  if (theme !== "system") return theme;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
 
 const subscribe = () => () => {};
 
@@ -49,21 +43,6 @@ export function ThemeCycleButton({ className }: { className?: string }) {
   }, [currentTheme, mounted]);
 
   function applyTheme(nextTheme: ThemeChoice) {
-    const currentResolvedTheme = document.documentElement.classList.contains("dark")
-      ? "dark"
-      : "light";
-    const nextResolvedTheme = resolveTheme(nextTheme);
-
-    if (document.startViewTransition && currentResolvedTheme !== nextResolvedTheme) {
-      document.startViewTransition(() =>
-        flushSync(() => {
-          document.documentElement.dataset.themeChoice = nextTheme;
-          setTheme(nextTheme);
-        }),
-      );
-      return;
-    }
-
     document.documentElement.dataset.themeChoice = nextTheme;
     setTheme(nextTheme);
   }

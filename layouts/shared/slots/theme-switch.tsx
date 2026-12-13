@@ -4,7 +4,6 @@ import { cva } from "class-variance-authority";
 import { Airplay, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { type ComponentProps, useSyncExternalStore } from "react";
-import { flushSync } from "react-dom";
 import { cn } from "../../../lib/cn";
 
 const noop = () => () => {};
@@ -40,11 +39,7 @@ export function ThemeSwitch({ className, mode = "light-dark", ...props }: ThemeS
   };
 
   const handleThemeChange = (newTheme: string) => {
-    if (document?.startViewTransition) {
-      document.startViewTransition(() => flushSync(() => setTheme(newTheme)));
-    } else {
-      setTheme(newTheme);
-    }
+    setTheme(newTheme);
   };
 
   const container = cn(
