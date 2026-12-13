@@ -79,7 +79,7 @@ export function useSiteNavigate() {
       const to = getSiteSection(target.pathname);
       const crossSection = from !== to;
       const mobile = window.matchMedia(SITE_MOBILE_MEDIA_QUERY).matches;
-      const instant = crossSection && (suspend || mobile || document.documentElement.scrollTop > 0);
+      const instant = crossSection && (suspend || mobile);
       const suppressDocumentTransition = !crossSection || instant;
 
       if (crossSection) {

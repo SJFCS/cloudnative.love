@@ -73,14 +73,14 @@ export function ZoomImage({ src, alt = "", sizes, className, ...props }: ZoomIma
 
     const rect = image.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
-    if (rect.width >= window.innerWidth - OFFSET) return;
 
     const naturalWidth = image.naturalWidth;
     const naturalHeight = image.naturalHeight;
     if (!naturalWidth || !naturalHeight) return;
 
-    const viewportWidth = window.innerWidth - OFFSET;
-    const viewportHeight = window.innerHeight - OFFSET;
+    const offset = window.innerWidth < 768 ? 16 : OFFSET;
+    const viewportWidth = window.innerWidth - offset;
+    const viewportHeight = window.innerHeight - offset;
     const maxScaleFactor = naturalWidth / rect.width;
     let scaleFactor = maxScaleFactor;
 
@@ -90,6 +90,8 @@ export function ZoomImage({ src, alt = "", sizes, className, ...props }: ZoomIma
           ? (viewportHeight / naturalHeight) * maxScaleFactor
           : (viewportWidth / naturalWidth) * maxScaleFactor;
     }
+    // Never shrink an image that is already at or near full width.
+    scaleFactor = Math.max(1, scaleFactor);
 
     scrollAtOpen.current = window.scrollY;
     touchStartY.current = null;
@@ -120,8 +122,6 @@ export function ZoomImage({ src, alt = "", sizes, className, ...props }: ZoomIma
       event.preventDefault();
       return;
     }
-
-    if (image.getBoundingClientRect().width >= window.innerWidth - OFFSET) return;
 
     event.preventDefault();
     event.stopPropagation();
