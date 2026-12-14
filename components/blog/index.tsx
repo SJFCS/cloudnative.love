@@ -174,6 +174,7 @@ export interface BlogPageProps extends ComponentProps<"article"> {
   currentUrl?: string;
   articleNav?: ArticleNavPlacement;
   articleNavDefaultTab?: ArticleNavTab;
+  floatingPanel?: boolean;
 }
 
 export function BlogPage({
@@ -184,6 +185,7 @@ export function BlogPage({
   currentUrl = "",
   articleNav = defaultArticleNavPlacement,
   articleNavDefaultTab = defaultArticleNavTab,
+  floatingPanel = true,
   className,
   ...props
 }: BlogPageProps) {
@@ -258,13 +260,15 @@ export function BlogPage({
         {!hasArticles && tocSidebar}
       </div>
 
-      <BlogPanel
-        locale={locale}
-        posts={posts}
-        related={related}
-        currentUrl={currentUrl}
-        articleNavEnabled={hasArticles}
-      />
+      {floatingPanel && (
+        <BlogPanel
+          locale={locale}
+          posts={posts}
+          related={related}
+          currentUrl={currentUrl}
+          articleNavEnabled={hasArticles}
+        />
+      )}
     </>
   );
 }

@@ -34,8 +34,9 @@ export function BlogPanel({
     <Collapsible
       open={open}
       onOpenChange={setOpen}
+      data-site-blog-panel=""
       className={cn(
-        "fixed bottom-[max(2rem,env(safe-area-inset-bottom,0px))] left-1/2 z-20 w-[calc(100%-1rem)] -translate-x-1/2 rounded-xl border bg-fd-secondary/90 p-1 text-sm shadow-md backdrop-blur-sm transition-[max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none xl:hidden",
+        "fixed bottom-[max(2rem,env(safe-area-inset-bottom,0px))] left-1/2 z-20 w-[calc(100%-1rem)] -translate-x-1/2 rounded-xl border bg-fd-secondary/90 p-1 text-sm shadow-md backdrop-blur-sm xl:hidden",
         open ? "max-w-[26rem]" : "max-w-[11rem]",
       )}
     >

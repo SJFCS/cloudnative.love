@@ -18,6 +18,7 @@ import {
   BlogTitle,
 } from "@/components/blog";
 import { BlogMobileToc } from "@/components/blog/mobile-toc";
+import { BlogPanel } from "@/components/blog/panel";
 import { GiscusComments } from "@/components/giscus";
 import {
   createRelativeCard,
@@ -187,6 +188,7 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
           currentUrl={post.url}
           articleNav={articleNav}
           articleNavDefaultTab={blog.articleNav.defaultTab}
+          floatingPanel={false}
         >
           <BlogHeader className="pb-4">
             <BlogBackLink href={getBlogUrl([], lang)}>{backLabel}</BlogBackLink>
@@ -236,6 +238,13 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
           )}
         </BlogPage>
       </SitePage>
+      <BlogPanel
+        locale={lang}
+        posts={posts}
+        related={related}
+        currentUrl={post.url}
+        articleNavEnabled={articleNav !== "none"}
+      />
     </TOCProvider>
   );
 }
