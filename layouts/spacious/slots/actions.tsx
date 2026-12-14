@@ -54,7 +54,10 @@ export function HeaderActions({ className, ...props }: ComponentProps<"div">) {
 
   return (
     <div
-      className={cn("flex items-center gap-0.5 rounded-lg bg-fd-background", className)}
+      className={cn(
+        "flex min-w-0 flex-1 items-center gap-0.5 rounded-lg bg-fd-background",
+        className,
+      )}
       {...props}
     >
       {aiChat && !aiChat.open && (
@@ -70,7 +73,7 @@ export function HeaderActions({ className, ...props }: ComponentProps<"div">) {
           {t("Ask AI")}
         </button>
       )}
-      {slots.themeSwitch && <slots.themeSwitch />}
+      {slots.themeSwitch && <slots.themeSwitch className="min-w-0 flex-1" />}
       {slots.languageSelect && (
         <slots.languageSelect.root className="size-7.5 p-1.5 text-fd-muted-foreground max-lg:hidden" />
       )}

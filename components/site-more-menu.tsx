@@ -17,7 +17,7 @@ const menuItemClass =
   "flex min-h-9 w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-start outline-hidden transition-colors duration-100 data-highlighted:bg-fd-accent data-highlighted:text-fd-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0";
 
 const navItemClass =
-  "inline-flex h-7.5 items-center gap-1.5 rounded-lg px-2 text-sm text-fd-muted-foreground outline-hidden transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground focus-visible:ring-2 focus-visible:ring-fd-ring [&_svg]:size-4 [&_svg]:shrink-0";
+  "inline-flex h-7.5 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm text-fd-muted-foreground outline-hidden transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground focus-visible:ring-2 focus-visible:ring-fd-ring [&_svg]:size-4 [&_svg]:shrink-0";
 
 function MenuIcon({ icon }: { icon: SiteMenuIcon }) {
   return (
@@ -195,7 +195,7 @@ export function SiteNavItem({ item, measure = false }: { item: SiteMenuLink; mea
 
   return (
     <Menu.Root>
-      <div className="inline-flex items-center">
+      <div className="inline-flex shrink-0 items-center">
         {item.href ? (
           <Link {...linkProps} className={cn(navItemClass, "rounded-e-none pe-1")}>
             {content}
