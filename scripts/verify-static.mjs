@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { extname, join, relative, resolve } from "node:path";
@@ -122,8 +123,67 @@ for (const path of [
   "icon.svg",
   "og/home/image.png",
   "en/og/home/image.png",
+  "sealed/index.html",
+  "sealed/catalog.json",
 ]) {
   check(existsSync(join(outDir, path)), `missing required file: ${path}`);
+}
+
+const sealedCatalog = JSON.parse(await read("sealed/catalog.json"));
+check(sealedCatalog.version === 1, "sealed/catalog.json must use catalog version 1");
+check(Array.isArray(sealedCatalog.pages), "sealed/catalog.json pages must be an array");
+for (const page of sealedCatalog.pages ?? []) {
+  check(
+    typeof page.pageId === "string" &&
+      typeof page.title === "string" &&
+      typeof page.readerUrl === "string",
+    "every sealed catalog entry must include public identity and a reader URL",
+  );
+  check(
+    page.readerUrl === `/sealed/${page.pageId}/` &&
+      existsSync(join(outDir, "sealed", page.pageId, "index.html")),
+    `sealed reader is missing for ${page.pageId}`,
+  );
+  check(
+    !("envelopeUrl" in page) && !("ciphertext" in page),
+    `sealed catalog entry exposes implementation storage details for ${page.pageId}`,
+  );
+}
+
+const sealedContentManifestPath = join(process.cwd(), ".sealed", "manifest.json");
+if (existsSync(sealedContentManifestPath)) {
+  const sealedContentManifest = JSON.parse(await readFile(sealedContentManifestPath, "utf8"));
+  for (const page of sealedContentManifest.pages ?? []) {
+    const pageFile = localFile(page.route);
+    check(existsSync(pageFile), `missing encrypted page HTML for ${page.route}`);
+    if (existsSync(pageFile)) {
+      const html = await readFile(pageFile, "utf8");
+      check(
+        html.includes('data-sealed-document=""'),
+        `encrypted page does not render the unlock component: ${page.route}`,
+      );
+      check(
+        html.includes('data-encrypted-document-chrome=""'),
+        `encrypted page is missing its lock/decrypt chrome: ${page.route}`,
+      );
+      check(
+        html.includes(page.ciphertextUrl),
+        `encrypted page does not reference its ciphertext: ${page.route}`,
+      );
+    }
+
+    const ciphertextFile = join(outDir, page.ciphertextUrl.replace(/^\/+/, ""));
+    check(existsSync(ciphertextFile), `missing encrypted ciphertext: ${page.ciphertextUrl}`);
+    if (existsSync(ciphertextFile)) {
+      const hash = createHash("sha256")
+        .update(await readFile(ciphertextFile))
+        .digest("hex");
+      check(
+        hash === page.ciphertextHash,
+        `encrypted ciphertext hash mismatch: ${page.ciphertextUrl}`,
+      );
+    }
+  }
 }
 
 for (const [page, imagePath] of [

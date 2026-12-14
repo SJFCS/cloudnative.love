@@ -1,17 +1,19 @@
 import { execFileSync } from "node:child_process";
 import { getGitHubFileUrl, getGitHubRepository } from "./github";
+import { toSourceContentPath } from "./staged-content";
 
 export interface GitFileInfo {
-  hash: string;
-  shortHash: string;
-  date: string;
+  hash?: string;
+  shortHash?: string;
+  date?: string;
   editUrl: string;
-  commitUrl: string;
+  commitUrl?: string;
 }
 
 const productionCache = new Map<string, GitFileInfo | null>();
 
 export function getGitFileInfo(absolutePath: string | undefined): GitFileInfo | null {
+  absolutePath = toSourceContentPath(absolutePath);
   if (!absolutePath) return null;
 
   const cached = productionCache.get(absolutePath);
@@ -33,7 +35,7 @@ function readGitFileInfo(absolutePath: string): GitFileInfo | null {
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
     const [hash, date] = output.split("\n");
-    if (!hash || !date || !/^[0-9a-f]{40}$/.test(hash)) return null;
+    if (!hash || !date || !/^[0-9a-f]{40}$/.test(hash)) return { editUrl };
 
     const repository = getGitHubRepository();
 

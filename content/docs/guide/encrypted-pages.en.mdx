@@ -1,0 +1,161 @@
+---
+title: Encrypted static pages
+description: Unlock build-time encrypted content on its original route with a URL fragment key
+---
+
+A static page can reveal its body only to someone holding the link key. Encryption happens at
+build time, while decryption runs in the browser with Web Crypto and AES-256-GCM. No backend,
+database, or Worker is required.
+
+[Open the encrypted page demo](./encrypted-demo.mdx)
+
+[Open the encrypted blog demo](../../blog/encrypted-blog-demo.en.mdx)
+
+## Declare it in document metadata
+
+Add frontmatter to a normal `.md` or `.mdx` file under `content/docs` or `content/blog`:
+
+```mdx title="content/docs/guide/release-runbook.en.mdx"
+---
+title: Private release runbook
+description: Steps for the release team
+encrypted:
+  id: release-runbook
+---
+```
+
+Notes:
+
+- `encrypted.id` is a public stable identifier of 1–63 lowercase ASCII letters, digits, or inner hyphens. It is not the key.
+- `description` must be explicit and cannot be `auto`, because the title, summary, navigation, and search metadata are public.
+- Chinese and English versions can share an `encrypted.id` and keyring key; each file's ciphertext and page identity are still bound independently.
+- The file stays under `content/docs` or `content/blog` and keeps its `/docs/...`, `/en/docs/...`, or `/blog/...` route and Fumadocs layout.
+- The body, heading hierarchy, and table of contents never enter HTML, RSC payloads, the search index, RSS, `llms.txt`, or `llms-full.txt`.
+
+## Build and preview
+
+The development preview generates missing keys automatically and prints both the locked URL and
+a share link containing `#key=`:
+
+```sh
+pnpm dev:sealed
+```
+
+Local keys are stored in `.sealed/keys.json`, which is ignored by `.gitignore`. Opening
+`http://localhost:3000/docs/guide/encrypted-demo/` shows the unlock dialog; opening the
+`#key=` share link printed by the command unlocks it automatically.
+
+Create or rotate a key for a page:
+
+```sh
+pnpm sealed:key -- --page release-runbook --keyring .sealed/keys.json
+pnpm sealed:key -- --page release-runbook --keyring .sealed/keys.json --replace
+```
+
+Production static export must receive an explicit keyring:
+
+```sh
+SEALED_PAGES_KEYRING=.sealed/keys.json pnpm build
+```
+
+Continuous integration static-export checks generate temporary keys in `.sealed/ci-keys.json`,
+so they need no repository secrets. A deployment that publishes share links must still provide
+its own persistent keyring, otherwise existing links will not match a later build.
+
+The build fails when an encrypted page has no key instead of falling back to plaintext. It creates:
+
+- `.sealed/content/`: metadata-only stubs used by Fumadocs, containing public frontmatter and the `<EncryptedDocument />` reference.
+- `.sealed/manifest.json`: a build manifest that is not copied into `out/`.
+- `public/sealed-content/v1/.../*.bin`: content-addressed static ciphertext, copied into `out/sealed-content/` by the static export.
+
+Print a share link:
+
+```sh
+pnpm sealed:link -- \
+  --page release-runbook \
+  --url https://cloudnative.love \
+  --keyring .sealed/keys.json
+```
+
+Add `--path /docs/guide/release-runbook/` to print only one route. The URL ends with
+`#key=<base64url>`; treat it like a password.
+
+## In-page unlock flow
+
+When `/docs/guide/release-runbook/` is opened, the title, summary, sidebar, and documentation
+layout remain visible. The body starts with a locked placeholder and a native dialog:
+
+```text
+Private release runbook
+Steps for the release team
+
+┌─────────────────────────────┐
+│ 🔒 This document is encrypted │
+│ Enter a share link or key     │
+│ [                      ]     │
+│ [ Unlock document ]          │
+└─────────────────────────────┘
+```
+
+1. The browser reads `#key=`; fragments are never sent in HTTP requests.
+2. The reader removes the fragment from the address bar and current history entry with `history.replaceState`.
+3. The browser downloads the static ciphertext and decrypts it in memory with Web Crypto AES-256-GCM.
+4. The page validates the content-block payload, replaces the placeholder with the body, and registers table-of-contents items.
+5. Refreshing, revisiting, or clicking "Lock" requires the key again. The key is never written to cookies, `localStorage`, or IndexedDB.
+
+A wrong key, altered ciphertext, mismatched page identity, or mismatched build ID produces the same
+unlock failure without exposing a specific cause.
+
+## Control extra UI on encrypted pages
+
+Encrypted pages never show Copy Markdown or the Open menu. GitHub source links, Git metadata, and
+comments are hidden by default and can be enabled per surface in `content/config.yaml`:
+
+```yaml title="content/config.yaml"
+site:
+  encryptedPages:
+    github: false # GitHub source link above the page
+    gitInfo: false # Edit link, updated date, and commit below the page; also requires site.pageFooter.gitInfo
+    comments: false # Giscus comments when enabled for the page's section
+```
+
+These switches only control UI entry points; they do not change the ciphertext or unlock flow. For
+a newly added page without a commit, enabling `gitInfo` still shows the GitHub edit link; the
+updated date and commit appear after the page is committed. If the repository is public, enabling
+`github` or `gitInfo` exposes links to the source or edit view that contain the plaintext, so
+confirm that this matches your security boundary first.
+
+## Supported body content
+
+Encrypted bodies are converted into typed content blocks at build time, so they do not use the
+full MDX runtime. Supported:
+
+- Headings, paragraphs, bold, italic, strikethrough, inline code, links, blockquotes, ordered and unordered lists, task lists, and thematic breaks.
+- GFM tables and fenced code blocks with a language and optional title.
+- `:::info`, `:::warn`, `:::error`, `:::success`, and `:::idea` callouts.
+- Consecutive `:::details[...]` directives as accordion panels, with `{id=... defaultOpen}`.
+- `:::tab[...]` tabs; adjacent tabs with the same `group` merge and stay synchronized, with `{group=... default value=...}`. A `::::tabs` container with nested `:::tab` entries also works.
+- Local PNG, JPEG, GIF, WebP, and AVIF images (relative or under `public/`). They are signature-checked and embedded into the encrypted payload, up to 4 MiB each and 24 MiB total. Remote images are rejected.
+- Relative links to other content pages, resolved to the current locale at build time, plus `public/` assets and safe external URLs.
+
+Unsupported:
+
+- Raw HTML, MDX imports/exports, JSX components such as `<Callout>` or `<Card>`, JavaScript expressions, and footnotes. Builds fail on these instead of silently degrading.
+- Remote images, fonts, and attachments. Use supported local raster images, code blocks, or text for assets that must travel with the ciphertext.
+
+## Public and encrypted boundaries
+
+| Content                                    | Visibility           |
+| ------------------------------------------ | -------------------- |
+| Title, summary, sidebar, tags              | Public               |
+| Body, heading hierarchy, table of contents | Encrypted            |
+| Embedded images                            | Encrypted            |
+| Search index, RSS, LLMs exports            | Public metadata only |
+| Ciphertext URL, size, and request timing   | Observable           |
+
+A key only prevents people without the share link from reading the published file. A reader who
+has unlocked it can still copy or save the plaintext. Rotating a key invalidates old links but
+cannot revoke plaintext that was already cached.
+
+The older standalone `/sealed/` self-contained HTML reader remains available for pages compiled
+outside this framework. See `tools/sealed-pages/README.md` for its configuration.

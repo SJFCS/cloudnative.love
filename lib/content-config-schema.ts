@@ -135,6 +135,12 @@ const pageFooterConfigSchema = z.object({
   gitInfo: z.boolean().default(true),
 });
 
+const encryptedPagesConfigSchema = z.object({
+  github: z.boolean().default(false),
+  gitInfo: z.boolean().default(false),
+  comments: z.boolean().default(false),
+});
+
 const homeActionVariants = ["primary", "secondary", "github"] as const;
 
 const homeHeroActionSchema = z
@@ -267,6 +273,11 @@ const siteConfigSchema = z.object({
   }),
   pageFooter: pageFooterConfigSchema.default({
     gitInfo: true,
+  }),
+  encryptedPages: encryptedPagesConfigSchema.default({
+    github: false,
+    gitInfo: false,
+    comments: false,
   }),
   giscus: giscusConfigSchema.default({
     enabled: false,

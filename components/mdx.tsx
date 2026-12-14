@@ -10,6 +10,7 @@ import {
   CodeBlockTabsList,
   CodeBlockTabsTrigger,
 } from "@/components/codeblock";
+import { EncryptedDocument } from "@/components/encrypted-document";
 import { FileExplorer, FilePreview } from "@/components/file-explorer";
 import { MarkdownPre } from "@/components/markdown-pre";
 import { Tab, Tabs, TabsList, TabsTrigger } from "@/components/tabs";
@@ -60,6 +61,7 @@ export function getMDXComponents(components?: MDXComponents) {
     CodeBlockTabs,
     CodeBlockTabsList,
     CodeBlockTabsTrigger,
+    EncryptedDocument,
     Tab,
     Tabs,
     TabsList,

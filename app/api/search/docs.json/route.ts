@@ -59,7 +59,9 @@ const search = createI18nSearchAPI("advanced", {
           locale,
           tag: getSearchTags(page.slugs),
           breadcrumbs: getDocsBreadcrumbs(locale, page.url),
-          structuredData: data.structuredData,
+          structuredData: page.data.encrypted
+            ? { headings: [], contents: [] }
+            : data.structuredData,
         };
       }),
     );

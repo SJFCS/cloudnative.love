@@ -1,0 +1,86 @@
+---
+title: 加密博客示例：只通过分享链接阅读的正文
+description: 一篇放在博客路由中的静态加密文章，正文只在浏览器中使用 URL Fragment 密钥解密。
+date: 2026-12-15
+tags:
+  - Encrypted
+  - Blog
+  - Web Crypto
+authors:
+  - name: CloudNative Love
+encrypted:
+  id: encrypted-blog-demo
+---
+
+## 欢迎来到加密博客
+
+你现在看到的正文没有保存在博客 HTML、RSS 或搜索索引里。它是在构建阶段使用 AES-256-GCM 加密的静态密文，拿到 `#key=` 分享链接后，由浏览器中的 Web Crypto API 在本地解密。
+
+:::info[这篇博客为什么能保持静态？]
+构建脚本只发布公开元数据和密文文件。没有 `#key=` 时，页面只会显示标题、摘要、作者和锁定占位；正文与目录不会出现在页面源码中。
+:::
+
+## 解锁过程
+
+1. 打开带 `#key=...` 的分享链接。
+2. 浏览器读取 URL Fragment，并立刻从地址栏移除。
+3. 下载 `/sealed-content/...` 下的静态密文。
+4. 用 Web Crypto 解密、校验内容结构，再把正文交给当前博客布局渲染。
+
+> URL Fragment 不会随 HTTP 请求发送到服务器，因此密钥不会出现在访问日志里。
+
+## 加密正文支持的常用格式
+
+- **粗体**、_斜体_、~~删除线~~ 与 `行内代码`
+- 无序列表、有序列表和任务列表
+- [x] GFM 表格、引用、代码块和本地图片
+- [x] `:::info` 提示块，以及 `:::details` / `:::tab` 指令
+- [ ] 记住刷新页面后需要重新输入密钥
+
+| 项目             | 是否公开 | 说明                 |
+| ---------------- | -------- | -------------------- |
+| 标题、摘要、标签 | 是       | 用于导航、卡片和 SEO |
+| 正文与目录       | 否       | 只有解锁后才会出现   |
+| 密文地址与大小   | 可观察   | 但不包含明文内容     |
+
+## 看一眼解密代码
+
+```ts title="browser-unlock.ts"
+const fragment = window.location.hash;
+const key = fragment.slice("#key=".length);
+const envelope = await fetch("/sealed-content/v1/example/page.bin");
+const plaintext = await decryptWithAes256Gcm(envelope, key);
+```
+
+:::tab[pnpm]{group=encrypted-blog default}
+
+```sh
+pnpm dev:sealed
+```
+
+:::
+
+:::tab[npm]{group=encrypted-blog}
+
+```sh
+npm run dev:sealed
+```
+
+:::
+
+## 常见问题
+
+:::details[刷新页面后还需要输入密钥吗？]
+需要。密钥只保存在当前页面的内存里，不会写入 Cookie、本地存储或 IndexedDB。刷新页面或点击“锁定”后，需要重新输入密钥。
+:::
+
+:::details[可以给加密博客开启评论吗？]
+可以。在 `content/config.yaml` 的 `site.encryptedPages` 中把 `comments` 设为 `true` 即可；默认关闭，避免在未解锁页面加载第三方评论。
+:::
+
+## 继续阅读
+
+- [静态加密页面完整指南](../docs/guide/encrypted-pages.mdx)
+- [打开文档加密示例](../docs/guide/encrypted-demo.mdx)
+
+> 分享链接等同于阅读权限。请不要把 `#key=` 链接公开发布到 issue、聊天群或截图中。

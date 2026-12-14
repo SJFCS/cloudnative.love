@@ -21,7 +21,9 @@ const search = createI18nSearchAPI("advanced", {
           locale,
           tag: Array.from(new Set(page.data.tags ?? [])),
           breadcrumbs: [locale === "zh" ? "博客" : "Blog"],
-          structuredData: data.structuredData,
+          structuredData: page.data.encrypted
+            ? { headings: [], contents: [] }
+            : data.structuredData,
         };
       }),
     );

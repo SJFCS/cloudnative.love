@@ -1,0 +1,70 @@
+---
+title: Encrypted page demo
+description: A static encrypted page unlocked on its original documentation route
+encrypted:
+  id: encrypted-demo
+---
+
+## Unlocked successfully
+
+If you can read this body, the static ciphertext was decrypted in your browser with Web Crypto and AES-256-GCM and rendered in the current documentation page, without a separate reader page or iframe.
+
+:::info[How this page works]
+At build time, the body of `content/docs/guide/encrypted-demo.en.mdx` is converted into typed content blocks and encrypted. The page keeps only the public title, description, navigation, table-of-contents placeholder, and ciphertext URL.
+:::
+
+## Verification checklist
+
+- [x] Keeps the original `/en/docs/guide/encrypted-demo/` route
+- [x] Reuses the Fumadocs sidebar, header, and article layout
+- [x] Restores the table of contents after decryption
+- [ ] Requires the key again after a refresh
+
+## Example code
+
+```ts title="sealed-flow.ts"
+const key = new URL(location.href).hash.slice("#key=".length);
+const envelope = await fetch("/sealed-content/v1/example/ciphertext.bin");
+const plaintext = await decryptWithAes256Gcm(envelope, key);
+```
+
+## Install and preview
+
+:::tab[pnpm]{group=sealed-demo-en default}
+
+```sh
+pnpm dev:sealed
+```
+
+:::
+
+:::tab[npm]{group=sealed-demo-en}
+
+```sh
+npm run dev:sealed
+```
+
+:::
+
+## Common questions
+
+:::details[Why does a refresh lock the page again?]
+The key lives only in the current page's JavaScript memory and is never written to cookies, `localStorage`, or IndexedDB. The `#key=` fragment is removed immediately after it is read.
+:::
+
+:::details[Can encrypted pages contain images?]
+Yes. Local PNG, JPEG, GIF, WebP, and AVIF images are embedded as encrypted `data:` images at build time. Remote images are not downloaded.
+:::
+
+## Content visibility
+
+| Content                            | Visibility             |
+| ---------------------------------- | ---------------------- |
+| Title, description, and navigation | Public                 |
+| Body, code blocks, and tables      | Encrypted              |
+| Table-of-contents headings         | Generated after unlock |
+| Ciphertext length and request URL  | Observable             |
+
+> A key only prevents people without the share link from reading the published content. A reader who has unlocked it can still copy or save the plaintext.
+
+See the [encrypted static pages guide](./encrypted-pages.mdx) for metadata declarations and build commands.

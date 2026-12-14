@@ -10,6 +10,8 @@
     "components",
     "i18n",
     "search",
-    "docusaurus-frontmatter"
+    "docusaurus-frontmatter",
+    "encrypted-pages",
+    "encrypted-demo"
   ]
 }

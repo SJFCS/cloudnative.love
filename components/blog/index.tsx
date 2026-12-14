@@ -169,6 +169,8 @@ export interface BlogPageProps extends ComponentProps<"article"> {
   locale?: string;
   /** shows a side TOC or article navigation on wide screens and a floating panel on narrow screens */
   toc?: TOCItemType[];
+  /** reserve the TOC rail for headings registered after in-browser decryption */
+  dynamicToc?: boolean;
   posts?: BlogNavPost[];
   related?: BlogNavPost[];
   currentUrl?: string;
@@ -180,6 +182,7 @@ export interface BlogPageProps extends ComponentProps<"article"> {
 export function BlogPage({
   locale = "en",
   toc = [],
+  dynamicToc = false,
   posts = [],
   related = [],
   currentUrl = "",
@@ -189,7 +192,7 @@ export function BlogPage({
   className,
   ...props
 }: BlogPageProps) {
-  const hasTOC = Boolean(toc?.length);
+  const hasTOC = Boolean(toc?.length) || dynamicToc;
   const hasArticles = articleNav !== "none" && posts.length > 0 && currentUrl.length > 0;
   const hasDesktopSidebar = hasTOC || hasArticles;
   const article = (

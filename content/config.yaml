@@ -53,6 +53,17 @@ site:
     # Show the GitHub edit link, last updated date, and commit hash.
     gitInfo: true
 
+  # Visibility switches for pages whose frontmatter declares `encrypted`.
+  # These only change UI; readers still need a matching #key= link to decrypt the body.
+  encryptedPages:
+    # Show the GitHub source link above the page.
+    github: true
+    # Show Edit on GitHub, last updated date, and commit hash below the page.
+    # Also requires site.pageFooter.gitInfo: true.
+    gitInfo: true
+    # Show Giscus comments when Giscus is enabled for the page's section.
+    comments: true
+
   # Giscus comments. Fill repoId and categoryId from https://giscus.app.
   giscus:
     # Set to false to hide comments everywhere.

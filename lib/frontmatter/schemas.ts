@@ -18,6 +18,17 @@ const commonPageSchema = pageSchema.extend({
   image: z.string().optional(),
   hide_table_of_contents: z.boolean().optional(),
   slug: z.string().trim().min(1).optional(),
+  encrypted: z
+    .object({
+      id: z
+        .string()
+        .regex(
+          /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/,
+          "Encrypted page IDs must contain 1–63 lowercase ASCII letters, digits, or inner hyphens.",
+        ),
+    })
+    .strict()
+    .optional(),
 });
 
 export const docsPageSchema = commonPageSchema.extend({

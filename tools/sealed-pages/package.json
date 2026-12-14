@@ -1,0 +1,5 @@
+{
+  "name": "@cloudnative/sealed-pages",
+  "private": true,
+  "type": "module"
+}

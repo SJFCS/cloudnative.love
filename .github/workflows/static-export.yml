@@ -47,7 +47,12 @@ jobs:
       - name: Typecheck
         run: pnpm types:check
 
+      - name: Prepare ephemeral CI keys
+        run: pnpm sealed:prepare -- --auto-key --keyring .sealed/ci-keys.json
+
       - name: Build static export
+        env:
+          SEALED_PAGES_KEYRING: .sealed/ci-keys.json
         run: pnpm build
 
       - name: Verify static output

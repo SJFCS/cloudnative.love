@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { i18n } from "./i18n";
 import { contentCollections } from "./source";
+import { toSourceContentPath } from "./staged-content";
 
 export interface ContentLinkPage {
   absolutePath?: string;
@@ -41,13 +42,19 @@ export function resolveContentHref(page: ContentLinkPage, href: string): string 
     // Keep the original path when it contains malformed escape sequences.
   }
 
-  const targetPath = resolve(dirname(page.absolutePath), decodedPathname);
+  const sourcePagePath = toSourceContentPath(page.absolutePath);
+  if (!sourcePagePath) {
+    throw new Error(
+      `Cannot resolve relative link "${href}" because the current page has no source path.`,
+    );
+  }
+  const targetPath = resolve(dirname(sourcePagePath), decodedPathname);
 
   if (isInside(contentRoot, targetPath)) {
     const target = findContentTarget(targetPath);
     if (!target) {
       throw new Error(
-        `Relative content link "${href}" in ${page.absolutePath} does not point to a registered content collection.`,
+        `Relative content link "${href}" in ${sourcePagePath} does not point to a registered content collection.`,
       );
     }
 
@@ -56,7 +63,7 @@ export function resolveContentHref(page: ContentLinkPage, href: string): string 
 
     if (!localizedPage) {
       throw new Error(
-        `Relative content link "${href}" in ${page.absolutePath} has no ${locale} version of slug "${target.page.slugs.join("/")}".`,
+        `Relative content link "${href}" in ${sourcePagePath} has no ${locale} version of slug "${target.page.slugs.join("/")}".`,
       );
     }
 
@@ -66,7 +73,7 @@ export function resolveContentHref(page: ContentLinkPage, href: string): string 
   if (isInside(publicRoot, targetPath)) {
     if (!existsSync(targetPath)) {
       throw new Error(
-        `Relative public link "${href}" in ${page.absolutePath} does not exist: ${targetPath}`,
+        `Relative public link "${href}" in ${sourcePagePath} does not exist: ${targetPath}`,
       );
     }
 
@@ -83,8 +90,9 @@ function findContentTarget(absolutePath: string): ContentTarget | undefined {
     if (!isInside(collectionRoot, absolutePath)) continue;
 
     for (const page of collection.source.getPages()) {
-      if (!page.absolutePath) continue;
-      if (resolve(page.absolutePath) === absolutePath) {
+      const sourcePath = toSourceContentPath(page.absolutePath);
+      if (!sourcePath) continue;
+      if (sourcePath === absolutePath) {
         return { loader: collection.source, page };
       }
     }

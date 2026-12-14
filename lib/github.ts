@@ -1,5 +1,6 @@
 import { isAbsolute, relative, sep } from "node:path";
 import { getContentConfig } from "./content-config";
+import { toSourceContentPath } from "./staged-content";
 
 export interface GitHubRepository {
   url: string;
@@ -34,9 +35,10 @@ export function getGitHubFileUrl(
 }
 
 export function getRepoRelativePath(absolutePath: string | undefined): string | null {
-  if (!absolutePath) return null;
+  const sourcePath = toSourceContentPath(absolutePath);
+  if (!sourcePath) return null;
 
-  const relativePath = relative(process.cwd(), absolutePath);
+  const relativePath = relative(process.cwd(), sourcePath);
   if (
     !relativePath ||
     isAbsolute(relativePath) ||

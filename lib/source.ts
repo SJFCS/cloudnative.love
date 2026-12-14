@@ -14,7 +14,7 @@ import { resolveIconifyIcon } from "./iconify";
 import { docsRoute } from "./shared";
 
 const docs = defineDocs({
-  dir: "content/docs",
+  dir: ".sealed/content/docs",
   docs: {
     schema: docsPageSchema,
   },
@@ -25,7 +25,7 @@ const docs = defineDocs({
 
 const blog = defineCollections({
   type: "doc",
-  dir: "content/blog",
+  dir: ".sealed/content/blog",
   schema: blogPageSchema,
 });
 
@@ -147,15 +147,29 @@ export const contentCollections = [
 ] as const;
 
 export const docsLlms = llms(source, {
-  renderPage: async (page) => `# ${page.data.title} (${page.url})
+  renderPage: async (page) => {
+    if (page.data.encrypted) {
+      return `# ${page.data.title} (${page.url})
 
-${await page.data.getText("processed")}`,
+> This document is encrypted. Unlock it in the browser to read the body.`;
+    }
+    return `# ${page.data.title} (${page.url})
+
+${await page.data.getText("processed")}`;
+  },
   renderUrl: (item) => `/llms.mdx${item.url}`,
 });
 
 export const blogLlms = llms(blogSource, {
-  renderPage: async (page) => `# ${page.data.title} (${page.url})
+  renderPage: async (page) => {
+    if (page.data.encrypted) {
+      return `# ${page.data.title} (${page.url})
 
-${await page.data.getText("processed")}`,
+> This document is encrypted. Unlock it in the browser to read the body.`;
+    }
+    return `# ${page.data.title} (${page.url})
+
+${await page.data.getText("processed")}`;
+  },
   renderUrl: (item) => `/llms.mdx${item.url}`,
 });

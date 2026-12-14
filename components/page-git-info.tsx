@@ -28,7 +28,6 @@ export function PageGitInfo({
         updated: "Updated",
         commit: "View commit",
       };
-  const date = formatCommitDate(info.date, chinese ? "zh" : "en");
 
   return (
     <div className="not-prose mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-4 text-xs text-fd-muted-foreground">
@@ -41,21 +40,25 @@ export function PageGitInfo({
         <SquarePenIcon aria-hidden className="size-3.5 shrink-0" />
         {labels.edit}
       </a>
-      <span className="inline-flex items-center gap-1.5 sm:ms-auto">
-        <Clock3Icon aria-hidden className="size-3.5 shrink-0" />
-        {labels.updated} {date}
-      </span>
-      <a
-        href={info.commitUrl}
-        target="_blank"
-        rel="noreferrer noopener"
-        aria-label={`${labels.commit} ${info.shortHash}`}
-        title={info.hash}
-        className="inline-flex items-center gap-1.5 font-mono text-fd-foreground/70 transition-colors hover:text-fd-primary"
-      >
-        <GitCommitHorizontalIcon aria-hidden className="size-3.5 shrink-0" />
-        {info.shortHash}
-      </a>
+      {info.date && (
+        <span className="inline-flex items-center gap-1.5 sm:ms-auto">
+          <Clock3Icon aria-hidden className="size-3.5 shrink-0" />
+          {labels.updated} {formatCommitDate(info.date, chinese ? "zh" : "en")}
+        </span>
+      )}
+      {info.hash && info.shortHash && info.commitUrl && (
+        <a
+          href={info.commitUrl}
+          target="_blank"
+          rel="noreferrer noopener"
+          aria-label={`${labels.commit} ${info.shortHash}`}
+          title={info.hash}
+          className="inline-flex items-center gap-1.5 font-mono text-fd-foreground/70 transition-colors hover:text-fd-primary"
+        >
+          <GitCommitHorizontalIcon aria-hidden className="size-3.5 shrink-0" />
+          {info.shortHash}
+        </a>
+      )}
     </div>
   );
 }

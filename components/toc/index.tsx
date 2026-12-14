@@ -3,6 +3,7 @@ import * as Primitive from "fumadocs-core/toc";
 import { type ComponentProps, createContext, use, useRef } from "react";
 import { cn } from "../../lib/cn";
 import { mergeRefs } from "../../lib/merge-refs";
+import { useDynamicTOC } from "../dynamic-toc";
 
 const TOCContext = createContext<Primitive.TOCItemType[]>([]);
 
@@ -15,9 +16,12 @@ export type TOCProviderProps = Primitive.AnchorProviderProps;
 export const { useActiveAnchor, useActiveAnchors, useItems } = Primitive;
 
 export function TOCProvider({ toc, children, ...props }: TOCProviderProps) {
+  const dynamic = useDynamicTOC();
+  const items = dynamic && dynamic.items.length > 0 ? dynamic.items : toc;
+
   return (
-    <TOCContext value={toc}>
-      <Primitive.AnchorProvider toc={toc} {...props}>
+    <TOCContext value={items}>
+      <Primitive.AnchorProvider toc={items} {...props}>
         {children}
       </Primitive.AnchorProvider>
     </TOCContext>

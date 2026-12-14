@@ -117,6 +117,8 @@ terraform.rc
 
 # generated content
 .source
+/.sealed/
+/public/sealed-content/
 
 # test & build
 /coverage
