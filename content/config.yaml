@@ -147,8 +147,12 @@ components:
 
   # Terminal recordings (`::terminal` and AsciinemaPlayer).
   terminal:
+    # Start playing when the recording enters the viewport.
+    autoPlay: false
     # Start the command list collapsed. Override per recording with collapsed=false.
     collapsed: false
+    # false: play once; true or a number of seconds: replay after finishing.
+    loop: false
     # Maximum visible command rows before the list scrolls. Override with maxLines=<n>.
     maxLines: 6
     # Player fit: width | height | both | none, or false to disable. Override with fit=height.

@@ -224,14 +224,18 @@ npm install fumadocs-core fumadocs-ui
 ```yaml title="config.yaml"
 components:
   terminal:
+    autoPlay: false
     collapsed: false
+    loop: false
     maxLines: 6
     fit: width
     theme: auto
     terminalFontSize: medium
 ```
 
+- `autoPlay`：录屏进入视口后是否自动播放。
 - `collapsed`：命令列表是否默认收起。
+- `loop`：`false` 只播放一次；`true` 立即循环，填数字则按对应秒数间隔循环。
 - `maxLines`：命令列表最多显示的行数，超出后在列表内部滚动。
 - `fit`：播放器适配方式，支持 `width`、`height`、`both`、`none`，或 `false` 关闭。
 - `theme`：`auto` 跟随站点主题的卡片背景；也可以填 `asciinema-player` 主题名称或主题文件 URL。

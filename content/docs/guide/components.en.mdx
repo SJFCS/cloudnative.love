@@ -236,14 +236,18 @@ Global defaults live in `components.terminal` in `content/config.yaml`:
 ```yaml title="config.yaml"
 components:
   terminal:
+    autoPlay: false
     collapsed: false
+    loop: false
     maxLines: 6
     fit: width
     theme: auto
     terminalFontSize: medium
 ```
 
+- `autoPlay`: start playing when the recording enters the viewport.
 - `collapsed`: start the command list collapsed.
+- `loop`: `false` plays once; `true` replays immediately, or use a number for a delay in seconds.
 - `maxLines`: maximum visible command rows before the list scrolls.
 - `fit`: player fit mode; accepts `width`, `height`, `both`, `none`, or `false` to disable.
 - `theme`: `auto` follows the site theme card background; alternatively use an `asciinema-player` theme name or theme file URL.

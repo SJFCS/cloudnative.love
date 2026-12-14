@@ -185,7 +185,9 @@ const homeConfigSchema = z
   .strict();
 
 const terminalConfigSchema = z.object({
+  autoPlay: z.boolean().default(false),
   collapsed: z.boolean().default(false),
+  loop: z.union([z.boolean(), z.number().min(0)]).default(false),
   maxLines: z.number().int().min(1).default(6),
   fit: z.union([z.enum(["width", "height", "both", "none"]), z.literal(false)]).default("width"),
   theme: z.string().trim().min(1).default("auto"),
@@ -290,7 +292,9 @@ const componentsConfigSchema = z.object({
     sidebarOpen: true,
   }),
   terminal: terminalConfigSchema.default({
+    autoPlay: false,
     collapsed: false,
+    loop: false,
     maxLines: 6,
     fit: "width",
     theme: "auto",
@@ -347,7 +351,9 @@ export const contentConfigSchema = z.object({
       sidebarOpen: true,
     },
     terminal: {
+      autoPlay: false,
       collapsed: false,
+      loop: false,
       maxLines: 6,
       fit: "width",
       theme: "auto",
