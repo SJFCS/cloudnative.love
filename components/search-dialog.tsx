@@ -3,7 +3,7 @@
 import { usePathname } from "fumadocs-core/framework";
 import type { SortedResult } from "fumadocs-core/search";
 import { experimental_useSearch as useSearch } from "fumadocs-core/search/client";
-import { staticClient } from "fumadocs-core/search/client/orama-static";
+import type { StaticOptions } from "fumadocs-core/search/client/orama-static";
 import {
   SearchDialog,
   SearchDialogClose,
@@ -39,6 +39,23 @@ import {
   searchFilterModes,
   searchSectionVariants,
 } from "@/lib/search-filter";
+
+type StaticClient = typeof import("fumadocs-core/search/client/orama-static").staticClient;
+
+let staticClientPromise: Promise<StaticClient> | null = null;
+
+function loadStaticClient() {
+  if (!staticClientPromise) {
+    staticClientPromise = import("fumadocs-core/search/client/orama-static")
+      .then((module) => module.staticClient)
+      .catch((error) => {
+        staticClientPromise = null;
+        throw error;
+      });
+  }
+
+  return staticClientPromise;
+}
 
 function getRouteSection(pathname: string, locale: string): SearchSection | undefined {
   const localePrefix = locale === i18n.defaultLanguage ? "" : `/${locale}`;
@@ -100,24 +117,30 @@ function createTagClient({
   allTags: readonly string[];
   anyTags: readonly string[];
 }) {
-  if (anyTags.length < 2) {
-    return staticClient({ from, locale, tag: [...allTags, ...anyTags] });
-  }
+  const options: StaticOptions =
+    anyTags.length < 2
+      ? { from, locale, tag: [...allTags, ...anyTags] }
+      : {
+          from,
+          locale,
+          tag: [],
+          search: {
+            where: {
+              and: [
+                ...(locale ? [{ locale: { eq: locale } }] : []),
+                ...(allTags.length > 0 ? [{ tags: { containsAll: [...allTags] } }] : []),
+                { tags: { containsAny: [...anyTags] } },
+              ],
+            },
+          },
+        };
 
-  return staticClient({
-    from,
-    locale,
-    tag: [],
-    search: {
-      where: {
-        and: [
-          ...(locale ? [{ locale: { eq: locale } }] : []),
-          ...(allTags.length > 0 ? [{ tags: { containsAll: [...allTags] } }] : []),
-          { tags: { containsAny: [...anyTags] } },
-        ],
-      },
+  return {
+    search: async (query: string) => {
+      const staticClient = await loadStaticClient();
+      return staticClient(options).search(query);
     },
-  });
+  };
 }
 
 interface SearchFilterMenuProps {
@@ -528,7 +551,7 @@ export default function DocsSearchDialog(props: SharedProps) {
   return (
     <SearchDialog {...search} {...props}>
       <SearchDialogOverlay />
-      <SearchDialogContent>
+      <SearchDialogContent className="data-open:animate-none!">
         <SearchDialogHeader>
           <SearchDialogIcon />
           <SearchDialogInput

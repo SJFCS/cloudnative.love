@@ -1,15 +1,14 @@
 "use client";
 
 import { RootProvider } from "fumadocs-ui/provider/next";
-import { type ComponentProps, lazy } from "react";
+import type { ComponentProps } from "react";
 import { type BlogSearchTag, BlogSearchTagsProvider } from "@/components/blog-search-tags";
+import DocsSearchDialog from "@/components/search-dialog";
 import { SiteConfigProvider, type SiteConfigValue } from "@/components/site-config-provider";
 import { SiteNavigationGuard } from "@/components/site-navigation";
 import { SitePanelEnterGuard } from "@/components/site-panel-motion";
 import { SiteSectionRestoreGuard } from "@/components/site-section-restore";
 import { SiteRouteTransitionTrigger } from "@/components/site-view-transition";
-
-const LazyDocsSearchDialog = lazy(() => import("@/components/search-dialog"));
 
 export function AppRootProvider({
   theme,
@@ -31,7 +30,7 @@ export function AppRootProvider({
         <SiteRouteTransitionTrigger />
         <RootProvider
           {...props}
-          search={{ SearchDialog: LazyDocsSearchDialog, ...search }}
+          search={{ SearchDialog: DocsSearchDialog, ...search }}
           theme={{
             ...theme,
             scriptProps: {

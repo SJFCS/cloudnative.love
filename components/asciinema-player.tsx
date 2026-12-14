@@ -4,6 +4,7 @@ import type { Options, Player, Source } from "asciinema-player";
 import { Check, ChevronDown, Copy } from "lucide-react";
 import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
+import { scheduleAfterLoadIdle } from "@/lib/deferred-load";
 
 export type AsciinemaPlayerProps = Omit<Options, "logger"> & {
   src: Source;
@@ -83,6 +84,7 @@ export function AsciinemaPlayer({
 
     let active = true;
     let player: Player | undefined;
+    let cancelScheduledLoad: (() => void) | undefined;
     setStatus("loading");
 
     function loadPlayer(target: HTMLElement) {
@@ -143,17 +145,18 @@ export function AsciinemaPlayer({
             (entries) => {
               if (!entries.some((entry) => entry.isIntersecting)) return;
               observer?.disconnect();
-              loadPlayer(container);
+              cancelScheduledLoad = scheduleAfterLoadIdle(() => loadPlayer(container), 1500);
             },
             { rootMargin: "200px 0px" },
           );
 
     if (observer) observer.observe(container);
-    else loadPlayer(container);
+    else cancelScheduledLoad = scheduleAfterLoadIdle(() => loadPlayer(container), 1500);
 
     return () => {
       active = false;
       observer?.disconnect();
+      cancelScheduledLoad?.();
       if (player) {
         const time = player.getCurrentTime();
         if (time > 0) {

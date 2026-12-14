@@ -2,11 +2,11 @@
 @import "fumadocs-ui/css/lib/default-colors.css";
 @import "fumadocs-ui/css/lib/base.css";
 @import "fumadocs-ui/css/lib/shiki.css";
-@import "fumadocs-ui/css/generated/spacious.css";
 @import "fumadocs-ui/css/generated/home.css";
 @import "fumadocs-ui/css/generated/shared.css";
 @import "./dev-themes.css";
 @import "./brand-themes.css";
+@import "./home.css";
 
 @plugin "../node_modules/fumadocs-ui/dist/tailwind/typography.js";
 
