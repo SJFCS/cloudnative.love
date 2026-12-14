@@ -1,5 +1,6 @@
 "use strict";
 
+const { typeEmoji } = require("./emoji.cjs");
 const { inspectRuleMatches } = require("./resolver.cjs");
 
 /**
@@ -64,7 +65,7 @@ function createTypeChoices({ policy, context, disabled = false }) {
     return {
       value,
       label: type.name,
-      emoji: type.emoji || "",
+      emoji: typeEmoji(policy, value),
       ruleNames: rules.map(({ name }) => name).filter(Boolean),
       scopes,
       breaking,

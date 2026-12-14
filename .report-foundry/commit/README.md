@@ -96,8 +96,9 @@ Prompt 同时包含完整的暂存文件概览和按文件抽样后的 diff 证�
 时会明确标注截断范围，避免把局部片段误当成完整变更。
 
 AI 只负责返回 `type`、`scope`、单行 `subject` 和 2–4 条 `body` 要点。`subject` 禁止
-自带 type/scope 前缀或 gitmoji，最终 emoji 由格式化层统一补入；解析器也会兜底移除模型
-误加的 emoji。`body` 要求按能力/影响分组，不逐文件罗列，也不臆测测试、构建或运行时行为。
+自带 type/scope 前缀或 gitmoji；最终 emoji 由格式化层补入主 emoji，subject 已带合法
+emoji 时保留原值。解析器也会兜底移除模型误加的 emoji。`body` 要求按能力/影响分组，
+不逐文件罗列，也不臆测测试、构建或运行时行为。
 
 ## 修改规则
 
@@ -135,9 +136,9 @@ AI 只负责返回 `type`、`scope`、单行 `subject` 和 2–4 条 `body` 要�
   选中后会写入 `CZG_TYPE` 并重新解析规则，然后才请求 AI 和启动 czg。
 - 自动 AI 模式只会在路径规则命中的 type 中分类；只有完全没有规则命中时，AI 才会看到
   完整 `policy.types`。
-- 最终提交还会经过 policy 校验：scope 不能是其他 type 已占用的值，subject 必须带有
-  当前 type 的 gitmoji，且标题长度不能超过 `policy.ai.subjectLimit`。自定义 scope 仍然
-  允许，只要它没有被其他 type 的默认菜单或路径规则占用。
+- 最终提交还会经过 policy 校验：scope 不能是其他 type 已占用的值，subject 必须以
+  当前 type 的某个合法 gitmoji 开头，且标题长度不能超过 `policy.ai.subjectLimit`。
+  自定义 scope 仍然允许，只要它没有被其他 type 的默认菜单或路径规则占用。
 
 排除规则的完整示例：
 
@@ -240,6 +241,26 @@ CZG_AI_TYPE_PRIORITY=rule CZG_AI_SCOPE_PRIORITY=rule \
 的 `env` 配置。
 
 等待动画只在 TTY 中启用；重定向、CI 或设置 `CZG_NO_SPINNER=1` 时自动输出普通文字。
+
+## 多个 emoji
+
+`policy.types[].emoji` 支持字符串或数组。数组第一项是菜单和自动补全使用的主 emoji，
+其余项是 subject 校验时可接受的替代值。例如：
+
+```js
+{
+  value: "chore",
+  name: "🔧 chore:    琐碎操作，杂项维护",
+  emoji: ["🔧", "🎉"],
+}
+```
+
+以下两种 subject 都合法，且不会再被自动重复补 emoji：
+
+```text
+chore(version): 🔧 bump to v0.1.1
+chore(version): 🎉 bump to v0.1.1
+```
 
 查看当前暂存区解析结果：
 

@@ -5,6 +5,7 @@ const test = require("node:test");
 
 const policy = require("../../policy.cjs");
 const { parseAiResponse, normalizeScope } = require("../../ai/parser.cjs");
+const { allTypeEmojis } = require("../../core/emoji.cjs");
 
 const types = policy.types.map(({ value }) => value);
 
@@ -51,7 +52,7 @@ test("removes a duplicated gitmoji and normalizes array bodies", () => {
       body: ["配置提交校验", "- 引入发布脚本"],
     }),
     types,
-    policy.types.map(({ emoji }) => emoji),
+    allTypeEmojis(policy),
   );
 
   assert.deepEqual(result, {
@@ -59,6 +60,25 @@ test("removes a duplicated gitmoji and normalizes array bodies", () => {
     scope: "repo-foundry",
     subject: "集成提交与发布工具链",
     body: "- 配置提交校验\n- 引入发布脚本",
+  });
+});
+
+test("removes an alternate gitmoji configured for the selected type", () => {
+  const result = parseAiResponse(
+    JSON.stringify({
+      type: "chore",
+      scope: "🔖 version",
+      subject: "🎉 bump to v0.1.1",
+    }),
+    types,
+    allTypeEmojis(policy),
+  );
+
+  assert.deepEqual(result, {
+    type: "chore",
+    scope: "🔖 version",
+    subject: "bump to v0.1.1",
+    body: "",
   });
 });
 

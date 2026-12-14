@@ -1,6 +1,7 @@
 "use strict";
 
 const { definePrompt } = require("cz-git");
+const { typeEmoji } = require("../core/emoji.cjs");
 
 /**
  * czg 适配层。
@@ -87,18 +88,20 @@ function createPromptMessages(policy, context) {
  * @returns {object[]} cz-git types 配置
  */
 function typePromptOptions(policy, context) {
+  const promptTypes = (types) =>
+    types.map(({ value, name }) => ({ value, name, emoji: typeEmoji(policy, value) }));
   const candidates = context.interaction.candidates?.type || [];
   if (
     context.interaction.typeInteractive !== true ||
     context.interaction.typeMode !== "matched" ||
     candidates.length < 2
   ) {
-    return policy.types;
+    return promptTypes(policy.types);
   }
 
   const values = new Set(candidates);
   const matchedTypes = policy.types.filter(({ value }) => values.has(value));
-  return matchedTypes.length > 0 ? matchedTypes : policy.types;
+  return promptTypes(matchedTypes.length > 0 ? matchedTypes : policy.types);
 }
 
 /**

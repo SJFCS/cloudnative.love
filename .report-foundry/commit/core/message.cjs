@@ -1,5 +1,7 @@
 "use strict";
 
+const { leadingEmoji, typeEmoji, typeEmojis } = require("./emoji.cjs");
+
 /**
  * Commit message 组合层。
  *
@@ -35,18 +37,6 @@ function cleanLabel(value) {
 }
 
 /**
- * 根据 type 查找 policy 中定义的 emoji。
- *
- * @param {object} policy 提交策略
- * @param {string} type 已清理的 type
- * @returns {string} emoji 或空字符串
- */
-function getTypeEmoji(policy, type) {
-  const selected = policy.types.find(({ value }) => value === type);
-  return policy.useEmoji && selected ? selected.emoji : "";
-}
-
-/**
  * 解析当前交互中应展示的 type。
  *
  * type 冲突时用户的选择优先；单 type 或已自动确定时使用统一上下文中的值。
@@ -70,7 +60,7 @@ function currentType(context, answers = {}) {
  * @returns {string} 用于提示文案的 type 标签
  */
 function typeLabel(policy, type) {
-  const emoji = getTypeEmoji(policy, type);
+  const emoji = typeEmoji(policy, type);
   return emoji ? `${emoji} ${type}` : type;
 }
 
@@ -219,10 +209,12 @@ function formatMessage(
       : cleanLabel(markBreaking) !== "";
   if (!resolvedType) return defaultMessage;
 
-  const emoji = getTypeEmoji(policy, resolvedType);
+  const emojis = typeEmojis(policy, resolvedType);
+  const emoji = emojis[0] || "";
+  const subjectHasEmoji = Boolean(leadingEmoji(resolvedSubject, emojis));
   const scopePart = resolvedScope ? `(${resolvedScope})` : "";
   const header = `${resolvedType}${scopePart}${resolvedBreaking ? "!" : ""}: ${
-    emoji ? `${emoji} ` : ""
+    emoji && !subjectHasEmoji ? `${emoji} ` : ""
   }`;
   return composeCommitMessage({
     header,
@@ -235,7 +227,6 @@ function formatMessage(
 
 module.exports = {
   stripAnsi,
-  getTypeEmoji,
   normalizeIssueFooter,
   subjectMessage,
   scopeMessage,

@@ -66,6 +66,30 @@ test("explicit rule breaking=false overrides the interactive answer", () => {
   assert.equal(message, "docs: 📝 update docs");
 });
 
+test("accepts the primary or an alternate type emoji without duplicating it", () => {
+  const primary = formatMessage(
+    {
+      defaultMessage: "placeholder",
+      type: "chore",
+      scope: "🔖 version",
+      subject: "bump to v0.1.1",
+    },
+    { policy, context: context({ commit: { type: "chore", scope: "🔖 version" } }) },
+  );
+  const alternate = formatMessage(
+    {
+      defaultMessage: "placeholder",
+      type: "chore",
+      scope: "🔖 version",
+      subject: "🎉 bump to v0.1.1",
+    },
+    { policy, context: context({ commit: { type: "chore", scope: "🔖 version" } }) },
+  );
+
+  assert.equal(primary, "chore(🔖 version): 🔧 bump to v0.1.1");
+  assert.equal(alternate, "chore(🔖 version): 🎉 bump to v0.1.1");
+});
+
 test("interactive type selection wins in the subject prompt", () => {
   const prompt = subjectMessage(
     policy,

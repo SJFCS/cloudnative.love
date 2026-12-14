@@ -34,6 +34,7 @@ test("typeMode controls which types appear in the prompt", () => {
     all.types.map(({ value }) => value),
     policy.types.map(({ value }) => value),
   );
+  assert.ok(all.types.every(({ emoji }) => typeof emoji === "string"));
   assert.deepEqual(
     matched.scopeOverrides.docs.map(({ value }) => value),
     ["docs"],
@@ -171,6 +172,16 @@ test("commitlint enforces the gitmoji and subject length", () => {
   ]);
   assert.deepEqual(validateSubjectEmoji({ type: "fix", subject: "🐛 adjust layout" }, policy), [
     true,
+  ]);
+  assert.deepEqual(validateSubjectEmoji({ type: "chore", subject: "🔧 bump to v0.1.1" }, policy), [
+    true,
+  ]);
+  assert.deepEqual(validateSubjectEmoji({ type: "chore", subject: "🎉 bump to v0.1.1" }, policy), [
+    true,
+  ]);
+  assert.deepEqual(validateSubjectEmoji({ type: "chore", subject: "✨ bump to v0.1.1" }, policy), [
+    false,
+    'subject must start with "🔧" or "🎉" for type "chore"',
   ]);
   assert.deepEqual(
     validateSubjectLength({ type: "fix", subject: `🐛 ${"x".repeat(66)}` }, policy),

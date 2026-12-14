@@ -23,6 +23,7 @@ const {
 } = require("./resolver.cjs");
 const { buildAiPrompt, normalizeLanguageMode } = require("../ai/prompt.cjs");
 const { parseAiResponse, normalizeScope } = require("../ai/parser.cjs");
+const { allTypeEmojis } = require("./emoji.cjs");
 
 const CONTEXT_ENV = "CZG_COMMIT_CONTEXT";
 
@@ -376,11 +377,7 @@ async function requestGeneratedCommit({
     scopePriority,
   });
   const content = await request({ settings, question });
-  const result = parseAiResponse(
-    content,
-    types,
-    policy.types.map(({ emoji }) => emoji),
-  );
+  const result = parseAiResponse(content, types, allTypeEmojis(policy));
   if (!result.subject) throw new Error("AI 返回了空摘要");
   return result;
 }

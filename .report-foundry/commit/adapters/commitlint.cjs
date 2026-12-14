@@ -1,6 +1,7 @@
 "use strict";
 
 const { defineConfig } = require("cz-git");
+const { leadingEmoji, typeEmojis } = require("../core/emoji.cjs");
 const { scopesForTypeContext, forbiddenScopesForTypeContext } = require("../core/resolver.cjs");
 
 const SCOPE_TYPE_RULE = "czg-scope-type";
@@ -22,26 +23,16 @@ function scopeParts(value, separator) {
 }
 
 /**
- * 查找 type 对应的 emoji。
- *
- * @param {object} policy 提交策略
- * @param {string} type 提交类型
- * @returns {string} emoji 或空字符串
- */
-function typeEmoji(policy, type) {
-  return policy.types.find(({ value }) => value === type)?.emoji || "";
-}
-
-/**
  * 去掉 subject 前的 gitmoji，得到用户实际看到标题的长度。
  *
  * @param {string} subject 提交 subject
- * @param {string} emoji 当前 type 的 emoji
+ * @param {string[]} emojis 当前 type 可接受的 emoji
  * @returns {string} 不含 gitmoji 的标题
  */
-function subjectText(subject, emoji) {
+function subjectText(subject, emojis) {
   const text = String(subject || "").trim();
-  return emoji && text.startsWith(emoji) ? text.slice(emoji.length).trimStart() : text;
+  const emoji = leadingEmoji(text, emojis);
+  return emoji ? text.slice(emoji.length).trimStart() : text;
 }
 
 /**
@@ -84,10 +75,11 @@ function validateScopeForType({ type = "", scope = "" }, policy, context) {
  * @returns {[boolean, string?]} commitlint rule 结果
  */
 function validateSubjectEmoji({ type = "", subject = "" }, policy) {
-  const emoji = typeEmoji(policy, type);
-  if (!policy.useEmoji || !type || !emoji || !String(subject || "").trim()) return [true];
-  if (String(subject).startsWith(`${emoji} `)) return [true];
-  return [false, `subject must start with "${emoji}" for type "${type}"`];
+  const emojis = typeEmojis(policy, type);
+  if (emojis.length === 0 || !String(subject || "").trim()) return [true];
+  if (leadingEmoji(subject, emojis)) return [true];
+  const expected = emojis.map((emoji) => `"${emoji}"`).join(" or ");
+  return [false, `subject must start with ${expected} for type "${type}"`];
 }
 
 /**
@@ -103,7 +95,7 @@ function validateSubjectEmoji({ type = "", subject = "" }, policy) {
 function validateSubjectLength({ type = "", subject = "" }, policy) {
   const limit = Number(policy.ai?.subjectLimit);
   if (!limit || !String(subject || "").trim()) return [true];
-  const text = subjectText(subject, typeEmoji(policy, type));
+  const text = subjectText(subject, typeEmojis(policy, type));
   const length = [...text].length;
   if (length <= limit) return [true];
   return [false, `subject is ${length} characters; maximum is ${limit}`];

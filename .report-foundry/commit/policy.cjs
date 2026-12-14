@@ -12,6 +12,7 @@
 // -----------------------------------------------------------------------------
 // 类型列表同时用于 czg 选择菜单、commitlint type-enum 和最终 emoji。
 // value 是机器可读的约定；name 是交互菜单文案；emoji 由 message 模块写入 subject。
+// emoji 可以是字符串或数组：第一项是菜单/自动补全的主 emoji，其余项是 subject 的合法替代值。
 // https://github.com/ericrisco/rsc-harness/blob/2b316aab8a3d179e4e12db8cbd6f35c2e8f2c73b/skills/git-workflow/references/gitmoji.md
 const types = [
   { value: "feat", name: "✨ feat:     新增功能", emoji: "✨" },
@@ -22,7 +23,7 @@ const types = [
   { value: "style", name: "🎨 style:    不影响逻辑的格式调整", emoji: "🎨" },
   { value: "revert", name: "⏪ revert:   回滚之前的提交", emoji: "⏪" },
   { value: "test", name: "✅ test:     新增或修正测试", emoji: "✅" },
-  { value: "chore", name: "🔧 chore:    琐碎操作，杂项维护", emoji: "🔧" },
+  { value: "chore", name: "🔧 chore:    琐碎操作，杂项维护", emoji: ["🔧", "🎉"] },
 ];
 
 // -----------------------------------------------------------------------------
