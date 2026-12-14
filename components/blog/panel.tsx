@@ -34,7 +34,10 @@ export function BlogPanel({
     <Collapsible
       open={open}
       onOpenChange={setOpen}
-      className="fixed bottom-[max(2rem,env(safe-area-inset-bottom,0px))] left-1/2 z-20 w-full max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-xl border bg-fd-secondary/90 p-1 text-sm shadow-md backdrop-blur-sm sm:max-w-[420px] xl:hidden"
+      className={cn(
+        "fixed bottom-[max(2rem,env(safe-area-inset-bottom,0px))] left-1/2 z-20 w-[calc(100%-1rem)] -translate-x-1/2 rounded-xl border bg-fd-secondary/90 p-1 text-sm shadow-md backdrop-blur-sm transition-[max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none xl:hidden",
+        open ? "max-w-[26rem]" : "max-w-[11rem]",
+      )}
     >
       <CollapsibleContent>
         <div id={panelId} className="flex max-h-[calc(50dvh-2.5rem)] min-h-0 flex-col px-1 pt-1">

@@ -230,7 +230,7 @@ export function BlogPage({
     <>
       <div
         className={cn(
-          "mx-auto flex w-full items-start justify-center",
+          "mx-auto flex w-full items-start justify-center max-md:px-4",
           articleNav === "left" ? "gap-6 2xl:pe-4" : "gap-8 xl:pe-4",
         )}
       >
