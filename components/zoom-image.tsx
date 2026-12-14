@@ -17,6 +17,7 @@ import { getSiteScrollContainer, getSiteScrollTop } from "../lib/site-scroll";
 const OFFSET = 80;
 const TRANSITION_MS = 300;
 const SCROLL_CLOSE_DISTANCE = 40;
+const WHEEL_CLOSE_DISTANCE = 8;
 const TOUCH_CLOSE_DISTANCE = 10;
 const DEFAULT_SIZES = "(max-width: 768px) 100vw, (max-width: 1200px) 70vw, 900px";
 const OVERLAY_HOST_SELECTOR = "[data-site-panel], main";
@@ -50,6 +51,7 @@ export function ZoomImage({ src, alt = "", sizes, className, ...props }: ZoomIma
   const [zoom, setZoom] = useState<ZoomState | null>(null);
   const [overlayHost, setOverlayHost] = useState<HTMLElement | null>(null);
   const scrollAtOpen = useRef(0);
+  const wheelDistance = useRef(0);
   const touchStartY = useRef<number | null>(null);
   const imageSrc = resolveImageSource(src);
 
@@ -95,6 +97,7 @@ export function ZoomImage({ src, alt = "", sizes, className, ...props }: ZoomIma
     scaleFactor = Math.max(1, scaleFactor);
 
     scrollAtOpen.current = getSiteScrollTop();
+    wheelDistance.current = 0;
     touchStartY.current = null;
     setOverlayHost(image.closest<HTMLElement>(OVERLAY_HOST_SELECTOR) ?? document.body);
     setZoom({
@@ -162,6 +165,18 @@ export function ZoomImage({ src, alt = "", sizes, className, ...props }: ZoomIma
       if (Math.abs(getSiteScrollTop() - scrollAtOpen.current) >= SCROLL_CLOSE_DISTANCE) close();
     }
 
+    function handleWheel(event: globalThis.WheelEvent) {
+      const delta =
+        event.deltaY *
+        (event.deltaMode === globalThis.WheelEvent.DOM_DELTA_LINE
+          ? 16
+          : event.deltaMode === globalThis.WheelEvent.DOM_DELTA_PAGE
+            ? window.innerHeight
+            : 1);
+      wheelDistance.current += Math.abs(delta);
+      if (wheelDistance.current >= WHEEL_CLOSE_DISTANCE) close();
+    }
+
     function handleTouchStart(event: TouchEvent) {
       touchStartY.current = event.touches[0]?.pageY ?? null;
     }
@@ -184,6 +199,7 @@ export function ZoomImage({ src, alt = "", sizes, className, ...props }: ZoomIma
     } else {
       window.addEventListener("scroll", handleScroll, { passive: true });
     }
+    window.addEventListener("wheel", handleWheel, { passive: true });
     window.addEventListener("touchstart", handleTouchStart, { passive: true });
     window.addEventListener("touchmove", handleTouchMove, { passive: true });
     window.addEventListener("resize", handleResize);
@@ -192,6 +208,7 @@ export function ZoomImage({ src, alt = "", sizes, className, ...props }: ZoomIma
       window.removeEventListener("keydown", handleDocumentKeyDown);
       scrollContainer?.removeEventListener("scroll", handleScroll);
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("wheel", handleWheel);
       window.removeEventListener("touchstart", handleTouchStart);
       window.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("resize", handleResize);
