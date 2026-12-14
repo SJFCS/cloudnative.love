@@ -24,7 +24,7 @@ export interface SearchTriggerProps extends Omit<ComponentProps<"button">, "colo
 export function MobileSearchTrigger(props: SearchTriggerProps) {
   return (
     <>
-      <SiteSectionSwitch className="md:hidden" />
+      <SiteSectionSwitch className="lg:hidden" />
       <SearchTrigger {...props} />
     </>
   );
