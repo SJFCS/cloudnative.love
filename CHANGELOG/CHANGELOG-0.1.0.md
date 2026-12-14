@@ -1,0 +1,166 @@
+# Changelog
+
+All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
+
+---
+
+## [0.1.0] - 2026-12-14
+
+[![Release statistics](https://raw.githubusercontent.com/SJFCS/cloudnative.love/main/CHANGELOG/assets/stats/CHANGELOG-0.1.0.svg)](https://github.com/SJFCS/cloudnative.love/releases/tag/v0.1.0)
+
+### ✨ Features
+
+- [`ded8c8a`](https://github.com/SJFCS/cloudnative.love/commit/ded8c8aea0c36907e012a1f1f8e0c5bd7fcf1b64) - 🎉 Initial commit from Create Fumadocs App - [@SJFCS](https://github.com/SJFCS)
+- [`4bd369e`](https://github.com/SJFCS/cloudnative.love/commit/4bd369e6c6e34517a15de11270ab5d956181194a) - ✨ 新增基于 Base UI 的宽敞文档布局与配套组件 - [@SJFCS](https://github.com/SJFCS)
+- [`e86ee0e`](https://github.com/SJFCS/cloudnative.love/commit/e86ee0ecb2b32341d4296e8c3139f7c2424ac5f2) - ✨ 为侧边栏增加悬停展开与目录样式调整 - [@SJFCS](https://github.com/SJFCS)
+- [`6e5e86b`](https://github.com/SJFCS/cloudnative.love/commit/6e5e86b8dc00f9c70bd56310d9345cdf159ca775) - ✨ 新增多语言文档站点与本地化布局 - [@SJFCS](https://github.com/SJFCS)
+- [`81bba81`](https://github.com/SJFCS/cloudnative.love/commit/81bba81afb90541f4cc8b8c57a5e1e47fcbaa3e2) - ✨ 接入 i18n 并添加示例文档 - [@SJFCS](https://github.com/SJFCS)
+- [`bc2323d`](https://github.com/SJFCS/cloudnative.love/commit/bc2323dd1695fec79eb4f28e8dc6f1547d0440a3) - ✨ 文档路由忽略 README 文件名生成简洁路径 - [@SJFCS](https://github.com/SJFCS)
+- [`0a5b7d5`](https://github.com/SJFCS/cloudnative.love/commit/0a5b7d5779dd9ccc2a2b8c1ba1a9af57e8fa4449) - ✨ 接入 Iconify 图标解析并用于文档导航 - [@SJFCS](https://github.com/SJFCS)
+- [`bb9ffea`](https://github.com/SJFCS/cloudnative.love/commit/bb9ffea7277087c468e29045eee766c253622aaf) - ✨ 新增开发环境主题调色面板 - [@SJFCS](https://github.com/SJFCS)
+- [`447e0dd`](https://github.com/SJFCS/cloudnative.love/commit/447e0dd3cfbc281ef12deae88dbd7af1b5e943eb) - ✨ 为主题调试面板增加覆盖开关与默认主题 - [@SJFCS](https://github.com/SJFCS)
+- [`fc19de5`](https://github.com/SJFCS/cloudnative.love/commit/fc19de5c33381e85a96c261ee4bd66e9549c61e6) - ✨ 新增明暗主题主色与强调色变量 - [@SJFCS](https://github.com/SJFCS)
+- [`276feed`](https://github.com/SJFCS/cloudnative.love/commit/276feed29d624f5ab9a4be325681e52e5380fe99) - ✨ 新增循环切换主题按钮并统一各布局主题入口 - [@SJFCS](https://github.com/SJFCS)
+- [`17d8831`](https://github.com/SJFCS/cloudnative.love/commit/17d88310abeb79f7d2946fe7b3508548f488a246) - ✨ 为文档搜索增加分区与分类筛选 - [@SJFCS](https://github.com/SJFCS)
+- [`49ccb28`](https://github.com/SJFCS/cloudnative.love/commit/49ccb28fcd7923725f0697a892b381b13ac604f2) - ✨ 更新站点 GitHub 仓库配置 - [@SJFCS](https://github.com/SJFCS)
+- [`19112f0`](https://github.com/SJFCS/cloudnative.love/commit/19112f0280f2fd05ec12764826ae2c6067ebd82f) - ✨ 新增可切换的平滑滚动模式与开发调试面板 - [@SJFCS](https://github.com/SJFCS)
+- [`6422a4a`](https://github.com/SJFCS/cloudnative.love/commit/6422a4a18e9d7a754fb3e035f4cdaefb12a9a56d) - ✨ 新增博客页面组件与内容数据工具 - [@SJFCS](https://github.com/SJFCS)
+- [`2cf23a8`](https://github.com/SJFCS/cloudnative.love/commit/2cf23a8373ed21c24a65e82e5ad8cb17d0ea3677) - ✨ 新增博客页面初版 - [@SJFCS](https://github.com/SJFCS)
+- [`6d98079`](https://github.com/SJFCS/cloudnative.love/commit/6d98079bd96ab66e71eb2d22a8297b2b4167462a) - ✨ 新增组件 - [@SJFCS](https://github.com/SJFCS)
+- [`8a658b2`](https://github.com/SJFCS/cloudnative.love/commit/8a658b23e2c2f544f6be8242b9befdd396e63601) - ✨ 为文档页添加返回按钮并调整侧边栏菜单位置 - [@SJFCS](https://github.com/SJFCS)
+- [`7eef44b`](https://github.com/SJFCS/cloudnative.love/commit/7eef44bca5dddd21865918ba5d2f7eaaa6f45eff) - ✨ 在侧边栏折叠时隐藏返回按钮 - [@SJFCS](https://github.com/SJFCS)
+- [`6a02473`](https://github.com/SJFCS/cloudnative.love/commit/6a0247315f7d0205c807fce50399661c3e5deff6) - ✨ 为 MDX 文档注册代码块与标签页组件 - [@SJFCS](https://github.com/SJFCS)
+- [`30b8322`](https://github.com/SJFCS/cloudnative.love/commit/30b83227572aaf7124e5322fd455c34486d61d3a) - ✨ 新增博客作者注册表与 Docusaurus frontmatter 兼容 - [@SJFCS](https://github.com/SJFCS)
+- [`7d912e8`](https://github.com/SJFCS/cloudnative.love/commit/7d912e869f7edc15b787911dfcbfca85e3635c60) - ✨ 支持以索引页 frontmatter 配置目录并统一 frontmatter 处理 - [@SJFCS](https://github.com/SJFCS)
+- [`db04503`](https://github.com/SJFCS/cloudnative.love/commit/db0450394ea816c1e11708d3204309be4fb75f61) - ✨ 新增文档与博客站点切换控件 - [@SJFCS](https://github.com/SJFCS)
+- [`d705538`](https://github.com/SJFCS/cloudnative.love/commit/d705538a42ed9fe566b8fedf8126e79a12da5162) - ✨ 新增自适应语言切换组件并接入布局 - [@SJFCS](https://github.com/SJFCS)
+- [`7681184`](https://github.com/SJFCS/cloudnative.love/commit/7681184c38f7b7a9c4472032f216fadb51701fbb) - ✨ 重构站点导航控件并加入跨页面过渡动画 - [@SJFCS](https://github.com/SJFCS)
+- [`fe78b4c`](https://github.com/SJFCS/cloudnative.love/commit/fe78b4cc61e4e904e9022a6bccf2b4822123d900) - ✨ 扩展搜索支持博客内容与多标签组合筛选 - [@SJFCS](https://github.com/SJFCS)
+- [`67247c9`](https://github.com/SJFCS/cloudnative.love/commit/67247c9ba9203f905486e82d15a1277193fe9790) - ✨ 支持 MDX 指令式提示框 - [@SJFCS](https://github.com/SJFCS)
+- [`d7d44ec`](https://github.com/SJFCS/cloudnative.love/commit/d7d44ec33da9e6449a4d98b51cfbe7ae5ab91370) - ✨ 支持在 MDX 中使用 details 指令生成手风琴组件 - [@SJFCS](https://github.com/SJFCS)
+- [`fa69170`](https://github.com/SJFCS/cloudnative.love/commit/fa69170d6e0dbf5f8fca9df8d01e278d7d9039ec) - ✨ 新增基于指令的 MDX 标签页支持 - [@SJFCS](https://github.com/SJFCS)
+- [`310e3de`](https://github.com/SJFCS/cloudnative.love/commit/310e3de3463c0c288da22efe4d67703d1e9da68c) - ✨ 新增代码块全局配置与语言标识展示 - [@SJFCS](https://github.com/SJFCS)
+- [`751149e`](https://github.com/SJFCS/cloudnative.love/commit/751149e100a4b00e16f34eba14582b74370cbcef) - ✨ 新增文件浏览器组件与代码块分组渲染 - [@SJFCS](https://github.com/SJFCS)
+- [`3743cb4`](https://github.com/SJFCS/cloudnative.love/commit/3743cb4d28a2f528fe82b9149e64aabd1fcc8fb9) - ✨ 支持文件浏览器通过 ref 引用文件或目录 - [@SJFCS](https://github.com/SJFCS)
+- [`ad5b656`](https://github.com/SJFCS/cloudnative.love/commit/ad5b6565d65b867337058666e7efc4f11d8bd637) - ✨ 为文档与博客页面添加阅读字数与时长统计 - [@SJFCS](https://github.com/SJFCS)
+- [`64d0f4a`](https://github.com/SJFCS/cloudnative.love/commit/64d0f4ab8f33835c54559ac7b4d176a7b63f9ff6) - ✨ 记住文档与博客切换位置并恢复滚动 - [@SJFCS](https://github.com/SJFCS)
+- [`f94f7a6`](https://github.com/SJFCS/cloudnative.love/commit/f94f7a6fd6d34d75ff845eedb4111f16b4de84fc) - ✨ 为文档与博客页面添加 Git 提交信息页脚 - [@SJFCS](https://github.com/SJFCS)
+- [`e582f15`](https://github.com/SJFCS/cloudnative.love/commit/e582f15e372d1492a8c3287b418217fa369af94f) - ✨ 将站点名称与 GitHub 仓库信息迁移至内容配置 - [@SJFCS](https://github.com/SJFCS)
+- [`a925c59`](https://github.com/SJFCS/cloudnative.love/commit/a925c59dfc1d962b7fa8384fd91343689c6023b9) - ✨ 为博客文章新增宽屏侧边目录并保留窄屏浮动面板 - [@SJFCS](https://github.com/SJFCS)
+- [`a960851`](https://github.com/SJFCS/cloudnative.love/commit/a960851f232c8a7d8b126dfcbcd214be6d27f0c2) - ✨ 新增可持久化的站点主题与品牌渐变切换 - [@SJFCS](https://github.com/SJFCS)
+- [`f4973fb`](https://github.com/SJFCS/cloudnative.love/commit/f4973fb52076a2acefbe057dfa5b2255dca42ed1) - ✨ 统一开发面板配置并支持平滑滚动参数调节 - [@SJFCS](https://github.com/SJFCS)
+- [`2d6179a`](https://github.com/SJFCS/cloudnative.love/commit/2d6179ab08b7f6f27165cecd304842f51fdf0f92) - ✨ 新增博客文章导航侧栏与相关文章推荐 - [@SJFCS](https://github.com/SJFCS)
+- [`ed3dc1b`](https://github.com/SJFCS/cloudnative.love/commit/ed3dc1bc8081030121422afc227d333611eda577) - ✨ 在移动端搜索入口旁展示站点分区切换 - [@SJFCS](https://github.com/SJFCS)
+- [`bdef104`](https://github.com/SJFCS/cloudnative.love/commit/bdef104708b81402b26bb192a3e91aa2a0dde964) - ✨ 新增终端录屏播放组件与示例文档 - [@SJFCS](https://github.com/SJFCS)
+- [`7394338`](https://github.com/SJFCS/cloudnative.love/commit/73943384d53cfc45714a6e9eb201727ef2491ff8) - ✨ 新增 terminal 指令以简化终端录屏嵌入 - [@SJFCS](https://github.com/SJFCS)
+- [`b9b4038`](https://github.com/SJFCS/cloudnative.love/commit/b9b40380cda06685808a9871d3d54d76ff58904a) - ✨ 为终端录屏自动生成可跳转命令章节 - [@SJFCS](https://github.com/SJFCS)
+- [`28a7ea0`](https://github.com/SJFCS/cloudnative.love/commit/28a7ea001ec8c93a09b5fafb93f79152adb77b87) - ✨ 增强终端录屏命令列表与 asciicast v3 解析 - [@SJFCS](https://github.com/SJFCS)
+- [`dfc519b`](https://github.com/SJFCS/cloudnative.love/commit/dfc519b24a1c926a31d397bcc5503ff456b5e46c) - ✨ 为终端录屏的添加悬停联动播放器标记 - [@SJFCS](https://github.com/SJFCS)
+- [`ea502a4`](https://github.com/SJFCS/cloudnative.love/commit/ea502a42e0470d697f5034abcbedfb46c2393938) - ✨ 新增终端播放器全局默认配置 - [@SJFCS](https://github.com/SJFCS)
+- [`fc4088e`](https://github.com/SJFCS/cloudnative.love/commit/fc4088e76630ce06deca15e6b0b0fafb4da5b5ae) - ✨ 集成 Giscus 评论并支持博客与文档页面配置 - [@SJFCS](https://github.com/SJFCS)
+- [`b433b2d`](https://github.com/SJFCS/cloudnative.love/commit/b433b2d351a5c8638b05538348d58affd2bdddff) - ✨ 统一开发主题面板的保存与重置操作 - [@SJFCS](https://github.com/SJFCS)
+- [`d273429`](https://github.com/SJFCS/cloudnative.love/commit/d2734290a22e4e66a0152b21152dd6029045dc16) - ✨ 为终端播放器章节面板接入主题化配色 - [@SJFCS](https://github.com/SJFCS)
+- [`776f0d5`](https://github.com/SJFCS/cloudnative.love/commit/776f0d58a983e90129b27dc04530eb3619fdb232) - ✨ 新增终端播放器自适应站点主题 - [@SJFCS](https://github.com/SJFCS)
+- [`00084c8`](https://github.com/SJFCS/cloudnative.love/commit/00084c88d35350ed66107e2a4017003f9de2446c) - ✨ 调整博客与文档页脚内容顺序并支持页脚后插槽 - [@SJFCS](https://github.com/SJFCS)
+- [`6ec669e`](https://github.com/SJFCS/cloudnative.love/commit/6ec669e7ffbc4f499dcf0841ff3b6fb92287d025) - ✨ 在开发主题面板中支持切换 Giscus 评论开关 - [@SJFCS](https://github.com/SJFCS)
+- [`8de0bdf`](https://github.com/SJFCS/cloudnative.love/commit/8de0bdf2c4cacfd7feb33a02e0c6acf6e37a4755) - ✨ 新增 Giscus 自适应主题生成能力 - [@SJFCS](https://github.com/SJFCS)
+- [`df9983a`](https://github.com/SJFCS/cloudnative.love/commit/df9983abb63fa8b32dd238ab7df5bfe6ae23667c) - ✨ 为开发调试面板增加中英文切换与主题滚动条样式 - [@SJFCS](https://github.com/SJFCS)
+- [`81f9e58`](https://github.com/SJFCS/cloudnative.love/commit/81f9e581c21631c0efd4fbd8394a0bfb9213e137) - ✨ 简化 Giscus 评论主题与语言配置 - [@SJFCS](https://github.com/SJFCS)
+- [`d8f03dd`](https://github.com/SJFCS/cloudnative.love/commit/d8f03ddf7857173596748fe38134a5d33ae1ab7e) - ✨ 支持语言无关的相对链接与自定义 slug - [@SJFCS](https://github.com/SJFCS)
+- [`f83dfd7`](https://github.com/SJFCS/cloudnative.love/commit/f83dfd74f6cdfe3f9a69984839137d00d9b3cef2) <img src="https://raw.githubusercontent.com/SJFCS/cloudnative.love/main/CHANGELOG/assets/breaking.svg" alt="BREAKING" height="18" align="absmiddle" style="vertical-align:middle"> - ✨ 以原始标签文本作为博客标签标识与路由 - [@SJFCS](https://github.com/SJFCS)
+- [`4a4c343`](https://github.com/SJFCS/cloudnative.love/commit/4a4c34318ae9ed1bedbb3bc168999f70143fa64c) - ✨ 改用本地字体栈并移除 Google 字体依赖 - [@SJFCS](https://github.com/SJFCS)
+- [`99e4ec0`](https://github.com/SJFCS/cloudnative.love/commit/99e4ec029be647d094f23fcc3481dcd3aa187bd4) <img src="https://raw.githubusercontent.com/SJFCS/cloudnative.love/main/CHANGELOG/assets/breaking.svg" alt="BREAKING" height="18" align="absmiddle" style="vertical-align:middle"> - ✨ 重构宽敞布局并优化站点标志过渡与搜索加载 - [@SJFCS](https://github.com/SJFCS)
+- [`612c1d3`](https://github.com/SJFCS/cloudnative.love/commit/612c1d3071fd1972babd025e317987c312aab11f) - ✨ 为博客作者新增 Iconify 图标头像支持 - [@SJFCS](https://github.com/SJFCS)
+- [`7bf76d6`](https://github.com/SJFCS/cloudnative.love/commit/7bf76d623daa215f04a520fe71b2429c7e2da515) - ✨ 重构站点配置结构并增强开发主题面板 - [@SJFCS](https://github.com/SJFCS)
+- [`1779b3b`](https://github.com/SJFCS/cloudnative.love/commit/1779b3be941c4cddc06119bd5eaf8e091e2e8905) - ✨ 为搜索筛选菜单增加触屏长按多选 - [@SJFCS](https://github.com/SJFCS)
+- [`89e6f6f`](https://github.com/SJFCS/cloudnative.love/commit/89e6f6f91d6594cc66cadcf0cfcf05649e90079e) - ✨ 新增可复用的 OG 图片生成与预览能力 - [@SJFCS](https://github.com/SJFCS)
+- [`d4fc27a`](https://github.com/SJFCS/cloudnative.love/commit/d4fc27a4d016b8ff46076eb3db494e8b2b2f1c9f) - ✨ 为 Markdown 图片添加原位缩放交互 - [@SJFCS](https://github.com/SJFCS)
+- [`4892197`](https://github.com/SJFCS/cloudnative.love/commit/48921973a9e87c0fdb545ae242b7accbd228989d) - ✨ 为移动端操作按钮增加跨分区入场动画 - [@SJFCS](https://github.com/SJFCS)
+- [`66db9bc`](https://github.com/SJFCS/cloudnative.love/commit/66db9bcc95a63f85fc218b60068cdcd4a734427f) - ✨ 将博客内容纳入 llms 索引与全文输出 - [@SJFCS](https://github.com/SJFCS)
+- [`81c8b5f`](https://github.com/SJFCS/cloudnative.love/commit/81c8b5fbc9b17b66505829d996050b511ab401fe) - ✨ 新增中英文博客 RSS 与 Atom 订阅源 - [@SJFCS](https://github.com/SJFCS)
+- [`2541fde`](https://github.com/SJFCS/cloudnative.love/commit/2541fde490e1ca32e574b988f3e4e4beba0074f3) - ✨ 支持可折叠多级导航菜单与自适应溢出 - [@SJFCS](https://github.com/SJFCS)
+- [`8fb87a1`](https://github.com/SJFCS/cloudnative.love/commit/8fb87a15221ee04325bc71d7463f5289909b644c) - ✨ 新增博客封面图显示开关 - [@SJFCS](https://github.com/SJFCS)
+- [`bf806e4`](https://github.com/SJFCS/cloudnative.love/commit/bf806e4243b95521b73a59e4822df2a0e6df02de) - ✨ 优化博客头部圆角样式并统一返回图标 - [@SJFCS](https://github.com/SJFCS)
+- [`4b1986a`](https://github.com/SJFCS/cloudnative.love/commit/4b1986a369cb6c7ed91137558f4592f4dc60e936) - ✨ 为宽敞布局返回按钮补充指针与透明悬停样式 - [@SJFCS](https://github.com/SJFCS)
+- [`bc0b6bf`](https://github.com/SJFCS/cloudnative.love/commit/bc0b6bfddc00c10557dba9311f5c9ecb55e10377) - ✨ 为博客文章页添加 Markdown 复制与查看选项操作 - [@SJFCS](https://github.com/SJFCS)
+- [`cd97db8`](https://github.com/SJFCS/cloudnative.love/commit/cd97db8d10684e6f0ee9aba87f3d039dadd27906) - ✨ 支持通过 false 隐藏站点标题图标 - [@SJFCS](https://github.com/SJFCS)
+- [`2706f1c`](https://github.com/SJFCS/cloudnative.love/commit/2706f1c085c7005fa231a01ad657d62c7cef90f4) - ✨ 新增可配置首页与品牌标识实验页 - [@SJFCS](https://github.com/SJFCS)
+- [`284800c`](https://github.com/SJFCS/cloudnative.love/commit/284800cc6d9d813aafbcba2d3df0382f74839584) - ✨ 将站点滚动改为面板内滚动容器 - [@SJFCS](https://github.com/SJFCS)
+- [`e3ff011`](https://github.com/SJFCS/cloudnative.love/commit/e3ff011f647cc6d7ee08ff93beb837d9c0f0edec) - ✨ 优化博客移动端布局与折叠面板宽度 - [@SJFCS](https://github.com/SJFCS)
+- [`cd3fbda`](https://github.com/SJFCS/cloudnative.love/commit/cd3fbda13f447d71cd0b519f5ee20bf4393632eb) - ✨ 支持滚轮手势关闭图片放大预览 - [@SJFCS](https://github.com/SJFCS)
+- [`6d53659`](https://github.com/SJFCS/cloudnative.love/commit/6d536595a75b89f8dc6847bb6cce01d4bd5aa7df) - ✨ 为终端录屏组件新增自动播放与循环配置 - [@SJFCS](https://github.com/SJFCS)
+
+### 🐛 Bug Fixes
+
+- [`1d0ac2f`](https://github.com/SJFCS/cloudnative.love/commit/1d0ac2ff7cc271e7cce4c73e0e7f493e7192a7d8) - 🐛 修复站点元数据与 Turbopack 根目录配置 - [@SJFCS](https://github.com/SJFCS)
+- [`e3bf763`](https://github.com/SJFCS/cloudnative.love/commit/e3bf76315bd58941858a46cb0489ed45cca76ce7) - 🐛 修复侧边栏激活项悬停背景残留 - [@SJFCS](https://github.com/SJFCS)
+- [`dd9f67b`](https://github.com/SJFCS/cloudnative.love/commit/dd9f67ba46988499c53f46e0a64d5bb88b4b2e46) - 🐛 修复空目录时布局宽度占位缺失 - [@SJFCS](https://github.com/SJFCS)
+- [`f13f936`](https://github.com/SJFCS/cloudnative.love/commit/f13f9361616a2243886d7d65a2f61154ae3e8f41) - 🐛 修复隐藏目录时不保持占位导问题 - [@SJFCS](https://github.com/SJFCS)
+- [`83cc924`](https://github.com/SJFCS/cloudnative.love/commit/83cc924fcb8a241036f5b1018f6fd554834c91ef) - 🐛 修复侧边栏标签读取并校验空值 - [@SJFCS](https://github.com/SJFCS)
+- [`0463c4b`](https://github.com/SJFCS/cloudnative.love/commit/0463c4b7d09a97f787275da089df3063459c9b3a) - 🐛 修复主题切换过渡与按钮指针样式 - [@SJFCS](https://github.com/SJFCS)
+- [`980b0e2`](https://github.com/SJFCS/cloudnative.love/commit/980b0e2aa4a8ddc81d00f605ec1482b0d12e4d78) - 🐛 修复站点切换动画与当前分区重复导航 - [@SJFCS](https://github.com/SJFCS)
+- [`92a42b6`](https://github.com/SJFCS/cloudnative.love/commit/92a42b62bea58d6af6c5b68b6e049d7c8331cc88) - 🐛 修复文件浏览器侧栏状态与配置依赖更新 - [@SJFCS](https://github.com/SJFCS)
+- [`b2f0163`](https://github.com/SJFCS/cloudnative.love/commit/b2f01635ce1c82647d522069adbbd134e9eaec6b) - 🐛 修复平滑滚动惯性在交互后未停止的问题 - [@SJFCS](https://github.com/SJFCS)
+- [`8d49363`](https://github.com/SJFCS/cloudnative.love/commit/8d49363234587a7c84f5dc746fc933dd6e523c09) - 🐛 修复分享按钮状态与异常处理 - [@SJFCS](https://github.com/SJFCS)
+- [`85b82a3`](https://github.com/SJFCS/cloudnative.love/commit/85b82a3aba85a7f868854bc155ed6672fce7f028) - 🐛 修复当前栏目导航无法返回栏目根路径 - [@SJFCS](https://github.com/SJFCS)
+- [`34a50ab`](https://github.com/SJFCS/cloudnative.love/commit/34a50abd0b70b98ee31a159203928809079ffb78) - 🐛 修复站点区块记忆在切换语言后丢失本地化路径的问题 - [@SJFCS](https://github.com/SJFCS)
+- [`ea3ca9a`](https://github.com/SJFCS/cloudnative.love/commit/ea3ca9a419ad5c531f6d9ba2d7a205137a3a4235) - 🐛 修复移动端博客面板底部安全区遮挡 - [@SJFCS](https://github.com/SJFCS)
+- [`353b2d1`](https://github.com/SJFCS/cloudnative.love/commit/353b2d1ea7ded4ee93339b54051aa5b3f765c726) - 🐛 修复移动端菜单在页面切换动画中的过渡 - [@SJFCS](https://github.com/SJFCS)
+- [`f687016`](https://github.com/SJFCS/cloudnative.love/commit/f68701688949f1005f5f13ea519b8d450de01a6c) - 🐛 修正深色主题卡片背景色为不透明 - [@SJFCS](https://github.com/SJFCS)
+- [`780e066`](https://github.com/SJFCS/cloudnative.love/commit/780e0666a9ca5fdbbd7936b8d5240cebb97716ff) - 🐛 修复主题色导入并移除搜索框视图过渡动画覆盖 - [@SJFCS](https://github.com/SJFCS)
+- [`33496da`](https://github.com/SJFCS/cloudnative.love/commit/33496da3c2a0a4994bf3400b933019741b5ce970) - 🐛 拆分文档与博客搜索索引并修正筛选逻辑 - [@SJFCS](https://github.com/SJFCS)
+- [`a73e6ae`](https://github.com/SJFCS/cloudnative.love/commit/a73e6aebb132bdc6bb4e492f16eacf87412d75fe) - 🐛 修复搜索对话框延迟挂载导致的显示异常 - [@SJFCS](https://github.com/SJFCS)
+- [`cdc856e`](https://github.com/SJFCS/cloudnative.love/commit/cdc856ead7acc4b53c64078bd8ab82ac3d2be093) - 🐛 修复特殊字符标签的链接编码与预取行为 - [@SJFCS](https://github.com/SJFCS)
+- [`c21fde0`](https://github.com/SJFCS/cloudnative.love/commit/c21fde0c7a6884bee4df5220a95ed797b85d22f0) - 🐛 修复终端指令相对路径资源解析 - [@SJFCS](https://github.com/SJFCS)
+- [`c82f490`](https://github.com/SJFCS/cloudnative.love/commit/c82f4906294a49cc5b2b1ccb6d92b106f61b5463) - 🐛 修复图片缩放与跨区导航的触发条件 - [@SJFCS](https://github.com/SJFCS)
+- [`3bdfe7b`](https://github.com/SJFCS/cloudnative.love/commit/3bdfe7bfc1709ffaf59c745af14151abbc1780c5) - 🐛 修复 OG 图片标题行高与容器裁剪问题 - [@SJFCS](https://github.com/SJFCS)
+- [`1e0a8d3`](https://github.com/SJFCS/cloudnative.love/commit/1e0a8d3dca2979c6b29c3b899276c928a63d7191) - 🐛 移除宽敞布局头部多余的更多菜单 - [@SJFCS](https://github.com/SJFCS)
+- [`0c2a64a`](https://github.com/SJFCS/cloudnative.love/commit/0c2a64a787434ae12f3c043e7be28ac803496753) - 🐛 修复博客文章页浮动面板的入场动画与渲染位置 - [@SJFCS](https://github.com/SJFCS)
+- [`491e95d`](https://github.com/SJFCS/cloudnative.love/commit/491e95d766980e3bd36d9f8a255b98268b1afe3d) - 🐛 修复头部导航项在窄屏下的收缩与溢出问题 - [@SJFCS](https://github.com/SJFCS)
+- [`95ac165`](https://github.com/SJFCS/cloudnative.love/commit/95ac165a746c8d021fecb5c5b98cd2380b2bdbdb) - 🐛 修正移动端搜索触发器的响应式断点 - [@SJFCS](https://github.com/SJFCS)
+- [`793c2d2`](https://github.com/SJFCS/cloudnative.love/commit/793c2d2ba0d22742278f880a106e3c28a08dec67) - 🐛 修复移动端目录遮罩下的面板边框重复 - [@SJFCS](https://github.com/SJFCS)
+- [`095c3dd`](https://github.com/SJFCS/cloudnative.love/commit/095c3dd2f5d844eb9c5621dfe2dfcb7649ebf849) - 🐛 修复移动端目录面板的定位与背景样式 - [@SJFCS](https://github.com/SJFCS)
+- [`0110757`](https://github.com/SJFCS/cloudnative.love/commit/01107571e4aef15d78b12969a020f02dc4a044d8) - 🐛 修正站点操作区测量范围以稳定折叠布局 - [@SJFCS](https://github.com/SJFCS)
+
+### 💄 Style
+
+- [`e2c1b43`](https://github.com/SJFCS/cloudnative.love/commit/e2c1b43545c7ab7607e7a37e9bd5d55d0636195e) - 🎨 统一代码引号风格并补充空响应处理 - [@SJFCS](https://github.com/SJFCS)
+
+### 💡 Refactoring
+
+- [`5a907fe`](https://github.com/SJFCS/cloudnative.love/commit/5a907fe65bc1da05628a1bf338196a62b89ba059) <img src="https://raw.githubusercontent.com/SJFCS/cloudnative.love/main/CHANGELOG/assets/breaking.svg" alt="BREAKING" height="18" align="absmiddle" style="vertical-align:middle"> - 💡 重构为静态导出并拆分多语言路由 - [@SJFCS](https://github.com/SJFCS)
+- [`199f6c7`](https://github.com/SJFCS/cloudnative.love/commit/199f6c779917984c216546cd60282dda7afa4d3f) <img src="https://raw.githubusercontent.com/SJFCS/cloudnative.love/main/CHANGELOG/assets/breaking.svg" alt="BREAKING" height="18" align="absmiddle" style="vertical-align:middle"> - 💡 重构站点导航与面板过渡为统一组件 - [@SJFCS](https://github.com/SJFCS)
+
+### 📝 Documentation
+
+- [`a37e68e`](https://github.com/SJFCS/cloudnative.love/commit/a37e68e48d7e0c742d2f7dd8ffea334232d0b8f1) - (**agents**) 📝 Nextjs 自动添加 nextjs-agent-rules - [@SJFCS](https://github.com/SJFCS)
+- [`fa66d52`](https://github.com/SJFCS/cloudnative.love/commit/fa66d52883a5a1a0cb4342e45df7da4a695caa7e) - (**blogs**) 📝 新增博客示例文章与写作指南 - [@SJFCS](https://github.com/SJFCS)
+- [`2915aa4`](https://github.com/SJFCS/cloudnative.love/commit/2915aa486405a16839d3fec570aaa2dfcb0b2c1b) - (**blogs**) 📝 新增中英文纯 Markdown 博客示例 - [@SJFCS](https://github.com/SJFCS)
+- [`63fcde8`](https://github.com/SJFCS/cloudnative.love/commit/63fcde88b09a38ee873e15881a76b444b4adc471) - (**blogs**) 📝 调整博客作者展示配置 - [@SJFCS](https://github.com/SJFCS)
+- [`557c67a`](https://github.com/SJFCS/cloudnative.love/commit/557c67a5013baba8ce55ffe2caa88f328732be58) - (**docs**) 📝 新增图标元数据指南并统一页面图标配置 - [@SJFCS](https://github.com/SJFCS)
+- [`7f4dbea`](https://github.com/SJFCS/cloudnative.love/commit/7f4dbea139fff8545bd47c936d58c3966cb9bdc6) - (**docs**) 📝 扩充 MDX 组件指南并改用项目内组件 - [@SJFCS](https://github.com/SJFCS)
+- [`a7adab2`](https://github.com/SJFCS/cloudnative.love/commit/a7adab2e5d6b01b61b65d3d465648eae797cf3ce) - (**docs**) 📝 新增组件示例文档与文件浏览器演示 - [@SJFCS](https://github.com/SJFCS)
+- [`54a1b7c`](https://github.com/SJFCS/cloudnative.love/commit/54a1b7c8636180f1d164812ab683fe8ecb4767a5) - (**docs**) 📝 补充代码块高亮行标记用法示例 - [@SJFCS](https://github.com/SJFCS)
+- [`9e02a01`](https://github.com/SJFCS/cloudnative.love/commit/9e02a01ddf2c31b013dfa32b731c29027ae5ac54) - 📝 Nextjs 示例文档 - [@SJFCS](https://github.com/SJFCS)
+- [`01cfbf9`](https://github.com/SJFCS/cloudnative.love/commit/01cfbf9d7b43411b70980a66777f131676b7d5f7) - 📝 示例文档 - [@SJFCS](https://github.com/SJFCS)
+
+### 🔧 Miscellaneous Chores
+
+- [`b743374`](https://github.com/SJFCS/cloudnative.love/commit/b7433741410e748f3290c08f90c951a5b72dd4e7) - (**🌲 repo-foundry**) 🔧 Biome 配置迁移到 jsonc - [@SJFCS](https://github.com/SJFCS)
+- [`40ebd1a`](https://github.com/SJFCS/cloudnative.love/commit/40ebd1a2e47f20147fbe04b6892694e1e6c89a3b) - (**🌲 repo-foundry**) 🔧 更新 Biome 规则 - [@SJFCS](https://github.com/SJFCS)
+- [`4933ccb`](https://github.com/SJFCS/cloudnative.love/commit/4933ccb26a6498b2c921b45d21e166d0c92cd253) - (**🌲 repo-foundry**) 🔧 集成仓库工程化与发布工具链 - [@SJFCS](https://github.com/SJFCS)
+- [`77b4e64`](https://github.com/SJFCS/cloudnative.love/commit/77b4e643941198bc8fe187fb093bc208b7084dfd) - (**🌲 repo-foundry**) 🔧 扩展提交策略路径规则并统一 Biome 检查参数 - [@SJFCS](https://github.com/SJFCS)
+- [`8acf497`](https://github.com/SJFCS/cloudnative.love/commit/8acf4974fc5f9dd929c3db18f6cba44a31975f34) - (**🌲 repo-foundry**) 🔧 扩充 Vale 词表以接受 Iconify 标识符 - [@SJFCS](https://github.com/SJFCS)
+- [`0c90e4b`](https://github.com/SJFCS/cloudnative.love/commit/0c90e4b1d0a13c6d98b217bcbd49cb0f97ee27d6) - (**🌲 repo-foundry**) 🔧 统一 Markdown 与 MDX 的预提交格式化流程 - [@SJFCS](https://github.com/SJFCS)
+- [`ad9dd16`](https://github.com/SJFCS/cloudnative.love/commit/ad9dd163bffdf2151b45cc863ce1b32a41e2f65e) - (**🌲 repo-foundry**) 🔧 允许开发环境跨域访问 dev.cloudnative.love - [@SJFCS](https://github.com/SJFCS)
+- [`ae97324`](https://github.com/SJFCS/cloudnative.love/commit/ae97324268d0bb7515c1769bda193068f996905e) - (**🌲 repo-foundry**) 🔧 允许特性与修复提交标记破坏性变更 - [@SJFCS](https://github.com/SJFCS)
+- [`5ee8c05`](https://github.com/SJFCS/cloudnative.love/commit/5ee8c0571a23f7e489b4eb2665e4c4c100e618be) - (**🌲 repo-foundry**) 🔧 调整提交策略规则以支持重构类型 - [@SJFCS](https://github.com/SJFCS)
+- [`cd7dad0`](https://github.com/SJFCS/cloudnative.love/commit/cd7dad0c09a3b7cb670fcb10bdf7c1daa40e2264) - (**🌲 repo-foundry**) 🔧 排除 Markdown 文件以精简 Biome 检查范围 - [@SJFCS](https://github.com/SJFCS)
+- [`6fa1304`](https://github.com/SJFCS/cloudnative.love/commit/6fa13046149bfe98232d353399df43162642998a) - (**🌲 repo-foundry**) 🔧 忽略 CHANGELOG 目录的 Vale 检查 - [@SJFCS](https://github.com/SJFCS)
+- [`60080c1`](https://github.com/SJFCS/cloudnative.love/commit/60080c14549fef2c59518b94dd4e11fd429f27ec) - (**🌲 repo-foundry**) 🔧 支持提交类型配置多个合法 emoji - [@SJFCS](https://github.com/SJFCS)
+
+### New Contributors
+
+- [@SJFCS](https://github.com/SJFCS) made their first contribution
+
+<!-- markdownlint-disable-file MD033 -->
