@@ -10,6 +10,10 @@ html {
   overflow: hidden;
 }
 
+html.lenis body.h-dvh {
+  height: 100dvh;
+}
+
 #nd-home-layout {
   height: 100dvh;
   max-height: 100dvh;
@@ -35,6 +39,23 @@ html {
   height: 1rem;
   pointer-events: none;
   background: linear-gradient(to bottom, var(--color-fd-background), transparent);
+}
+
+#nd-home-layout:has([data-site-panel="blog"]) {
+  --fd-header-height: 3.5rem;
+  --fd-layout-height: 100dvh;
+  background-color: var(--color-fd-card);
+}
+
+#nd-home-layout:has([data-site-panel="blog"]) #nd-nav > nav {
+  border-bottom-width: 0;
+  background-color: var(--color-fd-card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+#nd-home-layout:has([data-site-panel="blog"]) #nd-nav > nav::after {
+  content: none;
 }
 
 [data-site-scroll] {

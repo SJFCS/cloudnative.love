@@ -4,6 +4,7 @@ import { type TOCItemInfo, useTOCSelector } from "fumadocs-core/toc";
 import { ChevronDownIcon } from "lucide-react";
 import { type ComponentProps, type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import { cn } from "../../lib/cn";
+import { MobileTocFrame } from "../mobile-toc-frame";
 import { useTOCItems } from "../toc";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
 import { BlogTocPane } from "./sidebar";
@@ -41,9 +42,9 @@ export function BlogMobileToc({
   if (items.length === 0) return null;
 
   return (
-    <div data-site-mobile-panel="" className={cn("sticky top-0 z-30 h-10 xl:hidden", className)}>
+    <MobileTocFrame className={cn("h-10 xl:hidden", className)} topClassName="top-0">
       <Collapsible open={open} onOpenChange={setOpen}>
-        <div ref={ref} className="relative bg-fd-card">
+        <div ref={ref} className="bg-fd-card">
           <CollapsibleTrigger className="flex h-10 w-full items-center gap-2.5 px-4 text-start text-sm text-fd-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring">
             <TOCProgress
               value={progress}
@@ -65,13 +66,9 @@ export function BlogMobileToc({
               <BlogTocPane onSelect={() => setOpen(false)} className="ms-px" />
             </div>
           </CollapsibleContent>
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-2 top-full h-[calc(100dvh-3.5rem-100%)] rounded-t-2xl border-x border-t outline-8 outline-fd-card [clip-path:inset(0_-8px_-8px)] bg-origin-border bg-linear-to-b from-fd-background to-transparent to-[16px]"
-          />
         </div>
       </Collapsible>
-    </div>
+    </MobileTocFrame>
   );
 }
 
