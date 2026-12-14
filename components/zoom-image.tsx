@@ -12,6 +12,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../lib/cn";
+import { getSiteScrollContainer, getSiteScrollTop } from "../lib/site-scroll";
 
 const OFFSET = 80;
 const TRANSITION_MS = 300;
@@ -93,7 +94,7 @@ export function ZoomImage({ src, alt = "", sizes, className, ...props }: ZoomIma
     // Never shrink an image that is already at or near full width.
     scaleFactor = Math.max(1, scaleFactor);
 
-    scrollAtOpen.current = window.scrollY;
+    scrollAtOpen.current = getSiteScrollTop();
     touchStartY.current = null;
     setOverlayHost(image.closest<HTMLElement>(OVERLAY_HOST_SELECTOR) ?? document.body);
     setZoom({
@@ -158,7 +159,7 @@ export function ZoomImage({ src, alt = "", sizes, className, ...props }: ZoomIma
     }
 
     function handleScroll() {
-      if (Math.abs(window.scrollY - scrollAtOpen.current) >= SCROLL_CLOSE_DISTANCE) close();
+      if (Math.abs(getSiteScrollTop() - scrollAtOpen.current) >= SCROLL_CLOSE_DISTANCE) close();
     }
 
     function handleTouchStart(event: TouchEvent) {
@@ -177,13 +178,19 @@ export function ZoomImage({ src, alt = "", sizes, className, ...props }: ZoomIma
     }
 
     window.addEventListener("keydown", handleDocumentKeyDown);
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    const scrollContainer = getSiteScrollContainer();
+    if (scrollContainer) {
+      scrollContainer.addEventListener("scroll", handleScroll, { passive: true });
+    } else {
+      window.addEventListener("scroll", handleScroll, { passive: true });
+    }
     window.addEventListener("touchstart", handleTouchStart, { passive: true });
     window.addEventListener("touchmove", handleTouchMove, { passive: true });
     window.addEventListener("resize", handleResize);
 
     return () => {
       window.removeEventListener("keydown", handleDocumentKeyDown);
+      scrollContainer?.removeEventListener("scroll", handleScroll);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("touchstart", handleTouchStart);
       window.removeEventListener("touchmove", handleTouchMove);

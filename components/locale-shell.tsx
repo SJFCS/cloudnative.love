@@ -68,7 +68,7 @@ export async function LocaleShell({ lang, children }: { lang: string; children: 
     .sort((a, b) => a.name.localeCompare(b.name));
 
   return (
-    <body className="flex flex-col min-h-screen">
+    <body className="flex h-dvh flex-col overflow-hidden">
       <InlineScript html={themeChoiceScript} />
       <InlineScript html={createGiscusBootstrapScript()} />
       <AppRootProvider

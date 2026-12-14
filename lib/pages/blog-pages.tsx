@@ -17,6 +17,7 @@ import {
   BlogTags,
   BlogTitle,
 } from "@/components/blog";
+import { BlogMobileToc } from "@/components/blog/mobile-toc";
 import { GiscusComments } from "@/components/giscus";
 import {
   createRelativeCard,
@@ -27,6 +28,7 @@ import {
 import { PageGitInfo } from "@/components/page-git-info";
 import { ReadingStatsBadge } from "@/components/reading-stats";
 import { SitePage } from "@/components/site-page";
+import { TOCProvider } from "@/components/toc";
 import { getBlogAuthorRegistry } from "@/lib/authors-config";
 import { findPost, getBlogUrl, getPosts, getTagPosts, getTags } from "@/lib/blog";
 import { withBlogFeedLinks } from "@/lib/blog-feed";
@@ -174,62 +176,67 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
   const githubUrl = getGitHubFileUrl(page.absolutePath, "blob");
 
   return (
-    <SitePage panel="blog">
-      <BlogPage
-        locale={lang}
-        toc={page.data.hide_table_of_contents ? undefined : toc}
-        posts={posts}
-        related={related}
-        currentUrl={post.url}
-        articleNav={articleNav}
-        articleNavDefaultTab={blog.articleNav.defaultTab}
-      >
-        <BlogHeader className="pb-4">
-          <BlogBackLink href={getBlogUrl([], lang)}>{backLabel}</BlogBackLink>
-          <div className="flex w-full items-start justify-between gap-3">
-            <BlogTitle>{post.title}</BlogTitle>
-            <BlogPinBadge pin={post.pin} locale={lang} className="mt-1 shrink-0" />
-          </div>
-          <BlogDescription>{post.description}</BlogDescription>
-          <BlogAuthors authors={post.authors} />
-          <BlogTags
-            tags={post.tags}
-            tagsUrl={getBlogUrl(["tags"], lang)}
-            tagsLabel={lang === "zh" ? "查看全部标签" : "Browse all tags"}
-          />
-          <div className="flex w-full flex-wrap items-center gap-2 text-sm text-fd-muted-foreground">
-            {(post.date || readingStats) && (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                {post.date && <BlogDate date={post.date} />}
-                {readingStats && <ReadingStatsBadge stats={readingStats} locale={lang} />}
-              </div>
-            )}
-            <div className="flex flex-wrap items-center gap-2 sm:ms-auto">
-              <MarkdownCopyButton markdownUrl={markdownUrl} />
-              <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={githubUrl ?? undefined} />
+    <TOCProvider toc={page.data.hide_table_of_contents ? [] : toc}>
+      <BlogMobileToc locale={lang} title={post.title} className="-mb-2" />
+      <SitePage panel="blog">
+        <BlogPage
+          locale={lang}
+          toc={page.data.hide_table_of_contents ? undefined : toc}
+          posts={posts}
+          related={related}
+          currentUrl={post.url}
+          articleNav={articleNav}
+          articleNavDefaultTab={blog.articleNav.defaultTab}
+        >
+          <BlogHeader className="pb-4">
+            <BlogBackLink href={getBlogUrl([], lang)}>{backLabel}</BlogBackLink>
+            <div className="flex w-full items-start justify-between gap-3">
+              <BlogTitle>{post.title}</BlogTitle>
+              <BlogPinBadge pin={post.pin} locale={lang} className="mt-1 shrink-0" />
             </div>
-          </div>
-        </BlogHeader>
-        <BlogBody>
-          <MDX
-            components={getMDXComponents({
-              a: createRelativeLink(page),
-              img: createRelativeImage(page),
-              Card: createRelativeCard(page),
-            })}
-          />
-        </BlogBody>
-        {site.pageFooter.gitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={lang} />}
-        <BlogPostNav newer={newer} older={older} />
-        {site.giscus.enabled && (site.giscus.pages === "blog" || site.giscus.pages === "all") && (
-          <GiscusComments
-            config={site.giscus}
-            locale={lang}
-            discussionKey={getGiscusDiscussionKey("blog", page.slugs)}
-          />
-        )}
-      </BlogPage>
-    </SitePage>
+            <BlogDescription>{post.description}</BlogDescription>
+            <BlogAuthors authors={post.authors} />
+            <BlogTags
+              tags={post.tags}
+              tagsUrl={getBlogUrl(["tags"], lang)}
+              tagsLabel={lang === "zh" ? "查看全部标签" : "Browse all tags"}
+            />
+            <div className="flex w-full flex-wrap items-center gap-2 text-sm text-fd-muted-foreground">
+              {(post.date || readingStats) && (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  {post.date && <BlogDate date={post.date} />}
+                  {readingStats && <ReadingStatsBadge stats={readingStats} locale={lang} />}
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-2 sm:ms-auto">
+                <MarkdownCopyButton markdownUrl={markdownUrl} />
+                <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={githubUrl ?? undefined} />
+              </div>
+            </div>
+          </BlogHeader>
+          <BlogBody>
+            <MDX
+              components={getMDXComponents({
+                a: createRelativeLink(page),
+                img: createRelativeImage(page),
+                Card: createRelativeCard(page),
+              })}
+            />
+          </BlogBody>
+          {site.pageFooter.gitInfo && (
+            <PageGitInfo absolutePath={page.absolutePath} locale={lang} />
+          )}
+          <BlogPostNav newer={newer} older={older} />
+          {site.giscus.enabled && (site.giscus.pages === "blog" || site.giscus.pages === "all") && (
+            <GiscusComments
+              config={site.giscus}
+              locale={lang}
+              discussionKey={getGiscusDiscussionKey("blog", page.slugs)}
+            />
+          )}
+        </BlogPage>
+      </SitePage>
+    </TOCProvider>
   );
 }
 

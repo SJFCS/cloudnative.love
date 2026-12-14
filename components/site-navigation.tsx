@@ -5,6 +5,7 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { setSiteViewTransitionsSuspended } from "@/components/site-view-transition";
 import { SITE_MOBILE_MEDIA_QUERY } from "@/lib/site-breakpoints";
+import { scrollSiteTo } from "@/lib/site-scroll";
 import {
   getSiteLocale,
   getSiteSection,
@@ -14,6 +15,7 @@ import {
 } from "@/lib/site-section";
 import {
   getCurrentSectionLocation,
+  readSectionLocation,
   type SiteSectionLocation,
   writePendingSectionRestore,
   writeSectionLocation,
@@ -28,7 +30,6 @@ export interface SiteSectionChange {
 
 interface SiteNavigateOptions {
   scroll?: boolean;
-  suspend?: boolean;
   restore?: SiteSectionLocation;
 }
 
@@ -73,25 +74,28 @@ export function useSiteNavigate() {
   const router = useRouter();
 
   return useCallback(
-    (href: string, { scroll = true, suspend = false, restore }: SiteNavigateOptions = {}) => {
+    (href: string, { scroll = true, restore }: SiteNavigateOptions = {}) => {
       const target = new URL(href, window.location.href);
       const from = getSiteSection(window.location.pathname);
       const to = getSiteSection(target.pathname);
       const crossSection = from !== to;
       const mobile = window.matchMedia(SITE_MOBILE_MEDIA_QUERY).matches;
-      const instant = crossSection && (suspend || mobile);
+      const instant = crossSection && mobile;
       const suppressDocumentTransition = !crossSection || instant;
 
       if (crossSection) {
-        if (from !== "home") {
-          writeSectionLocation(
-            getSiteLocale(window.location.pathname),
-            from,
-            getCurrentSectionLocation(),
-          );
-        }
+        writeSectionLocation(
+          getSiteLocale(window.location.pathname),
+          from,
+          getCurrentSectionLocation(),
+        );
+        const remembered =
+          to === "home" && !target.hash
+            ? readSectionLocation("home", getSiteLocale(target.pathname))
+            : null;
         const change = announceSectionChange(from, to, normalizeSitePathname(target.pathname));
-        if (restore) writePendingSectionRestore(restore, change.id);
+        const restoreTarget = restore ?? remembered;
+        if (restoreTarget) writePendingSectionRestore(restoreTarget, change.id);
       } else {
         clearSiteSectionChange();
       }
@@ -158,15 +162,24 @@ export function SiteNavigationGuard() {
 
       const target = new URL(anchor.href);
       const current = new URL(window.location.href);
-      if (
-        target.origin !== current.origin ||
-        (target.pathname === current.pathname && target.search === current.search)
-      ) {
-        return;
-      }
+      if (target.origin !== current.origin) return;
 
       const from = getSiteSection(current.pathname);
       const to = getSiteSection(target.pathname);
+      if (
+        from === "home" &&
+        to === "home" &&
+        normalizeSitePathname(target.pathname) === normalizeSitePathname(current.pathname) &&
+        !target.hash
+      ) {
+        event.preventDefault();
+        clearSiteSectionChange();
+        scrollSiteTo(0, "smooth");
+        return;
+      }
+
+      if (target.pathname === current.pathname && target.search === current.search) return;
+
       if (from === to) {
         clearSiteSectionChange();
         return;

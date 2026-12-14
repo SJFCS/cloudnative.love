@@ -6,15 +6,7 @@ import type { BlogNavPost } from "../../lib/blog-navigation";
 import { cn } from "../../lib/cn";
 import { useTOCItems } from "../toc";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
-import {
-  BlogArticlePane,
-  BlogShareButton,
-  BlogSidebarTabs,
-  BlogTocPane,
-  type SidebarTab,
-  useArticleNavTab,
-  useTabTransition,
-} from "./sidebar";
+import { BlogArticlePane, BlogShareButton, BlogTocPane } from "./sidebar";
 
 interface BlogPanelProps {
   locale: string;
@@ -22,38 +14,21 @@ interface BlogPanelProps {
   related: BlogNavPost[];
   currentUrl: string;
   articleNavEnabled: boolean;
-  defaultTab?: SidebarTab;
 }
 
-/** the article navigation and TOC panel, floating at the bottom on narrow screens */
+/** the article navigation panel, floating at the bottom on narrow screens */
 export function BlogPanel({
   locale,
   posts,
   related,
   currentUrl,
   articleNavEnabled,
-  defaultTab,
 }: BlogPanelProps) {
-  const items = useTOCItems();
   const [open, setOpen] = useState(false);
   const panelId = useId();
-  const hasToc = items.length > 0;
   const hasArticles = articleNavEnabled && posts.length > 0;
-  const [tab, setTab] = useArticleNavTab(defaultTab);
-  const activeTab: SidebarTab = !hasArticles ? "toc" : tab === "toc" && hasToc ? "toc" : "articles";
-  const { animate, direction } = useTabTransition(activeTab);
 
-  if (!hasToc && !hasArticles) return null;
-
-  const onChange = (next: SidebarTab) => {
-    if (open && activeTab === next) {
-      setOpen(false);
-      return;
-    }
-
-    setTab(next);
-    setOpen(true);
-  };
+  if (!hasArticles) return null;
 
   return (
     <Collapsible
@@ -62,63 +37,27 @@ export function BlogPanel({
       className="fixed bottom-[max(2rem,env(safe-area-inset-bottom,0px))] left-1/2 z-20 w-full max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-xl border bg-fd-secondary/90 p-1 text-sm shadow-md backdrop-blur-sm sm:max-w-[420px] xl:hidden"
     >
       <CollapsibleContent>
-        <div
-          key={activeTab}
-          id={panelId}
-          role="tabpanel"
-          aria-labelledby={`${panelId}-${activeTab}-tab`}
-          data-direction={direction}
-          className={cn(
-            "flex max-h-[calc(50dvh-2.5rem)] min-h-0 flex-col px-1 pt-1",
-            animate && "blog-tab-panel",
-          )}
-        >
-          {activeTab === "articles" ? (
-            <BlogArticlePane
-              locale={locale}
-              posts={posts}
-              related={related}
-              currentUrl={currentUrl}
-              onNavigate={() => setOpen(false)}
-              visible={open}
-            />
-          ) : (
-            <div className="flex min-h-0 flex-auto flex-col">
-              <h2 className="flex items-center gap-1.5 px-1 pb-1 text-sm text-fd-muted-foreground">
-                <TextAlignStart className="size-4 shrink-0" />
-                {locale === "zh" ? "目录" : "Contents"}
-              </h2>
-              <BlogTocPane onSelect={() => setOpen(false)} />
-            </div>
-          )}
+        <div id={panelId} className="flex max-h-[calc(50dvh-2.5rem)] min-h-0 flex-col px-1 pt-1">
+          <BlogArticlePane
+            locale={locale}
+            posts={posts}
+            related={related}
+            currentUrl={currentUrl}
+            onNavigate={() => setOpen(false)}
+            visible={open}
+          />
         </div>
       </CollapsibleContent>
 
       <div className="flex items-center gap-1">
-        {hasToc && hasArticles ? (
-          <BlogSidebarTabs
-            active={activeTab}
-            hasToc
-            locale={locale}
-            onChange={onChange}
-            panelId={panelId}
-            className="min-w-0 flex-1"
-          />
-        ) : (
-          <CollapsibleTrigger
-            type="button"
-            className="flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2 font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
-          >
-            <TextAlignStart className="size-3.5 shrink-0" />
-            {hasArticles
-              ? locale === "zh"
-                ? "文章"
-                : "Posts"
-              : locale === "zh"
-                ? "目录"
-                : "Contents"}
-          </CollapsibleTrigger>
-        )}
+        <CollapsibleTrigger
+          type="button"
+          aria-controls={panelId}
+          className="flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2 font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+        >
+          <TextAlignStart className="size-3.5 shrink-0" />
+          {locale === "zh" ? "文章" : "Posts"}
+        </CollapsibleTrigger>
 
         <BlogShareButton locale={locale} className="shrink-0 border-t-0 px-2 pt-0 text-xs" />
       </div>

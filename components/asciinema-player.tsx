@@ -22,6 +22,10 @@ export interface TerminalChapter {
 
 type PlayerStatus = "loading" | "ready" | "error";
 
+type PlayerWithReady = Player & {
+  addEventListener(eventName: "ready", handler: () => void): void;
+};
+
 type AdaptiveTerminalTheme = {
   key: string;
   background: string;
@@ -101,6 +105,12 @@ export function AsciinemaPlayer({
           }
           player = create(src, target, playerOptions);
           playerRef.current = player;
+          (player as PlayerWithReady).addEventListener("ready", () => {
+            if (!active) return;
+            window.requestAnimationFrame(() => {
+              if (active) setStatus("ready");
+            });
+          });
           player.addEventListener("playing", () => {
             playingRef.current = true;
           });
@@ -118,7 +128,6 @@ export function AsciinemaPlayer({
               void seek.then(() => player?.play()).catch(() => {});
             }
           }
-          setStatus("ready");
         })
         .catch((error: unknown) => {
           if (!active) return;
@@ -175,17 +184,57 @@ export function AsciinemaPlayer({
           : undefined
       }
       className={cn(
-        "not-prose relative my-6 overflow-hidden rounded-xl border",
+        "not-prose relative my-6 flex flex-col overflow-hidden rounded-xl border",
         adaptive ? "terminal-player-adaptive bg-fd-card" : "bg-[#121314]",
         className,
       )}
     >
-      <section
-        ref={containerRef}
-        aria-label={ariaLabel}
-        aria-busy={status === "loading" ? true : undefined}
-        className={cn("w-full [&_.ap-player]:rounded-none", status === "loading" && "min-h-48")}
-      />
+      <div className={cn("relative flex-1", status === "error" && "hidden")}>
+        <section
+          ref={containerRef}
+          aria-label={ariaLabel}
+          aria-busy={status === "loading" ? true : undefined}
+          className={cn(
+            "w-full transition-opacity duration-300 motion-reduce:transition-none [&_.ap-player]:rounded-none",
+            status === "loading" ? "min-h-48 opacity-0" : "opacity-100",
+          )}
+        />
+        {status === "loading" && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex flex-col justify-center gap-3 px-5"
+          >
+            <div className="flex items-center gap-2">
+              <span
+                className={cn("font-mono text-xs", adaptive ? "text-fd-primary" : "text-[#67e8f9]")}
+              >
+                ❯
+              </span>
+              <span
+                className={cn(
+                  "h-2 w-24 rounded-full",
+                  adaptive ? "bg-fd-muted-foreground/25" : "bg-white/20",
+                )}
+              />
+              <span
+                className={cn("h-3 w-1.5", adaptive ? "bg-fd-muted-foreground/50" : "bg-white/40")}
+              />
+            </div>
+            <span
+              className={cn(
+                "h-2 w-2/3 rounded-full",
+                adaptive ? "bg-fd-muted-foreground/15" : "bg-white/12",
+              )}
+            />
+            <span
+              className={cn(
+                "h-2 w-2/5 rounded-full",
+                adaptive ? "bg-fd-muted-foreground/15" : "bg-white/12",
+              )}
+            />
+          </div>
+        )}
+      </div>
       {chapters && chapters.length > 0 && (
         <figcaption className="border-t border-fd-border bg-fd-card text-fd-card-foreground">
           <button

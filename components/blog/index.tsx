@@ -15,7 +15,6 @@ import {
 } from "../../lib/blog-navigation-shared";
 import { cn } from "../../lib/cn";
 import { resolveIconifyIcon } from "../../lib/iconify";
-import { TOCProvider } from "../toc";
 import { BlogPanel, BlogTOCSidebar } from "./panel";
 import { BlogSidebar } from "./sidebar";
 
@@ -224,11 +223,11 @@ export function BlogPage({
     />
   );
   const tocSidebar = hasTOC ? (
-    <BlogTOCSidebar locale={locale} className="hidden xl:sticky xl:top-20 xl:block xl:pt-8" />
+    <BlogTOCSidebar locale={locale} className="hidden xl:sticky xl:top-8 xl:block xl:pt-8" />
   ) : null;
 
   return (
-    <TOCProvider toc={toc}>
+    <>
       <div
         className={cn(
           "mx-auto flex w-full items-start justify-center",
@@ -236,21 +235,21 @@ export function BlogPage({
         )}
       >
         {articleNav === "left" && hasArticles && (
-          <div className="hidden 2xl:sticky 2xl:top-20 2xl:block 2xl:pt-8">{articleRail}</div>
+          <div className="hidden 2xl:sticky 2xl:top-8 2xl:block 2xl:pt-8">{articleRail}</div>
         )}
 
         {article}
 
         {hasArticles && articleNav === "right" && (
-          <div className="hidden xl:sticky xl:top-20 xl:block xl:pt-8">{tabbedSidebar}</div>
+          <div className="hidden xl:sticky xl:top-8 xl:block xl:pt-8">{tabbedSidebar}</div>
         )}
 
         {hasArticles && articleNav === "left" && (
           <>
-            <div className="hidden xl:sticky xl:top-20 xl:block xl:pt-8 2xl:hidden">
+            <div className="hidden xl:sticky xl:top-8 xl:block xl:pt-8 2xl:hidden">
               {tabbedSidebar}
             </div>
-            <div className="hidden 2xl:sticky 2xl:top-20 2xl:block 2xl:pt-8">
+            <div className="hidden 2xl:sticky 2xl:top-8 2xl:block 2xl:pt-8">
               <BlogTOCSidebar locale={locale} />
             </div>
           </>
@@ -265,9 +264,8 @@ export function BlogPage({
         related={related}
         currentUrl={currentUrl}
         articleNavEnabled={hasArticles}
-        defaultTab={articleNavDefaultTab}
       />
-    </TOCProvider>
+    </>
   );
 }
 

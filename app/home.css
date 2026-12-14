@@ -293,6 +293,7 @@
 }
 
 .home-terminal-stage {
+  container-type: inline-size;
   width: min(100%, 36rem);
   min-width: 0;
   justify-self: end;
@@ -350,6 +351,7 @@
 
 .home-terminal-player {
   width: 100%;
+  height: calc(57.77cqw + 32.85px);
   margin: 0;
   border-color: rgba(148, 184, 236, 0.18);
   border-radius: var(--radius-2xl, 1rem);

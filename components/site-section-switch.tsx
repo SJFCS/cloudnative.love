@@ -15,6 +15,7 @@ import { useSiteNavigate, useSiteSectionChange } from "@/components/site-navigat
 import { cn } from "@/lib/cn";
 import { i18n } from "@/lib/i18n";
 import { SITE_REDUCED_MOTION_MEDIA_QUERY } from "@/lib/site-breakpoints";
+import { scrollSiteTo } from "@/lib/site-scroll";
 import { getSiteSection, normalizeSitePathname, type SiteSection } from "@/lib/site-section";
 import {
   clearPendingSectionRestore,
@@ -113,7 +114,7 @@ export function SiteSectionSwitch({ className }: { className?: string }) {
 
     if (pathname === href && !window.location.search && !window.location.hash) {
       clearPendingSectionRestore();
-      window.scrollTo(0, 0);
+      scrollSiteTo(0);
       return;
     }
 
@@ -134,7 +135,7 @@ export function SiteSectionSwitch({ className }: { className?: string }) {
       scrollY: 0,
     };
 
-    navigate(target.href, { scroll: false, suspend: target.scrollY > 0, restore: target });
+    navigate(target.href, { scroll: false, restore: target });
   }
 
   return (

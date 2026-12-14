@@ -70,7 +70,7 @@ export function TOC({ container, header, footer, ...props }: TOCProps) {
       id="nd-toc"
       {...container}
       className={cn(
-        "sticky top-(--fd-docs-row-3) flex flex-col shrink-0 w-(--fd-toc-width) h-[calc(var(--fd-docs-height)-var(--fd-docs-row-3))] ps-6 pt-12 pe-4 pb-2 overflow-clip layout:[--fd-toc-width:268px] transition-[width,padding,opacity,visibility] duration-300 ease-in-out motion-reduce:transition-none max-md:hidden",
+        "sticky top-0 flex flex-col shrink-0 w-(--fd-toc-width) h-[calc(var(--fd-layout-height)-var(--fd-header-height)---spacing(4))] ps-6 pt-12 pe-4 pb-2 overflow-clip layout:[--fd-toc-width:268px] transition-[width,padding,opacity,visibility] duration-300 ease-in-out motion-reduce:transition-none max-md:hidden",
         // collapse along with AI chat
         aiChat?.open && aiChat.panel
           ? "invisible w-0 ps-0 pe-0 opacity-0"

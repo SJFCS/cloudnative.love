@@ -1,3 +1,4 @@
+import { getSiteScrollTop } from "@/lib/site-scroll";
 import type { SiteSection } from "@/lib/site-section";
 
 export interface SiteSectionLocation {
@@ -79,7 +80,7 @@ export function writeSectionLocation(
 export function getCurrentSectionLocation(): SiteSectionLocation {
   return {
     href: `${window.location.pathname}${window.location.search}${window.location.hash}`,
-    scrollY: window.scrollY,
+    scrollY: getSiteScrollTop(),
   };
 }
 

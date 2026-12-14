@@ -7,6 +7,37 @@
 
 /* Home page styles live in home.css. */
 html {
+  overflow: hidden;
+}
+
+#nd-home-layout {
+  height: 100dvh;
+  max-height: 100dvh;
+  padding-block-start: 3.5rem;
+}
+
+#nd-nav {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+}
+
+#nd-home-layout #nd-nav > nav {
+  position: relative;
+  border-bottom-color: transparent;
+}
+
+#nd-home-layout #nd-nav > nav::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: 1rem;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--color-fd-background), transparent);
+}
+
+[data-site-scroll] {
   scrollbar-gutter: stable;
 }
 

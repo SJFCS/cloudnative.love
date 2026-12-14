@@ -115,63 +115,71 @@ export function DocsPage({
           data-site-mobile-panel=""
           className={cn(
             sitePanelClassName,
-            "@container flex flex-col min-w-0 [grid-area:main] md:ms-0",
-            "max-md:my-0 max-md:rounded-none max-md:border-0",
+            "@container flex min-h-0 min-w-0 flex-col overflow-hidden shadow-sm [grid-area:main] md:ms-0",
+            "max-md:mt-0",
           )}
         >
-          <header
+          <div
+            data-site-scroll=""
             className={cn(
-              "sticky top-[calc(var(--fd-banner-height,0px)+--spacing(2)+1px)] z-10 flex items-center gap-1.5 h-(--fd-header-height) ps-6 pe-4 bg-linear-to-b from-fd-background to-transparent pointer-events-none *:pointer-events-auto max-md:hidden",
-              // the panel's frame stays in view while the window scrolls: its border is drawn on the background over the page, its outer shadow covers the page outside of it
-              "before:absolute before:-inset-x-px before:-top-px before:h-[calc(var(--fd-layout-height)---spacing(4))] before:rounded-2xl before:shadow-[inset_0_0_0_1px_var(--color-fd-border),inset_0_0_0_1px_var(--color-fd-background),var(--shadow-sm),0_0_0_--spacing(4)_var(--color-fd-card)]",
-              // shorter fade for an empty header start
-              hasFolders || tocPopoverEnabled ? "from-50%" : "to-40%",
+              "min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain",
+              tocEnabled && "layout:[--fd-toc-width:268px]",
             )}
           >
-            <BackButton />
-            <ExpandSidebar />
-            {breadcrumbEnabled && <slots.breadcrumb {...breadcrumb} />}
-            {tocPopoverEnabled && (
-              <div
-                className={cn(
-                  "flex items-center gap-1.5 min-w-0 transition-[opacity,visibility] duration-300 motion-reduce:transition-none",
-                  // in place of the hidden TOC
-                  tocEnabled &&
-                    !(aiChat?.open && aiChat.panel) &&
-                    "invisible opacity-0 @max-5xl:visible @max-5xl:opacity-100 @max-5xl:transition-none",
-                )}
-              >
-                {hasFolders && <span className="text-sm text-fd-muted-foreground/50">/</span>}
-                <slots.toc.dropdown {...tocPopoverProps} />
-              </div>
-            )}
-            <layout.slots.actions className="ms-auto" />
-          </header>
-          <div className="flex flex-1 items-start px-4 md:px-[max(--spacing(6),calc((100%-var(--fd-page-width)-var(--fd-toc-width))/2))]">
-            <article
-              data-full={full}
+            <header
               className={cn(
-                "flex flex-col gap-4 w-full min-w-0 max-w-(--fd-page-width) pt-6 pb-8",
-                full && "layout:[--fd-page-width:var(--site-docs-full-width)]",
-                className,
+                "sticky top-0 z-10 flex items-center gap-1.5 h-(--fd-header-height) ps-6 pe-4 bg-linear-to-b from-fd-background to-transparent pointer-events-none *:pointer-events-auto max-md:hidden",
+                hasFolders || tocPopoverEnabled ? "from-50%" : "to-40%",
               )}
-              {...props}
-              id="nd-page"
             >
-              {breadcrumbEnabled && (
-                <div className="flex items-center gap-1.5 md:hidden">
-                  <BackButton />
-                  <slots.breadcrumb
-                    {...breadcrumb}
-                    className={cn("min-w-0", breadcrumb.className)}
-                  />
+              <BackButton />
+              <ExpandSidebar />
+              {breadcrumbEnabled && <slots.breadcrumb {...breadcrumb} />}
+              {tocPopoverEnabled && (
+                <div
+                  className={cn(
+                    "flex items-center gap-1.5 min-w-0 transition-[opacity,visibility] duration-300 motion-reduce:transition-none",
+                    // in place of the hidden TOC
+                    tocEnabled &&
+                      !(aiChat?.open && aiChat.panel) &&
+                      "invisible opacity-0 @max-5xl:visible @max-5xl:opacity-100 @max-5xl:transition-none",
+                  )}
+                >
+                  {hasFolders && <span className="text-sm text-fd-muted-foreground/50">/</span>}
+                  <slots.toc.dropdown {...tocPopoverProps} />
                 </div>
               )}
-              {children}
-              {footerEnabled && <slots.footer {...footer} />}
-              {afterFooter}
-            </article>
-            {tocEnabled && <slots.toc.main {...tocProps} />}
+              <layout.slots.actions className="ms-auto" />
+            </header>
+            <div
+              data-site-scroll-content=""
+              className="flex items-start px-4 md:px-[max(--spacing(6),calc((100%-var(--fd-page-width)-var(--fd-toc-width))/2))]"
+            >
+              <article
+                data-full={full}
+                className={cn(
+                  "flex flex-col gap-4 w-full min-w-0 max-w-(--fd-page-width) pt-6 pb-8",
+                  full && "layout:[--fd-page-width:var(--site-docs-full-width)]",
+                  className,
+                )}
+                {...props}
+                id="nd-page"
+              >
+                {breadcrumbEnabled && (
+                  <div className="flex items-center gap-1.5 md:hidden">
+                    <BackButton />
+                    <slots.breadcrumb
+                      {...breadcrumb}
+                      className={cn("min-w-0", breadcrumb.className)}
+                    />
+                  </div>
+                )}
+                {children}
+                {footerEnabled && <slots.footer {...footer} />}
+                {afterFooter}
+              </article>
+              {tocEnabled && <slots.toc.main {...tocProps} />}
+            </div>
           </div>
         </main>
       </slots.toc.provider>

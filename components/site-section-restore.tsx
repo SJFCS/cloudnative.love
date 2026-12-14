@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useLayoutEffect } from "react";
 import { getSiteSectionChange } from "@/components/site-navigation";
+import { getSiteScrollContainer } from "@/lib/site-scroll";
 import { normalizeSitePathname } from "@/lib/site-section";
 import { clearPendingSectionRestore, readPendingSectionRestore } from "@/lib/site-section-storage";
 
@@ -30,6 +31,12 @@ export function SiteSectionRestoreGuard() {
     let cancelled = false;
     let frame = 0;
     let observer: ResizeObserver | undefined;
+    const scrollContainer = getSiteScrollContainer();
+    if (!scrollContainer) {
+      clearPendingSectionRestore();
+      return;
+    }
+    const container = scrollContainer;
 
     function removeInputListeners() {
       window.removeEventListener("wheel", cancelRestore);
@@ -53,16 +60,19 @@ export function SiteSectionRestoreGuard() {
     function restoreWhenReady() {
       if (cancelled) return;
 
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
       if (maxScroll < pendingRestore.scrollY) return;
 
-      window.scrollTo(0, Math.min(pendingRestore.scrollY, maxScroll));
+      container.scrollTop = Math.min(pendingRestore.scrollY, maxScroll);
       clearPendingSectionRestore();
       stopWaiting();
     }
 
     observer = new ResizeObserver(restoreWhenReady);
-    observer.observe(document.documentElement);
+    observer.observe(container);
+    const scrollContent =
+      container.querySelector("[data-site-scroll-content]") ?? container.firstElementChild;
+    if (scrollContent) observer.observe(scrollContent);
     window.addEventListener("wheel", cancelRestore, { passive: true });
     window.addEventListener("touchstart", cancelRestore, { passive: true });
     window.addEventListener("keydown", cancelRestore);
