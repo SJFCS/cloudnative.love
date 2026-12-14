@@ -148,28 +148,32 @@ export function SiteControls({ className, ...props }: ComponentProps<"div">) {
     <div
       {...props}
       ref={rootRef}
-      data-site-actions=""
       className={cn(
         "relative inline-flex min-w-0 max-w-full items-center justify-end gap-1",
         className,
       )}
     >
-      {visibleLinks.length > 0 && (
-        <div className="flex min-w-0 items-center gap-0.5 overflow-hidden">
-          {moreMenuLinks.map((link, index) =>
-            visibleIndexes?.has(index) || (!visibleIndexes && link.collapse !== "always") ? (
-              <SiteNavItem key={link.id} item={link} />
-            ) : null,
-          )}
+      <div
+        data-site-actions=""
+        className="inline-flex min-w-0 max-w-full items-center justify-end gap-1"
+      >
+        {visibleLinks.length > 0 && (
+          <div className="flex min-w-0 items-center gap-0.5 overflow-hidden">
+            {moreMenuLinks.map((link, index) =>
+              visibleIndexes?.has(index) || (!visibleIndexes && link.collapse !== "always") ? (
+                <SiteNavItem key={link.id} item={link} />
+              ) : null,
+            )}
+          </div>
+        )}
+        <div ref={controlsRef} className="flex shrink-0 items-center gap-1">
+          <SiteSectionSwitch className="max-md:hidden" />
+          <ThemeCycleButton />
+          <LanguageSwitchRoot className="size-7.5 p-1.5 text-fd-muted-foreground" />
+          <GitHubLink />
         </div>
-      )}
-      <div ref={controlsRef} className="flex shrink-0 items-center gap-1">
-        <SiteSectionSwitch className="max-md:hidden" />
-        <ThemeCycleButton />
-        <LanguageSwitchRoot className="size-7.5 p-1.5 text-fd-muted-foreground" />
-        <GitHubLink />
+        <SiteMoreMenu links={hiddenLinks} />
       </div>
-      <SiteMoreMenu links={hiddenLinks} />
       <div
         ref={measureRef}
         aria-hidden="true"
