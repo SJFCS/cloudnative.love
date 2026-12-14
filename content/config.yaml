@@ -96,7 +96,7 @@ home:
         Build in the cloud.
         Ship with love.
     description:
-      zh: 从概念到生产，把云原生拆开、跑通、写下来。这里有可复用的文档、真实的踩坑记录，以及仍在生长的工具链。
+      zh: 记录云原生相关的学习笔记和实践，包括文档整理、排错过程和工具链使用心得。
       en: Cloud native notes that are practical, reproducible, and written to be understood. Explore the docs, field notes, and open-source workbench.
     # Array order is the display order. Set active: false to hide an action.
     # Icons: book-open-text | newspaper | github | rss | terminal | code | link | home.

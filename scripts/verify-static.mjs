@@ -120,8 +120,25 @@ for (const path of [
   "sitemap.xml",
   "robots.txt",
   "icon.svg",
+  "og/home/image.png",
+  "en/og/home/image.png",
 ]) {
   check(existsSync(join(outDir, path)), `missing required file: ${path}`);
+}
+
+for (const [page, imagePath] of [
+  ["index.html", "/og/home/image.png"],
+  ["en/index.html", "/en/og/home/image.png"],
+]) {
+  const html = await read(page);
+  const expectedImage = new URL(imagePath, siteUrl).toString();
+  const ogImage = html.match(/<meta property="og:image" content="([^"]*)"/)?.[1];
+  const twitterCard = html.match(/<meta name="twitter:card" content="([^"]*)"/)?.[1];
+  const twitterImage = html.match(/<meta name="twitter:image" content="([^"]*)"/)?.[1];
+
+  check(ogImage === expectedImage, `${page} must set og:image to ${expectedImage}`);
+  check(twitterCard === "summary_large_image", `${page} must use summary_large_image`);
+  check(twitterImage === expectedImage, `${page} must set twitter:image to ${expectedImage}`);
 }
 
 check(!existsSync(join(outDir, "zh")), "legacy output directory out/zh must not exist");

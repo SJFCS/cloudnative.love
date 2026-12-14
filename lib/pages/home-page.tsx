@@ -7,9 +7,11 @@ import { TerminalPlayer } from "@/components/terminal-player";
 import { getBlogAuthorRegistry } from "@/lib/authors-config";
 import { compareChronological, getPosts } from "@/lib/blog";
 import { type ContentConfig, getContentConfig } from "@/lib/content-config";
+import { getHomeMetaCopy } from "@/lib/home-meta";
 import { i18n } from "@/lib/i18n";
 import { resolveLocalizedText } from "@/lib/localized-text";
 import { createPageMetadata } from "@/lib/seo";
+import { getHomeImageUrl } from "@/lib/shared";
 import { isExternalHref } from "@/lib/site-menu";
 import { blogSource } from "@/lib/source";
 
@@ -21,12 +23,11 @@ type HomeHeroConfig = NonNullable<NonNullable<ContentConfig["home"]>["hero"]>;
 
 function getHomeCopy(lang: string, hero?: HomeHeroConfig) {
   const isZh = lang === "zh";
+  const meta = getHomeMetaCopy(lang);
 
   const copy = isZh
     ? {
-        metaTitle: "云原生，带着热爱",
-        description:
-          "从概念到生产，把云原生拆开、跑通、写下来。这里有可复用的文档、真实的踩坑记录，以及仍在生长的工具链。",
+        description: "记录云原生相关的学习笔记和实践，包括文档整理、排错过程和工具链使用心得。",
         eyebrow: "Cloud Native · Notes & Practice",
         titleLead: "Build in the cloud.",
         titleAccent: "Ship with love.",
@@ -68,7 +69,6 @@ function getHomeCopy(lang: string, hero?: HomeHeroConfig) {
         footerStatus: "Writing in public",
       }
     : {
-        metaTitle: "Cloud native, with love",
         description:
           "Cloud native notes that are practical, reproducible, and written to be understood. Explore the docs, field notes, and open-source workbench.",
         eyebrow: "Cloud Native · Notes & Practice",
@@ -122,6 +122,8 @@ function getHomeCopy(lang: string, hero?: HomeHeroConfig) {
 
   return {
     ...copy,
+    metaTitle: meta.title,
+    metaDescription: meta.description,
     eyebrow: hero?.eyebrow ? resolveLocalizedText(hero.eyebrow, lang) : copy.eyebrow,
     titleLines,
     description: hero?.description
@@ -157,7 +159,8 @@ export function getHomeMetadata(lang: string) {
     lang,
     path: getHomePath(lang),
     title: copy.metaTitle,
-    description: copy.description,
+    description: copy.metaDescription,
+    image: getHomeImageUrl(lang).url,
     languages,
   });
 }
