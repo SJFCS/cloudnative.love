@@ -115,6 +115,7 @@ export function DocsPage({
           data-site-mobile-panel=""
           className={cn(
             sitePanelClassName,
+            tocPopoverEnabled && "max-md:border-0",
             "@container flex min-h-0 min-w-0 flex-col overflow-hidden shadow-sm [grid-area:main] md:ms-0",
             "max-md:mt-0",
           )}

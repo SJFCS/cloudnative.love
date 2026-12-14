@@ -169,6 +169,7 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
 
   const { post, newer, older } = found;
   const { body: MDX, toc, _exports } = await page.data.load();
+  const hasToc = !page.data.hide_table_of_contents && toc.length > 0;
   const readingStats = readReadingStats(_exports.readingStats);
   const related = getRelatedPosts(posts, post.url, blog.articleNav.relatedLimit);
   const articleNav = resolveArticleNavPlacement(page.data.article_nav, blog.articleNav.placement);
@@ -179,7 +180,7 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
   return (
     <TOCProvider toc={page.data.hide_table_of_contents ? [] : toc}>
       <BlogMobileToc locale={lang} title={post.title} className="-mb-2" />
-      <SitePage panel="blog">
+      <SitePage panel="blog" tocMask={hasToc}>
         <BlogPage
           locale={lang}
           toc={page.data.hide_table_of_contents ? undefined : toc}
