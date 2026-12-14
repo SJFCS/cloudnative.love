@@ -32,6 +32,7 @@ export function GiscusComments({
   const pathname = usePathname();
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [inView, setInView] = useState(config.loading !== "lazy");
   const themeReady = resolvedTheme === "light" || resolvedTheme === "dark";
   const adaptiveTheme = useAdaptiveGiscusTheme();
   const theme = adaptiveTheme?.url ?? "";
@@ -41,6 +42,30 @@ export function GiscusComments({
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!mounted || inView) return;
+
+    const section = sectionRef.current;
+    if (!section) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        setInView(true);
+        observer.disconnect();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    observer.observe(section);
+
+    return () => observer.disconnect();
+  }, [inView, mounted]);
 
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -97,7 +122,7 @@ export function GiscusComments({
         overflowAnchor: "none",
       }}
     >
-      {mounted && themeReady && adaptiveTheme ? (
+      {mounted && inView && themeReady && adaptiveTheme ? (
         <GiscusThread
           key={discussionKey}
           config={config}

@@ -164,11 +164,11 @@
 .home-gradient-text {
   background: linear-gradient(102deg, #0b2e4d 4%, #078eaa 40%, #7155e8 88%);
   background-size: 180% 100%;
+  background-position: 50% 50%;
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  animation: home-gradient-flow 10s ease-in-out infinite;
 }
 
 .dark .home-gradient-text {
@@ -758,16 +758,6 @@
   }
 }
 
-@keyframes home-gradient-flow {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
 @keyframes home-terminal-float {
   0%,
   100% {
@@ -984,7 +974,6 @@
     animation: none;
   }
 
-  .home-gradient-text,
   .home-hero__rings,
   .home-terminal-player {
     animation: none;

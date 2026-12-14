@@ -1,11 +1,15 @@
 @import "tailwindcss";
 @import "fumadocs-ui/css/lib/default-colors.css";
-@import "fumadocs-ui/css/preset.css";
+@import "fumadocs-ui/css/lib/base.css";
+@import "fumadocs-ui/css/lib/shiki.css";
+@import "fumadocs-ui/css/generated/spacious.css";
+@import "fumadocs-ui/css/generated/home.css";
+@import "fumadocs-ui/css/generated/shared.css";
 @import "./dev-themes.css";
 @import "./brand-themes.css";
-@import "./home.css";
 
-/* Home page styles live in home.css. */
+@plugin "../node_modules/fumadocs-ui/dist/tailwind/typography.js";
+
 html {
   overflow: hidden;
 }
@@ -90,6 +94,7 @@ html.lenis body.h-dvh {
   --site-motion-sidebar-in: 420ms;
   --site-motion-sidebar-out: 320ms;
   --site-motion-stagger: 60ms;
+  --animate-fd-roll-in: site-roll-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-site-page="content"] {
@@ -247,24 +252,21 @@ img[data-action="zoom"]:focus-visible {
   }
 }
 
-@keyframes brand-wordmark-flow {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
 .brand-wordmark {
   background-image: var(--brand-gradient);
   background-size: 280% 100%;
+  background-position: 50% 50%;
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  animation: brand-wordmark-flow 7s ease-in-out infinite;
+}
+
+@keyframes site-roll-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--fd-roll, 1) * 0.6em);
+  }
 }
 
 .site-switch-indicator[data-flow="from-blog"] {
@@ -528,11 +530,6 @@ html:active-view-transition-type(to-home)::view-transition-old(site-sidebar) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-wordmark {
-    animation: none;
-    background-position: 50% 50%;
-  }
-
   .site-switch-indicator[data-flow] {
     animation: none;
   }
