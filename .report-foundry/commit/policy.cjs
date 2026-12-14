@@ -161,6 +161,14 @@ const pathRules = {
       skip: ["scope", "breaking", "footerPrefix", "footer"],
     },
     {
+      name: "perf",
+      files: ["app/**", "components/**", "lib/**", "proxy.ts"],
+      type: "perf",
+      defaultSubject: "性能优化",
+      markBreaking: false,
+      skip: ["scope", "breaking", "footerPrefix", "footer"],
+    },
+    {
       name: "dependencies",
       files: [
         "package.json",
