@@ -17,6 +17,7 @@ import {
   isScrollValueValid,
   type ScrollModeId,
 } from "./smooth-scroll-settings";
+import { defaultThemeMode, themeModes } from "./theme-mode";
 
 const codeBlockConfigSchema = z.object({
   lineNumbers: z.boolean().default(false),
@@ -254,6 +255,7 @@ const siteConfigSchema = z.object({
       message: "Expected a valid theme id",
     })
     .default("neutral"),
+  defaultTheme: z.enum(themeModes).default(defaultThemeMode),
   brandTheme: z
     .custom<BrandThemeSelection>((value) => isBrandThemeSelection(value), {
       message: "Expected a valid brand theme id or false",

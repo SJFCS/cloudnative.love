@@ -14,16 +14,20 @@ import { translations } from "@/lib/layout.shared";
 import { resolveLocalizedText } from "@/lib/localized-text";
 import { isExternalHref, isPrefetchableHref, type SiteMenuLink } from "@/lib/site-menu";
 import { blogSource } from "@/lib/source";
+import type { ThemeMode } from "@/lib/theme-mode";
 
-const themeChoiceScript = `
+function createThemeChoiceScript(defaultTheme: ThemeMode) {
+  const defaultChoice = JSON.stringify(defaultTheme);
+  return `
 try {
   const theme = localStorage.getItem("theme");
   document.documentElement.dataset.themeChoice =
-    theme === "light" || theme === "dark" || theme === "system" ? theme : "system";
+    theme === "light" || theme === "dark" || theme === "system" ? theme : ${defaultChoice};
 } catch {
-  document.documentElement.dataset.themeChoice = "system";
+  document.documentElement.dataset.themeChoice = ${defaultChoice};
 }
 `;
+}
 
 async function resolveMenuLink(
   link: SiteMenuLinkConfig,
@@ -69,10 +73,11 @@ export async function LocaleShell({ lang, children }: { lang: string; children: 
 
   return (
     <body className="flex h-dvh flex-col overflow-hidden">
-      <InlineScript html={themeChoiceScript} />
+      <InlineScript html={createThemeChoiceScript(site.defaultTheme)} />
       <InlineScript html={createGiscusBootstrapScript()} />
       <AppRootProvider
         i18n={i18nProvider(translations, lang)}
+        theme={{ defaultTheme: site.defaultTheme }}
         blogTags={blogTags}
         site={{
           title: site.title,

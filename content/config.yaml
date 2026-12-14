@@ -14,6 +14,8 @@ site:
     branch: main
   # Active official theme. Change it from the dev theme panel and click save.
   theme: ocean
+  # Default color mode for visitors without a saved choice: light | dark | system.
+  defaultTheme: dark
   # Title gradient preset. Use false to follow the active site theme.
   brandTheme: classic
   # Additional links shown in the header "more" menu.

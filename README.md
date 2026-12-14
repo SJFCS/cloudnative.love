@@ -33,6 +33,8 @@ under `components`:
 
 ```yaml
 site:
+  theme: ocean # official color preset
+  defaultTheme: dark # light (day) | dark (night) | system (auto)
   brandTheme: false # false follows site.theme; or use a preset id
   moreMenu:
     prefetch: false
