@@ -4,7 +4,8 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { prepareSealedContent } from "./content.js";
 import { buildSealedPages, createOrUpdateKey, createShareUrl, loadKeyring } from "./node.js";
-import { printContentShareLinks, runSiteDev } from "./site.js";
+import { generateResumePdfs } from "./pdf.js";
+import { listSealedAddresses, printContentShareLinks, runSiteDev } from "./site.js";
 
 const [command, ...rawArguments] = process.argv.slice(2);
 const argumentsList = rawArguments[0] === "--" ? rawArguments.slice(1) : rawArguments;
@@ -56,6 +57,19 @@ try {
         keyringPath: options.values.get("keyring"),
       });
     }
+  } else if (command === "list") {
+    const options = parseArguments(argumentsList);
+    await listSealedAddresses({
+      projectRoot: process.cwd(),
+      dev: options.flags.has("dev"),
+      current: options.flags.has("current"),
+      includeKeys: !options.flags.has("no-key"),
+      includeCiphertext: options.flags.has("ciphertext"),
+      outDir: options.values.get("out"),
+      siteUrl: options.values.get("url"),
+      keyringPath: options.values.get("keyring"),
+      color: options.flags.has("no-color") ? false : options.flags.has("color") ? true : undefined,
+    });
   } else if (command === "build") {
     const options = parseArguments(argumentsList);
     const configPath = resolve(options.values.get("config") || "sealed-pages.config.mjs");
@@ -73,6 +87,20 @@ try {
       keyringPath,
     });
     console.log(`Built ${result.pages.length} sealed page(s) in ${result.outDir}.`);
+  } else if (command === "pdf") {
+    const options = parseArguments(argumentsList);
+    const result = await generateResumePdfs({
+      projectRoot: process.cwd(),
+      keyringPath: options.values.get("keyring") || process.env.SEALED_PAGES_KEYRING,
+      outDir: options.values.get("out"),
+      origin: options.values.get("origin"),
+      chromePath: options.values.get("chrome"),
+    });
+    console.log(
+      result.artifact
+        ? `Generated ${result.artifact.documents.length} encrypted resume PDF(s).`
+        : "Skipped resume PDF generation because the resume body is empty.",
+    );
   } else {
     printUsage();
     if (command !== "help" && command !== "--help" && command !== "-h") process.exitCode = 1;
@@ -85,9 +113,19 @@ try {
 function parseArguments(argumentsList) {
   const values = new Map();
   const flags = new Set();
+  const supportedFlags = new Set([
+    "--replace",
+    "--dev",
+    "--auto-key",
+    "--current",
+    "--ciphertext",
+    "--no-key",
+    "--color",
+    "--no-color",
+  ]);
   for (let index = 0; index < argumentsList.length; index += 1) {
     const argument = argumentsList[index];
-    if (argument === "--replace" || argument === "--dev" || argument === "--auto-key") {
+    if (supportedFlags.has(argument)) {
       flags.add(argument.slice(2));
       continue;
     }
@@ -115,7 +153,17 @@ function printUsage() {
   keygen --page <id> [--keyring <file>] [--replace]
   link --page <id> [--url <site-url>] [--path <route>] [--keyring <file>]
   link --page <id> --reader <url> --keyring <file>
+  list [--dev] [--current] [--ciphertext] [--no-key] [--color|--no-color] [--out <directory>] [--url <site-url>] [--keyring <file>]
   build [--config sealed-pages.config.mjs] [--keyring <file>] [--out <directory>]
+  pdf [--out <directory>] [--keyring <file>] [--origin <url>] [--chrome <path>]
+
+Use "pnpm sealed:list" to print keyed share URLs. Pass --ciphertext to also
+include .bin ciphertext and PDF addresses. It prepares with the current
+environment by default; --current reads the existing static export without
+preparing, and --no-key omits share URLs. "pnpm dev:sealed-list" enables --dev,
+which auto-generates missing keys, allows unresolved ${VAR} placeholders, and
+defaults to localhost URLs. Output is colored on a TTY; set NO_COLOR=1 to disable
+colors or FORCE_COLOR=1 to force them.
 
 Content declarations live in content/docs and content/blog frontmatter:
 

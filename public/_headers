@@ -8,11 +8,25 @@
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 
-/sealed/*
-  X-Robots-Tag: noindex, nofollow
-  Referrer-Policy: no-referrer
-
 /sealed-content/*
   X-Robots-Tag: noindex, nofollow
   Referrer-Policy: no-referrer
   Cache-Control: public, max-age=31536000, immutable
+
+/sealed-resume-pdf/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  Cache-Control: public, max-age=31536000, immutable
+
+/resume-pdf-artifact.json
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  Cache-Control: no-cache
+
+/resume
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+
+/resume/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer

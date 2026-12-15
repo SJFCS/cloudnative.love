@@ -9,6 +9,7 @@ import {
 import { type BrandThemeSelection, isBrandThemeSelection } from "./brand-themes";
 import { type DevThemeId, isDevThemeId } from "./dev-themes";
 import { i18n } from "./i18n";
+import { normalizeResumeIconifyIconName } from "./resume-icons.mjs";
 import { type SiteMenuCollapse, siteMenuCollapseValues } from "./site-menu";
 import {
   defaultScrollMode,
@@ -67,6 +68,14 @@ const localizedTextSchema = z.union([
 ]);
 
 const siteMenuItemTextSchema = localizedTextSchema;
+const iconifyIconIdSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine(
+    (value) => normalizeResumeIconifyIconName(value) !== null,
+    "Expected a full Iconify icon ID such as lucide:newspaper or simple-icons:github",
+  );
 
 export interface SiteMenuLinkConfig {
   label: string | Record<string, string>;
@@ -82,7 +91,7 @@ const siteMenuLinkSchema: z.ZodType<SiteMenuLinkConfig> = z.lazy(() =>
     .object({
       label: siteMenuItemTextSchema,
       href: siteMenuItemTextSchema.optional(),
-      icon: z.string().trim().min(1).optional(),
+      icon: iconifyIconIdSchema.optional(),
       collapse: z.enum(siteMenuCollapseValues).optional(),
       prefetch: z.boolean().optional(),
       children: z.array(siteMenuLinkSchema).default([]),
@@ -148,7 +157,7 @@ const homeHeroActionSchema = z
     active: z.boolean().default(true),
     label: localizedTextSchema,
     href: localizedTextSchema,
-    icon: z.string().trim().min(1).optional(),
+    icon: iconifyIconIdSchema.optional(),
     variant: z.enum(homeActionVariants).default("secondary"),
     arrow: z.boolean().default(true),
   })

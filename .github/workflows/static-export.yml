@@ -21,6 +21,7 @@ jobs:
     env:
       NEXT_PUBLIC_SITE_URL: https://cloudnative.love
       NEXT_TELEMETRY_DISABLED: "1"
+      PHONE: "+86 100 0000 0000"
 
     steps:
       - name: Checkout
@@ -40,6 +41,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Set up Chrome
+        uses: browser-actions/setup-chrome@v1
 
       - name: Lint
         run: pnpm lint

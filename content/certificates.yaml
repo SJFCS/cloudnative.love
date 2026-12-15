@@ -1,0 +1,62 @@
+encrypted:
+  id: resume
+
+profile:
+  name: 示例用户
+  latin: Demo User
+  role: DevOps Engineer
+  intro: |
+    面向演示的云原生运维与平台工程模板，内容均为虚构示例。
+    A demo resume template for Cloud Native, Linux, networking, and platform engineering.
+  avatar: images/avatar.png
+  avatarAlt: 示例用户的头像
+  focus:
+    - Cloud Native
+    - Linux
+    - Networking
+    - Platform Engineering
+    - Observability
+  links:
+    - icon: lucide:mail
+      label: demo@example.com
+      href: mailto:demo@example.com
+    - icon: simple-icons:github
+      label: github.com/example
+      href: https://github.com/example
+    - icon: lucide:globe
+      label: example.com
+      href: https://example.com
+
+# 简历正文与经历章节在独立的 content/resume.yaml 中维护。
+# 本文件只保留证书墙所需的个人资料、证书列表与页脚。
+
+certificates:
+  - title: 示例证书 01
+    subtitle: 演示证书占位
+    image: images/cert-placeholder.jpg
+  - title: 示例证书 02
+    subtitle: 演示证书占位
+    image: images/cert-placeholder.jpg
+  - title: 示例证书 03
+    subtitle: 演示证书占位
+    image: images/cert-placeholder.jpg
+  - title: 示例证书 04
+    subtitle: 演示证书占位
+    image: images/cert-placeholder.jpg
+  - title: 示例证书 05
+    subtitle: 演示证书占位
+    image: images/cert-placeholder.jpg
+  - title: 示例证书 06
+    subtitle: 演示证书占位
+    image: images/cert-placeholder.jpg
+  - title: 示例证书 07
+    subtitle: 演示证书占位
+    image: images/cert-placeholder.jpg
+  - title: 示例证书 08
+    subtitle: 演示证书占位
+    image: images/cert-placeholder.jpg
+
+footer:
+  label: Let's Chat.
+  email: demo@example.com
+  note: 感谢阅读。这是一份演示模板，欢迎替换为你的真实经历。

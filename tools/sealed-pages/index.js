@@ -1,6 +1,11 @@
 export {
   DEFAULT_KEYRING_FILE,
   prepareSealedContent,
+  RESUME_ARTIFACT_FILE,
+  RESUME_CERTIFICATES_SOURCE_FILE,
+  RESUME_IMAGES_DIR,
+  RESUME_ROUTE,
+  RESUME_SOURCE_FILE,
   SEALED_MANIFEST_FILE,
   SEALED_PUBLIC_DIR,
   STAGED_BLOG_DIR,
@@ -24,3 +29,10 @@ export {
   loadKeyring,
   validateSelfContainedHtml,
 } from "./node.js";
+export {
+  clearResumePdfArtifacts,
+  generateResumePdfs,
+  publishResumePdfArtifacts,
+  sealResumePdfBuffers,
+  startStaticServer,
+} from "./pdf.js";

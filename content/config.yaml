@@ -112,21 +112,21 @@ home:
       zh: 记录云原生相关的学习笔记和实践，包括文档整理、排错过程和工具链使用心得。
       en: Cloud native notes that are practical, reproducible, and written to be understood. Explore the docs, field notes, and open-source workbench.
     # Array order is the display order. Set active: false to hide an action.
-    # Icons: book-open-text | newspaper | github | rss | terminal | code | link | home.
+    # Icons: full Iconify IDs such as lucide:book-open-text or simple-icons:github.
     # Variants: primary | secondary | github.
     actions:
       - label: { zh: 阅读文档, en: Read the docs }
         href: { zh: /docs, en: /en/docs }
-        icon: book-open-text
+        icon: lucide:book-open-text
         variant: primary
       - label: { zh: 浏览博客, en: Browse the blog }
         href: { zh: /blog, en: /en/blog }
-        icon: newspaper
+        icon: lucide:newspaper
         variant: secondary
         arrow: false
       - label: GitHub
         href: https://github.com/SJFCS/cloudnative.love
-        icon: github
+        icon: simple-icons:github
         variant: github
     tags:
       - { zh: Open source, en: Open source }

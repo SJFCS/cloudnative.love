@@ -3,6 +3,24 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { mkdir, readdir, readFile, readlink, rm, symlink, writeFile } from "node:fs/promises";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { parse as parseYaml } from "yaml";
+import {
+  detectImageMime,
+  imageMimeForExtension,
+  MAX_IMAGE_BYTES,
+  MAX_TOTAL_IMAGE_BYTES,
+} from "../../lib/image-signature.mjs";
+import {
+  RESUME_ICON_CACHE_RELATIVE,
+  resolveResumeIconifyAssets,
+} from "../../lib/resume-iconify.mjs";
+import { isResumeIconifyIconName, MAX_RESUME_ICONIFY_ICONS } from "../../lib/resume-icons.mjs";
+import {
+  collectResumeIconReferences,
+  mapResumeImages,
+  parseResumeData,
+  RESUME_PAYLOAD_VERSION,
+} from "../../lib/resume-model.mjs";
+import { parseResumeNextYaml, parseResumeYaml } from "../../lib/resume-source.mjs";
 import { assertPageId, encryptPageBytes, parseEnvelope } from "./format.js";
 import { convertMarkdownDocument } from "./markdown.js";
 import { createOrUpdateKey, loadKeyring } from "./node.js";
@@ -13,12 +31,15 @@ export const STAGED_BLOG_DIR = ".sealed/content/blog";
 export const SEALED_PUBLIC_DIR = "public/sealed-content";
 export const SEALED_MANIFEST_FILE = ".sealed/manifest.json";
 export const DEFAULT_KEYRING_FILE = ".sealed/keys.json";
+export const RESUME_SOURCE_FILE = "content/resume.yaml";
+export const RESUME_CERTIFICATES_SOURCE_FILE = "content/certificates.yaml";
+export const RESUME_IMAGES_DIR = "content/resume/images";
+export const RESUME_ROUTE = "/resume/";
+export const RESUME_ARTIFACT_FILE = ".sealed/resume-artifact.json";
 
 const SUPPORTED_LANGUAGES = ["zh", "en"];
 const DEFAULT_LANGUAGE = "zh";
 const PAGE_EXTENSIONS = new Set([".md", ".mdx"]);
-const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
-const MAX_TOTAL_IMAGE_BYTES = 24 * 1024 * 1024;
 const MAX_PAYLOAD_BYTES = 120 * 1024 * 1024;
 const ROOT_REFERENCE_SKIP = new Set(["app", "cache", "content", "node_modules", "out"]);
 const CONTENT_REFERENCE_SKIP = new Set(["blog", "docs"]);
@@ -59,12 +80,18 @@ export async function prepareSealedContent(options = {}) {
     );
   }
 
+  const resumeSource = await readResumeSource(projectRoot, {
+    strictEnv: options.strictResumeEnv ?? !autoGenerateKeys,
+  });
   const pageEntries = entries.filter((entry) => entry.kind === "page");
   const entriesByPath = new Map(pageEntries.map((entry) => [entry.sourcePath, entry]));
   const encryptedEntries = pageEntries.filter((entry) => entry.frontmatter.encrypted !== undefined);
 
   const keys = await resolveKeys({
-    encryptedEntries,
+    keyIds: [
+      ...encryptedEntries.map((entry) => entry.frontmatter.encrypted.id),
+      ...(resumeSource ? [resumeSource.keyId] : []),
+    ],
     keyringPath,
     autoGenerateKeys,
   });
@@ -143,6 +170,72 @@ export async function prepareSealedContent(options = {}) {
     });
   }
 
+  let resumeArtifact;
+  if (resumeSource) {
+    const key = keys.get(resumeSource.keyId);
+    if (!key) throw new Error(`No key found for encrypted document "${resumeSource.keyId}".`);
+
+    const artifactId = deriveArtifactId(resumeSource.keyId, "resume", resumeSource.sourceRelative);
+    const imageContext = {
+      projectRoot,
+      publicRoot: resolve(projectRoot, "public"),
+      cache: new Map(),
+      totalBytes: 0,
+    };
+    const resolvedData = mapResumeImages(resumeSource.data, (imagePath) =>
+      readResumeImageAsDataUrl(imagePath, { projectRoot, context: imageContext }),
+    );
+    const validatedData = parseResumeData(resolvedData, { imageMode: "dataUrl" });
+    const iconReferences =
+      collectResumeIconReferences(validatedData).filter(isResumeIconifyIconName);
+    if (iconReferences.length > MAX_RESUME_ICONIFY_ICONS) {
+      throw new Error(`Resume references more than ${MAX_RESUME_ICONIFY_ICONS} Iconify icons.`);
+    }
+    const iconAssets =
+      iconReferences.length > 0
+        ? await resolveResumeIconifyAssets(iconReferences, {
+            cachePath:
+              options.iconCachePath === undefined
+                ? resolve(projectRoot, RESUME_ICON_CACHE_RELATIVE)
+                : options.iconCachePath,
+            fetch: options.fetch,
+            signal: options.signal,
+          })
+        : {};
+    const plaintext = new TextEncoder().encode(
+      JSON.stringify({
+        version: RESUME_PAYLOAD_VERSION,
+        data: validatedData,
+        ...(Object.keys(iconAssets).length > 0 ? { icons: iconAssets } : {}),
+      }),
+    );
+    if (plaintext.byteLength > MAX_PAYLOAD_BYTES) {
+      throw new Error(
+        `Encrypted document "${RESUME_CERTIFICATES_SOURCE_FILE}" exceeds the ${MAX_PAYLOAD_BYTES} byte payload limit.`,
+      );
+    }
+
+    const envelope = await encryptPageBytes(plaintext, key, { pageId: artifactId });
+    const parsed = parseEnvelope(envelope, { pageId: artifactId });
+    const ciphertextHash = sha256(envelope);
+    const ciphertextRelativePath = `sealed-content/v1/${artifactId}/${ciphertextHash}.bin`;
+    const ciphertextUrl = `/${ciphertextRelativePath}`;
+
+    publicFiles.set(resolve(projectRoot, "public", ciphertextRelativePath), envelope);
+    resumeArtifact = {
+      collection: "resume",
+      source: resumeSource.sourceRelative,
+      route: RESUME_ROUTE,
+      locale: "zh",
+      keyId: resumeSource.keyId,
+      artifactId,
+      buildId: parsed.header.buildId,
+      ciphertextUrl,
+      ciphertextHash,
+    };
+    manifestPages.push(resumeArtifact);
+  }
+
   const stagingRoot = resolve(projectRoot, STAGED_CONTENT_DIR);
   const publicRoot = resolve(projectRoot, SEALED_PUBLIC_DIR);
 
@@ -159,6 +252,16 @@ export async function prepareSealedContent(options = {}) {
   };
   await writeIfChanged(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
+  const resumeArtifactPath = resolve(projectRoot, RESUME_ARTIFACT_FILE);
+  if (resumeArtifact) {
+    await writeIfChanged(
+      resumeArtifactPath,
+      `${JSON.stringify({ version: 1, ...resumeArtifact }, null, 2)}\n`,
+    );
+  } else {
+    await rm(resumeArtifactPath, { force: true });
+  }
+
   return {
     keyringPath,
     manifestPath,
@@ -168,21 +271,15 @@ export async function prepareSealedContent(options = {}) {
   };
 }
 
-async function resolveKeys({ encryptedEntries, keyringPath, autoGenerateKeys }) {
-  if (encryptedEntries.length === 0) return new Map();
+async function resolveKeys({ keyIds, keyringPath, autoGenerateKeys }) {
+  if (keyIds.length === 0) return new Map();
 
   let keys = new Map();
   if (existsSync(keyringPath)) {
     keys = await loadKeyring(keyringPath);
   }
 
-  const missing = [
-    ...new Set(
-      encryptedEntries
-        .map((entry) => entry.frontmatter.encrypted.id)
-        .filter((keyId) => !keys.has(keyId)),
-    ),
-  ];
+  const missing = [...new Set(keyIds.filter((keyId) => !keys.has(keyId)))];
 
   if (missing.length > 0 && autoGenerateKeys) {
     for (const keyId of missing) {
@@ -199,6 +296,41 @@ async function resolveKeys({ encryptedEntries, keyringPath, autoGenerateKeys }) 
   }
 
   return keys;
+}
+
+async function readResumeSource(projectRoot, options = {}) {
+  const certificatesPath = resolve(projectRoot, RESUME_CERTIFICATES_SOURCE_FILE);
+  if (!existsSync(certificatesPath)) return null;
+
+  const certificatesBytes = await readFile(certificatesPath);
+  let certificatesText;
+  try {
+    certificatesText = new TextDecoder("utf-8", { fatal: true }).decode(certificatesBytes);
+  } catch {
+    throw new Error(`${RESUME_CERTIFICATES_SOURCE_FILE} must be valid UTF-8.`);
+  }
+  const parsed = parseResumeYaml(certificatesText, RESUME_CERTIFICATES_SOURCE_FILE);
+  const resumePath = resolve(projectRoot, RESUME_SOURCE_FILE);
+  let next;
+  if (existsSync(resumePath)) {
+    const nextBytes = await readFile(resumePath);
+    let nextText;
+    try {
+      nextText = new TextDecoder("utf-8", { fatal: true }).decode(nextBytes);
+    } catch {
+      throw new Error(`${RESUME_SOURCE_FILE} must be valid UTF-8.`);
+    }
+    next = parseResumeNextYaml(nextText, RESUME_SOURCE_FILE, {
+      env: process.env,
+      strictEnv: options.strictEnv === true,
+    });
+  }
+  return {
+    sourcePath: certificatesPath,
+    sourceRelative: RESUME_CERTIFICATES_SOURCE_FILE,
+    keyId: parsed.encrypted.id,
+    data: next ? { ...parsed.data, next } : parsed.data,
+  };
 }
 
 async function scanCollection({ projectRoot, collection, languages, defaultLanguage }) {
@@ -517,10 +649,25 @@ function readImageAsDataUrl(rawUrl, entry, context) {
     throw new Error("image path is outside the project");
   }
 
+  return readLocalImageFileAsDataUrl(imagePath, context);
+}
+
+function readResumeImageAsDataUrl(relativePath, { projectRoot, context }) {
+  const imageRoot = resolve(projectRoot, RESUME_IMAGES_DIR);
+  const imagePath = resolve(projectRoot, "content/resume", relativePath);
+  if (imagePath === imageRoot || !isInside(imageRoot, imagePath)) {
+    throw new Error(`Resume image "${relativePath}" must be inside ${RESUME_IMAGES_DIR}.`);
+  }
+  return readLocalImageFileAsDataUrl(imagePath, context, {
+    label: `Resume image "${relativePath}"`,
+  });
+}
+
+function readLocalImageFileAsDataUrl(imagePath, context, { label = "image" } = {}) {
   const cached = context.cache.get(imagePath);
   if (cached) return cached;
 
-  const declaredMime = imageMime(imagePath);
+  const declaredMime = imageMimeForExtension(imagePath);
   if (!declaredMime) {
     throw new Error("only PNG, JPEG, GIF, WebP, and AVIF images can be embedded");
   }
@@ -540,62 +687,13 @@ function readImageAsDataUrl(rawUrl, entry, context) {
   const bytes = readFileSync(imagePath);
   const mime = detectImageMime(bytes);
   if (!mime || mime !== declaredMime) {
-    throw new Error("image signature does not match its file extension");
+    throw new Error(`${label} signature does not match its file extension`);
   }
 
   context.totalBytes += bytes.byteLength;
   const dataUrl = `data:${mime};base64,${bytes.toString("base64")}`;
   context.cache.set(imagePath, dataUrl);
   return dataUrl;
-}
-
-function imageMime(path) {
-  switch (extname(path).toLowerCase()) {
-    case ".png":
-      return "image/png";
-    case ".jpg":
-    case ".jpeg":
-      return "image/jpeg";
-    case ".gif":
-      return "image/gif";
-    case ".webp":
-      return "image/webp";
-    case ".avif":
-      return "image/avif";
-    default:
-      return undefined;
-  }
-}
-
-function detectImageMime(bytes) {
-  if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))) {
-    return "image/png";
-  }
-  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
-    return "image/jpeg";
-  }
-  if (
-    bytes.length >= 6 &&
-    (bytes.subarray(0, 6).toString("ascii") === "GIF87a" ||
-      bytes.subarray(0, 6).toString("ascii") === "GIF89a")
-  ) {
-    return "image/gif";
-  }
-  if (
-    bytes.length >= 12 &&
-    bytes.subarray(0, 4).toString("ascii") === "RIFF" &&
-    bytes.subarray(8, 12).toString("ascii") === "WEBP"
-  ) {
-    return "image/webp";
-  }
-  if (
-    bytes.length >= 12 &&
-    bytes.subarray(4, 8).toString("ascii") === "ftyp" &&
-    ["avif", "avis"].includes(bytes.subarray(8, 12).toString("ascii"))
-  ) {
-    return "image/avif";
-  }
-  return undefined;
 }
 
 async function collectFiles(directory) {

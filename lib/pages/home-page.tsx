@@ -1,7 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
-import { HomeActionIcon } from "@/components/home-action-icon";
 import { SitePage } from "@/components/site-page";
 import { TerminalPlayer } from "@/components/terminal-player";
 import { getBlogAuthorRegistry } from "@/lib/authors-config";
@@ -9,6 +8,7 @@ import { compareChronological, getPosts } from "@/lib/blog";
 import { type ContentConfig, getContentConfig } from "@/lib/content-config";
 import { getHomeMetaCopy } from "@/lib/home-meta";
 import { i18n } from "@/lib/i18n";
+import { resolveIconifyIcon } from "@/lib/iconify";
 import { resolveLocalizedText } from "@/lib/localized-text";
 import { createPageMetadata } from "@/lib/seo";
 import { getHomeImageUrl } from "@/lib/shared";
@@ -203,21 +203,21 @@ export function HomePageView({ lang }: { lang: string }) {
     {
       label: copy.primaryLink,
       href: docsHref,
-      icon: "book-open-text",
+      icon: "lucide:book-open-text",
       variant: "primary" as const,
       arrow: true,
     },
     {
       label: copy.secondaryLink,
       href: blogHref,
-      icon: "newspaper",
+      icon: "lucide:newspaper",
       variant: "secondary" as const,
       arrow: false,
     },
     {
       label: copy.githubLink,
       href: site.github.url,
-      icon: "github",
+      icon: "simple-icons:github",
       variant: "github" as const,
       arrow: true,
     },
@@ -270,7 +270,7 @@ export function HomePageView({ lang }: { lang: string }) {
                   const className = `home-button home-button--${action.variant}`;
                   const content = (
                     <>
-                      <HomeActionIcon name={action.icon} />
+                      {resolveIconifyIcon(action.icon, "size-4 shrink-0")}
                       <span>{action.label}</span>
                       {action.arrow && <ArrowUpRight aria-hidden="true" className="size-4" />}
                     </>

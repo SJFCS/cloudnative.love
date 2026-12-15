@@ -13,6 +13,10 @@ sidebar_position
 asciicast
 Giscus
 Turbopack
+px
+Kaiti
+Heiti
+watcher
 
 # Geometry and graphics terminology.
 (?i)voronoi

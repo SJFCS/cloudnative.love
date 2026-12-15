@@ -119,6 +119,8 @@ terraform.rc
 .source
 /.sealed/
 /public/sealed-content/
+/public/sealed-resume-pdf/
+/public/resume-pdf-artifact.json
 
 # test & build
 /coverage

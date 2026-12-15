@@ -92,6 +92,11 @@ pnpm start
 `pnpm build` writes the site to `out/`. `pnpm start` (or `pnpm preview`) serves that
 directory locally at <http://localhost:4173>.
 
+Use `pnpm sealed:list` to print `#key=` share URLs for the current environment, or
+`pnpm sealed:list --current` to inspect the existing `out/` export. Add `--ciphertext` to include
+the `.bin` ciphertext and PDF addresses. Use `pnpm dev:sealed-list` for local development keys and
+`http://localhost:3000` share URLs. Keyed output is sensitive; do not paste it into public logs.
+
 ### Environment
 
 | Variable               | Default              | Purpose                                                                            |

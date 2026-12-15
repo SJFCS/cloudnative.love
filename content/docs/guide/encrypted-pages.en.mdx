@@ -157,5 +157,6 @@ A key only prevents people without the share link from reading the published fil
 has unlocked it can still copy or save the plaintext. Rotating a key invalidates old links but
 cannot revoke plaintext that was already cached.
 
-The older standalone `/sealed/` self-contained HTML reader remains available for pages compiled
-outside this framework. See `tools/sealed-pages/README.md` for its configuration.
+The older standalone `/sealed/` self-contained HTML reader is no longer published by the default
+`pnpm build`. It can still be built separately with the CLI for pages compiled outside this
+framework; see `tools/sealed-pages/README.md` for its configuration.

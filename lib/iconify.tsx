@@ -16,10 +16,10 @@ const iconFallback = (
   />
 );
 
-export function resolveIconifyIcon(name: string | undefined) {
+export function resolveIconifyIcon(name: string | undefined, className?: string) {
   if (!name) return;
 
-  return <IconifyIcon name={name.trim().toLowerCase()} />;
+  return <IconifyIcon name={name.trim().toLowerCase()} className={className} />;
 }
 
 export function loadIconifySvg(name: string | undefined) {
@@ -29,14 +29,19 @@ export function loadIconifySvg(name: string | undefined) {
   return loadIconSvg(normalized);
 }
 
-async function IconifyIcon({ name }: { name: string }) {
+async function IconifyIcon({ name, className }: { name: string; className?: string }) {
   const icon = await loadIconifySvg(name);
-  if (!icon) return iconFallback;
+  if (!icon) {
+    if (!className) return iconFallback;
+    return (
+      <svg aria-hidden="true" className={className} height="1em" viewBox="0 0 1 1" width="1em" />
+    );
+  }
 
   return (
     <svg
       aria-hidden="true"
-      className={`iconify iconify--${icon.prefix}`}
+      className={["iconify", `iconify--${icon.prefix}`, className].filter(Boolean).join(" ")}
       height="1em"
       role="img"
       viewBox={icon.viewBox}

@@ -3,6 +3,9 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { extname, join, relative, resolve } from "node:path";
 import { parse } from "yaml";
+import { parseResumeNextYaml, parseResumeYaml } from "../lib/resume-source.mjs";
+import { parseEnvelope } from "../tools/sealed-pages/format.js";
+import { RESUME_PDF_KINDS } from "../tools/sealed-pages/pdf.js";
 
 const outDir = resolve(process.env.STATIC_OUT_DIR ?? "out");
 const contentConfig = parse(await readFile(join(process.cwd(), "content/config.yaml"), "utf8"));
@@ -123,49 +126,83 @@ for (const path of [
   "icon.svg",
   "og/home/image.png",
   "en/og/home/image.png",
-  "sealed/index.html",
-  "sealed/catalog.json",
 ]) {
   check(existsSync(join(outDir, path)), `missing required file: ${path}`);
 }
 
-const sealedCatalog = JSON.parse(await read("sealed/catalog.json"));
-check(sealedCatalog.version === 1, "sealed/catalog.json must use catalog version 1");
-check(Array.isArray(sealedCatalog.pages), "sealed/catalog.json pages must be an array");
-for (const page of sealedCatalog.pages ?? []) {
-  check(
-    typeof page.pageId === "string" &&
-      typeof page.title === "string" &&
-      typeof page.readerUrl === "string",
-    "every sealed catalog entry must include public identity and a reader URL",
-  );
-  check(
-    page.readerUrl === `/sealed/${page.pageId}/` &&
-      existsSync(join(outDir, "sealed", page.pageId, "index.html")),
-    `sealed reader is missing for ${page.pageId}`,
-  );
-  check(
-    !("envelopeUrl" in page) && !("ciphertext" in page),
-    `sealed catalog entry exposes implementation storage details for ${page.pageId}`,
-  );
-}
-
 const sealedContentManifestPath = join(process.cwd(), ".sealed", "manifest.json");
+const resumePrivacyMarkers = [];
+let hasResume = false;
 if (existsSync(sealedContentManifestPath)) {
   const sealedContentManifest = JSON.parse(await readFile(sealedContentManifestPath, "utf8"));
+  const resumeCertificatesPath = join(process.cwd(), "content", "certificates.yaml");
+  if (existsSync(resumeCertificatesPath)) {
+    const parsedResume = parseResumeYaml(await readFile(resumeCertificatesPath, "utf8"));
+    hasResume = true;
+    resumePrivacyMarkers.push(
+      parsedResume.data.profile.name,
+      parsedResume.data.profile.latin,
+      parsedResume.data.footer.email,
+      "images/",
+    );
+    const resumeBodyPath = join(process.cwd(), "content", "resume.yaml");
+    if (existsSync(resumeBodyPath)) {
+      const parsedNext = parseResumeNextYaml(
+        await readFile(resumeBodyPath, "utf8"),
+        "content/resume.yaml",
+        { env: process.env },
+      );
+      resumePrivacyMarkers.push(parsedNext.metadata.name, parsedNext.metadata.email);
+      if (parsedNext.metadata.phone && !parsedNext.metadata.phone.includes("${")) {
+        resumePrivacyMarkers.push(parsedNext.metadata.phone);
+      }
+      resumePrivacyMarkers.push("images/");
+    }
+  }
+
   for (const page of sealedContentManifest.pages ?? []) {
     const pageFile = localFile(page.route);
     check(existsSync(pageFile), `missing encrypted page HTML for ${page.route}`);
     if (existsSync(pageFile)) {
       const html = await readFile(pageFile, "utf8");
-      check(
-        html.includes('data-sealed-document=""'),
-        `encrypted page does not render the unlock component: ${page.route}`,
-      );
-      check(
-        html.includes('data-encrypted-document-chrome=""'),
-        `encrypted page is missing its lock/decrypt chrome: ${page.route}`,
-      );
+      if (page.collection === "resume") {
+        check(page.route === "/resume/", `resume route must be /resume/: ${page.route}`);
+        check(
+          html.includes('data-sealed-resume=""'),
+          `encrypted resume does not render its sealed UI: ${page.route}`,
+        );
+        check(
+          html.includes('data-resume-locked=""'),
+          `encrypted resume does not render its locked state: ${page.route}`,
+        );
+        check(
+          !html.includes('data-resume-bento=""'),
+          `encrypted resume leaks the certificate wall before unlock: ${page.route}`,
+        );
+        check(
+          !html.includes("data:image/"),
+          `encrypted resume embeds decrypted image data before unlock: ${page.route}`,
+        );
+        for (const marker of resumePrivacyMarkers.filter(Boolean)) {
+          check(
+            !html.includes(marker),
+            `encrypted resume leaks private marker "${marker}" before unlock: ${page.route}`,
+          );
+        }
+        check(
+          html.includes('<meta name="robots" content="noindex, nofollow"'),
+          `encrypted resume must be noindex, nofollow: ${page.route}`,
+        );
+      } else {
+        check(
+          html.includes('data-sealed-document=""'),
+          `encrypted page does not render the unlock component: ${page.route}`,
+        );
+        check(
+          html.includes('data-encrypted-document-chrome=""'),
+          `encrypted page is missing its lock/decrypt chrome: ${page.route}`,
+        );
+      }
       check(
         html.includes(page.ciphertextUrl),
         `encrypted page does not reference its ciphertext: ${page.route}`,
@@ -184,7 +221,145 @@ if (existsSync(sealedContentManifestPath)) {
       );
     }
   }
+
+  if (hasResume) {
+    check(
+      (sealedContentManifest.pages ?? []).some(
+        (page) => page.collection === "resume" && page.route === "/resume/",
+      ),
+      "content/certificates.yaml must produce a /resume/ manifest entry",
+    );
+  }
 }
+
+const resumePdfMetadataPath = join(process.cwd(), ".sealed", "resume-pdf-artifact.json");
+const outResumePdfMetadataPath = join(outDir, "resume-pdf-artifact.json");
+check(
+  existsSync(resumePdfMetadataPath),
+  "missing .sealed/resume-pdf-artifact.json; resume PDFs were not generated",
+);
+check(existsSync(outResumePdfMetadataPath), "missing out/resume-pdf-artifact.json");
+if (existsSync(resumePdfMetadataPath) && existsSync(outResumePdfMetadataPath)) {
+  const sealedPdfText = await readFile(resumePdfMetadataPath, "utf8");
+  const publishedPdfText = await readFile(outResumePdfMetadataPath, "utf8");
+  check(
+    sealedPdfText === publishedPdfText,
+    "out/resume-pdf-artifact.json must match .sealed/resume-pdf-artifact.json",
+  );
+
+  let pdfArtifact;
+  try {
+    pdfArtifact = JSON.parse(publishedPdfText);
+  } catch {
+    pdfArtifact = null;
+  }
+  check(pdfArtifact?.version === 1, "resume-pdf-artifact.json must use version 1");
+  check(
+    typeof pdfArtifact?.resumeArtifactId === "string" &&
+      typeof pdfArtifact?.resumeBuildId === "string" &&
+      Array.isArray(pdfArtifact?.documents),
+    "resume-pdf-artifact.json must reference the resume artifact and list documents",
+  );
+
+  const resumeArtifactPath = join(process.cwd(), ".sealed", "resume-artifact.json");
+  if (existsSync(resumeArtifactPath) && pdfArtifact) {
+    const resumeArtifact = JSON.parse(await readFile(resumeArtifactPath, "utf8"));
+    check(
+      pdfArtifact.resumeArtifactId === resumeArtifact.artifactId &&
+        pdfArtifact.resumeBuildId === resumeArtifact.buildId,
+      "resume-pdf-artifact.json is out of sync with .sealed/resume-artifact.json",
+    );
+  }
+
+  const expectedKinds = new Set(RESUME_PDF_KINDS);
+  const expectedCiphertexts = new Set();
+  for (const document of pdfArtifact?.documents ?? []) {
+    check(
+      expectedKinds.delete(document?.kind),
+      `unexpected duplicate resume PDF kind: ${document?.kind}`,
+    );
+    check(
+      document?.contentType === "application/pdf" &&
+        Number.isInteger(document?.bytes) &&
+        document.bytes > 0,
+      `resume PDF metadata is invalid for ${document?.kind}`,
+    );
+    check(
+      typeof document?.artifactId === "string" &&
+        document.artifactId.startsWith("resume-pdf-") &&
+        typeof document?.buildId === "string" &&
+        typeof document?.ciphertextHash === "string" &&
+        /^[a-f0-9]{64}$/.test(document.ciphertextHash) &&
+        typeof document?.ciphertextUrl === "string" &&
+        document.ciphertextUrl.startsWith(`/sealed-resume-pdf/v1/${document.artifactId}/`) &&
+        !document.ciphertextUrl.includes(".."),
+      `resume PDF ciphertext reference is invalid for ${document?.kind}`,
+    );
+
+    for (const marker of resumePrivacyMarkers.filter(Boolean)) {
+      check(
+        !publishedPdfText.includes(marker),
+        `resume PDF metadata leaks private marker "${marker}"`,
+      );
+    }
+
+    if (typeof document?.ciphertextUrl !== "string") continue;
+    const ciphertextFile = join(outDir, document.ciphertextUrl.replace(/^\/+/, ""));
+    const relativeCiphertext = relative(outDir, ciphertextFile).replaceAll("\\", "/");
+    expectedCiphertexts.add(relativeCiphertext);
+    check(
+      existsSync(ciphertextFile),
+      `missing encrypted resume PDF ciphertext: ${document.ciphertextUrl}`,
+    );
+    if (!existsSync(ciphertextFile)) continue;
+    const bytes = await readFile(ciphertextFile);
+    const hash = createHash("sha256").update(bytes).digest("hex");
+    check(
+      hash === document.ciphertextHash,
+      `encrypted resume PDF hash mismatch: ${document.ciphertextUrl}`,
+    );
+    try {
+      parseEnvelope(new Uint8Array(bytes), {
+        pageId: document.artifactId,
+        buildId: document.buildId,
+      });
+    } catch (error) {
+      check(
+        false,
+        `encrypted resume PDF envelope is invalid (${document.kind}): ${
+          error instanceof Error ? error.message : "unknown error"
+        }`,
+      );
+    }
+  }
+  check(expectedKinds.size === 0, `missing resume PDF documents: ${[...expectedKinds].join(", ")}`);
+
+  const publishedPdfDirectory = join(outDir, "sealed-resume-pdf");
+  const publishedPdfFiles = existsSync(publishedPdfDirectory)
+    ? (await collectFiles(publishedPdfDirectory)).map((path) =>
+        relative(outDir, path).replaceAll("\\", "/"),
+      )
+    : [];
+  check(
+    publishedPdfFiles.every((path) => path.endsWith(".bin")),
+    "encrypted resume PDF output must only contain .bin envelopes",
+  );
+  check(
+    publishedPdfFiles.length === expectedCiphertexts.size &&
+      publishedPdfFiles.every((path) => expectedCiphertexts.has(path)),
+    "encrypted resume PDF output contains stale or unreferenced files",
+  );
+}
+
+const publishedPdfFiles = (await collectFiles(outDir)).filter(
+  (path) => extname(path).toLowerCase() === ".pdf",
+);
+check(
+  publishedPdfFiles.length === 0,
+  `static output must not publish plaintext PDF files: ${publishedPdfFiles
+    .map((path) => relative(outDir, path))
+    .join(", ")}`,
+);
 
 for (const [page, imagePath] of [
   ["index.html", "/og/home/image.png"],
@@ -204,6 +379,15 @@ for (const [page, imagePath] of [
 check(!existsSync(join(outDir, "zh")), "legacy output directory out/zh must not exist");
 check(!existsSync(join(outDir, "api/dev-config")), "development API must not exist in out/");
 check(!existsSync(join(outDir, "api/dev-giscus")), "development API must not exist in out/");
+check(!existsSync(join(outDir, "api/dev-resume")), "development resume API must not exist in out/");
+check(
+  !existsSync(join(outDir, "resume", "edit")),
+  "development resume editor must not exist in out/",
+);
+check(
+  !existsSync(join(outDir, "resume", "images")),
+  "plaintext resume source images must not exist in out/",
+);
 const legacyMarkdownOutputs = (
   await Promise.all(
     ["docs", "blog"].map(async (directory) => {
@@ -227,6 +411,10 @@ const uniqueSitemapUrls = new Set(sitemapUrls);
 
 check(sitemapUrls.length > 0, "sitemap.xml must contain at least one URL");
 check(sitemapUrls.length === uniqueSitemapUrls.size, "sitemap.xml must not contain duplicate URLs");
+check(
+  !sitemapUrls.some((value) => new URL(value).pathname.startsWith("/resume/")),
+  "sitemap.xml must not include the encrypted resume",
+);
 
 for (const value of sitemapUrls) {
   const url = new URL(value);
@@ -293,11 +481,13 @@ if (expectsNoIndex) {
     "robots.txt must reference sitemap.xml",
   );
   check(robots.includes("Disallow: /api/"), "robots.txt must disallow the search API");
+  check(robots.includes("Disallow: /resume/"), "robots.txt must disallow the encrypted resume");
 }
 
 const llms = await read("llms.txt");
 check(llms.includes("](/llms.mdx/blog/"), "llms.txt must include Chinese blog pages");
 check(llms.includes("](/llms.mdx/en/blog/"), "llms.txt must include English blog pages");
+check(!llms.includes("/resume/"), "llms.txt must not include the encrypted resume");
 
 const rss = await read("blog/rss.xml");
 const atom = await read("blog/atom.xml");
