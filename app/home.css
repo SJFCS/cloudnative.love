@@ -349,16 +349,103 @@
   white-space: nowrap;
 }
 
+.home-terminal-card {
+  --home-terminal-pointer-x: 50%;
+  --home-terminal-pointer-y: 50%;
+  --home-terminal-tilt-x: 0deg;
+  --home-terminal-tilt-y: 0deg;
+  --home-terminal-lift: 0px;
+  --home-terminal-scale: 1;
+  --home-terminal-shadow-x: 0px;
+  --home-terminal-shadow-y: 0px;
+  --home-terminal-shadow: color-mix(in oklab, #000 10%, transparent);
+  --home-terminal-shadow-hover: color-mix(in oklab, #000 15%, transparent);
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  perspective: 1200px;
+  perspective-origin: 50% 50%;
+}
+
+.dark .home-terminal-card {
+  --home-terminal-shadow: rgba(0, 0, 0, 0.34);
+  --home-terminal-shadow-hover: rgba(0, 0, 0, 0.42);
+}
+
+.home-terminal-rotator {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transform: translate3d(0, var(--home-terminal-lift), 0) rotateX(var(--home-terminal-tilt-x))
+    rotateY(var(--home-terminal-tilt-y)) scale(var(--home-terminal-scale));
+  transform-origin: 50% 50%;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.home-terminal-card:hover,
+.home-terminal-card:has(:focus-visible) {
+  --home-terminal-lift: -3px;
+  --home-terminal-scale: 1.012;
+}
+
+.home-terminal-card[data-pointer-active="true"] .home-terminal-rotator {
+  transition: transform 140ms cubic-bezier(0.2, 0.72, 0.25, 1);
+}
+
 .home-terminal-player {
   width: 100%;
   height: calc(57.77cqw + 32.85px);
   margin: 0;
-  border-color: rgba(148, 184, 236, 0.18);
-  border-radius: var(--radius-2xl, 1rem);
+  border-color: var(--home-line);
+  border-radius: 8px;
   box-shadow:
-    0 30px 70px rgba(2, 8, 20, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    var(--home-terminal-shadow-x) calc(10px + var(--home-terminal-shadow-y)) 28px
+    var(--home-terminal-shadow),
+    var(--home-terminal-shadow-x) calc(3px + var(--home-terminal-shadow-y)) 8px
+    color-mix(in oklab, #000 5%, transparent);
+  transition:
+    border-color 220ms ease,
+    box-shadow 280ms ease;
   animation: home-terminal-float 9s 1.1s ease-in-out infinite;
+}
+
+.home-terminal-card:hover .home-terminal-player,
+.home-terminal-card:has(:focus-visible) .home-terminal-player {
+  border-color: color-mix(in oklab, var(--color-fd-foreground) 16%, var(--home-line));
+  box-shadow:
+    var(--home-terminal-shadow-x) calc(22px + var(--home-terminal-shadow-y)) 48px
+    var(--home-terminal-shadow-hover),
+    var(--home-terminal-shadow-x) calc(6px + var(--home-terminal-shadow-y)) 14px
+    var(--home-terminal-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.home-terminal-glare {
+  position: absolute;
+  inset: 1px;
+  z-index: 2;
+  border-radius: 7px;
+  background: radial-gradient(
+    320px circle at var(--home-terminal-pointer-x) var(--home-terminal-pointer-y),
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0.03) 38%,
+    transparent 64%
+  );
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transition: opacity 180ms ease;
+}
+
+.home-terminal-player-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.home-terminal-card:hover .home-terminal-glare,
+.home-terminal-card:has(:focus-visible) .home-terminal-glare {
+  opacity: 0.55;
 }
 
 .home-terminal-player .ap-player {
@@ -974,9 +1061,26 @@
     animation: none;
   }
 
-  .home-hero__rings,
+  .home-hero__rings {
+    animation: none;
+  }
+
+  .home-terminal-card {
+    perspective: none;
+  }
+
+  .home-terminal-rotator {
+    transform: none;
+    transition: none;
+  }
+
   .home-terminal-player {
     animation: none;
+    transition: none;
+  }
+
+  .home-terminal-glare {
+    display: none;
   }
 
   .home-button,

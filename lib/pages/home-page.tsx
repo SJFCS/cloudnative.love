@@ -1,8 +1,8 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { HomeTerminal } from "@/components/home-terminal";
 import { SitePage } from "@/components/site-page";
-import { TerminalPlayer } from "@/components/terminal-player";
 import { getBlogAuthorRegistry } from "@/lib/authors-config";
 import { compareChronological, getPosts } from "@/lib/blog";
 import { type ContentConfig, getContentConfig } from "@/lib/content-config";
@@ -146,10 +146,6 @@ function formatHomeDate(date: Date) {
   return `${year}.${month}.${day}`;
 }
 
-function getCastName(cast: string) {
-  return cast.split(/[/?#]/).filter(Boolean).pop() ?? "recording";
-}
-
 export function getHomeMetadata(lang: string) {
   const { home } = getContentConfig();
   const copy = getHomeCopy(lang, home?.hero);
@@ -175,18 +171,6 @@ function HomeArrowLink({
       <span>{children}</span>
       <ArrowUpRight aria-hidden="true" className="size-4" />
     </Link>
-  );
-}
-
-function HomeTerminal({ lang, cast }: { lang: string; cast: string }) {
-  return (
-    <TerminalPlayer
-      src={cast}
-      aria-label={lang === "zh" ? "cloudnative.love 终端演示" : "cloudnative.love terminal demo"}
-      autoPlay
-      speed={1}
-      className="home-terminal-player"
-    />
   );
 }
 
@@ -306,14 +290,6 @@ export function HomePageView({ lang }: { lang: string }) {
             </div>
 
             <div className="home-terminal-stage">
-              <div className="home-terminal-stage__rail">
-                <span className="home-terminal-stage__label">
-                  <span className="home-terminal-stage__dot" aria-hidden="true" />
-                  From the workbench
-                </span>
-                <span className="home-terminal-stage__rule" aria-hidden="true" />
-                <span className="home-terminal-stage__cast">{getCastName(terminalCast)}</span>
-              </div>
               <HomeTerminal lang={lang} cast={terminalCast} />
             </div>
           </div>
