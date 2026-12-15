@@ -1,0 +1,312 @@
+---
+title: "How static blog encryption works: AES-256-GCM and browser-side decryption"
+description: "A detailed walkthrough of this site's encrypted documents: why it uses symmetric AES-256-GCM rather than public-key encryption, how the key travels in a URL fragment, how the envelope detects tampering and version mismatches, and where the security boundary ends."
+date: 2026-12-16
+tags:
+  - Encryption
+  - AES
+  - Web Crypto
+  - Security
+  - Static Site
+authors:
+  - name: CloudNative Love
+---
+
+The short answer is **no: this is not asymmetric encryption**. There is no RSA, no ECC, and no public/private key pair. The site uses **AES-256-GCM symmetric encryption**. One random 256-bit key encrypts the content during the build and decrypts it in the browser.
+
+The `#key=...` part of a share link is the symmetric key itself, not a password that goes through a key-derivation function. The title and summary remain public; the body, table of contents, and embedded images are published only as static ciphertext. No backend, database, or Worker is involved.
+
+## The complete path
+
+```text
+Build machine (holds the keyring)
+  Markdown / MDX body
+        │
+        ├─ convert to typed JSON and inline local images
+        │
+        └─ AES-256-GCM encrypt ──> static .bin ciphertext
+                                     │
+generate a public page stub (artifactId, buildId, ciphertext URL)
+                                     │
+        static release: HTML stub + public metadata + ciphertext
+
+Browser (reads the key from the URL fragment)
+  #key=... ──> remove immediately ──> fetch ciphertext
+                                         │
+                             verify and decrypt with Web Crypto
+                                         │
+                                  validate JSON and render body
+```
+
+The static server sends HTML, public metadata, and ciphertext files. The browser decrypts locally after receiving the key, so the body never enters the blog HTML, RSS feed, search index, or `llms.txt`.
+
+## Why symmetric encryption
+
+Asymmetric encryption usually solves a different problem: communication without a pre-shared secret, or identity management across senders and recipients. A public key encrypts, and only the matching private key decrypts. That does not fit the goal of “give the body to whoever has this share link,” because the reader needs decryption capability, not a public key that can only encrypt.
+
+Real-world asymmetric systems commonly use hybrid encryption: RSA or ECC wraps a random content key, while AES encrypts the bulk data. That is useful for multiple recipients or key exchange, but it adds key-pair management, certificates or identity checks, and more metadata. The model here is simpler:
+
+- The publisher generates the random key.
+- The static server never decrypts and never stores the key.
+- Anyone with the `#key=` link can decrypt; everyone else can only download ciphertext.
+- Each document can have its own key, while localized versions can share one key identifier.
+
+Putting a random AES key in the URL fragment is therefore more direct than adding RSA/ECC, and stronger than an unauthenticated block-cipher mode.
+
+### Why there is no password KDF
+
+Human passwords need a KDF such as Argon2, scrypt, or PBKDF2, along with a random salt and deliberate computational cost, to resist dictionary attacks and offline brute force.
+
+This site's key is not a passphrase. It is a 256-bit value produced directly by a cryptographically secure random generator:
+
+```js
+const bytes = new Uint8Array(32);
+crypto.getRandomValues(bytes);
+```
+
+Thirty-two bytes equal 256 bits, and base64url encoding without padding produces 43 characters. The key has full random entropy and no common-password dictionary, so it needs no KDF. Feeding a weak password directly into AES would reduce security drastically; that is why the input accepts only a complete 32-byte base64url key or a share link.
+
+## Where the key lives
+
+The `encrypted.id` in source frontmatter is not the key. It is a public identifier that maps a document to an entry in the keyring:
+
+```yaml
+encrypted:
+  id: encrypted-blog-demo
+```
+
+```json
+{
+  "version": 1,
+  "keys": {
+    "encrypted-blog-demo": "<32-byte-base64url-key>"
+  }
+}
+```
+
+The keyring is stored in `.sealed/keys.json`, excluded by `.gitignore`, with file mode `0600` and directory mode `0700`. It can hold multiple IDs, and localized or related documents can share one key when appropriate. Sharing an ID does not mean reusing an IV: every encryption still generates an independent random IV.
+
+Create or rotate a key with the project CLI:
+
+```sh
+pnpm sealed:key -- --page encrypted-blog-demo --keyring .sealed/keys.json
+pnpm sealed:key -- --page encrypted-blog-demo --keyring .sealed/keys.json --replace
+```
+
+In a production build, only the preparer receives the keyring. The main build runs `prepare`, then starts Next.js with `env -u SEALED_PAGES_KEYRING`, so the key variable does not enter the application build process:
+
+```sh
+SEALED_PAGES_KEYRING=.sealed/keys.json pnpm build
+```
+
+Next.js sees page stubs, public metadata, and ciphertext URLs, not the key. The build machine and anyone who can read the keyring can still decrypt, however. This is deployment isolation, not isolation from the publisher.
+
+## During the build: how plaintext becomes ciphertext
+
+### 1. Draw the public boundary
+
+The preparer reads frontmatter. Title, summary, tags, authors, and navigation placement remain public. The body, heading hierarchy, table of contents, code blocks, tables, and embedded images go into the encrypted payload.
+
+Encrypted documents must provide an explicit `description`; `auto` is rejected. An automatic summary would require reading the body and could leak encrypted content into RSS, search indexes, or social cards.
+
+### 2. Convert the body to typed JSON
+
+The body is not encrypted as raw MDX. It becomes a typed structure such as:
+
+```json
+{
+  "version": 1,
+  "blocks": [],
+  "toc": []
+}
+```
+
+`blocks` contains typed paragraphs, headings, code blocks, lists, tables, callouts, and other nodes; `toc` is generated from the headings. Supported local images are validated and embedded as `data:` URLs, so they are encrypted with the body and do not trigger separate image requests while locked.
+
+This stage rejects raw HTML, MDX JSX, `import`/`export`, JavaScript expressions, and remote images. After decryption, the browser renders only predefined node types instead of executing arbitrary HTML or JavaScript, so a decrypted payload cannot become a new script-execution path.
+
+### 3. Derive `artifactId`
+
+The page identity is deterministic rather than random:
+
+```text
+sha256(`${collection}:${sourcePath}`).slice(0, 16)
+```
+
+The digest is appended to a `keyId` prefix, producing an `artifactId` such as `encrypted-blog-demo-c6fc1825f746d6cb`. It is a public document identity, not a secret. Chinese and English files live at different paths, so they receive different `artifactId` values and ciphertexts even when they share a key.
+
+### 4. Generate fresh random parameters
+
+Each encryption generates:
+
+- `iv`: 12 random bytes, the AES-GCM nonce.
+- `buildId`: 16 random bytes identifying this build's ciphertext revision.
+
+Production code does not reuse a fixed IV. AES-GCM requires a unique nonce under the same key; reusing one can break both confidentiality and integrity. Independent random IVs plus the small number of builds per document make accidental collision negligible.
+
+### 5. Assemble the authenticated envelope
+
+A ciphertext file is not a bare AES output. It contains a prefix, a public envelope header, and the encrypted payload:
+
+```text
+┌──────────────┬───────────────┬──────────────────────────┬──────────────────────┐
+│ CNSEAL01     │ header length │ canonical JSON header    │ ciphertext + GCM tag │
+│ 8 bytes      │ 4 bytes       │ variable length          │ variable length      │
+└──────────────┴───────────────┴──────────────────────────┴──────────────────────┘
+```
+
+The `header` contains:
+
+| Field       | Value                        | Purpose                                   |
+| ----------- | ---------------------------- | ----------------------------------------- |
+| `version`   | `1`                          | Identifies the envelope format            |
+| `algorithm` | `AES-256-GCM`                | Pins the algorithm and rejects downgrades |
+| `iv`        | base64url of 12 random bytes | AES-GCM nonce                             |
+| `pageId`    | The matching `artifactId`    | Binds the envelope to one document        |
+| `buildId`   | base64url of 16 random bytes | Binds the envelope to one build           |
+
+The header is public and unencrypted, but it is authenticated as AES-GCM AAD (Additional Authenticated Data). The implementation puts the complete prefix—magic, length, and header JSON bytes—into `additionalData`:
+
+```js
+const ciphertext = new Uint8Array(
+  await crypto.subtle.encrypt(
+    {
+      name: "AES-GCM",
+      iv,
+      tagLength: 128,
+      additionalData: prefix,
+    },
+    key,
+    plaintext,
+  ),
+);
+```
+
+AES-256-GCM has two jobs:
+
+- **Confidentiality**: AES-CTR encrypts the JSON plaintext.
+- **Integrity**: GHASH authenticates the AAD and ciphertext. `tagLength: 128` requests a 16-byte tag, which Web Crypto returns appended to the ciphertext.
+
+The final file is `prefix + ciphertext + tag`. Its SHA-256 digest becomes the content-addressed filename:
+
+```text
+/sealed-content/v1/<artifactId>/<sha256>.bin
+```
+
+The page stub stores only `artifactId`, `buildId`, and the ciphertext URL; the browser fetches the body after unlocking. HTML, RSS, the search index, and LLM exports therefore contain only public information.
+
+The encrypted resume and resume PDFs reuse the same key management, envelope, and browser decryption. Each PDF variant gets its own `pageId`, random IV, and ciphertext instead of sharing one envelope.
+
+## Browser-side unlocking
+
+### 1. Read and remove the URL fragment
+
+When a browser opens a `#key=...` URL, the component reads the key from `window.location.hash` and immediately calls `history.replaceState` to remove the fragment from the address bar and current history entry.
+
+URL fragments are not sent in HTTP requests, so they do not appear in static-server access logs and are not included in HTTP `Referer` headers.
+
+The key must be a 43-character base64url string that decodes to exactly 32 bytes. When a full share link is pasted into the dialog, the page extracts its `#key=`. A fragment-triggered silent unlock succeeds without opening a dialog; a missing key, invalid format, or decryption failure falls back to the locked state and an error prompt.
+
+### 2. Fetch the ciphertext and check the envelope
+
+The browser requests the ciphertext with `cache: "no-store"`, `credentials: "omit"`, and `referrerPolicy: "no-referrer"`.
+
+Before decrypting, it strictly parses the envelope:
+
+- Verify the `CNSEAL01` magic, size bounds, and version.
+- Verify the exact header fields, algorithm string, IV length, and `buildId` length.
+- Re-serialize the header and require byte-for-byte equality with the stored JSON, rejecting extra fields and ambiguous encodings.
+- Compare the header's `pageId` and `buildId` with the expected values from the page stub.
+
+The stub and ciphertext must come from the same build. If a CDN, browser cache, or deployment mixes revisions, the `buildId` mismatch rejects decryption rather than displaying a body from a different revision.
+
+### 3. Verify and decrypt with Web Crypto
+
+The browser imports the raw 32 bytes as an AES-GCM key and calls `SubtleCrypto.decrypt`:
+
+```js
+const plaintext = new Uint8Array(
+  await crypto.subtle.decrypt(
+    {
+      name: "AES-GCM",
+      iv,
+      tagLength: 128,
+      additionalData: prefix,
+    },
+    key,
+    ciphertextWithTag,
+  ),
+);
+```
+
+GCM verifies the AAD, ciphertext, and 16-byte authentication tag first. Any of these fails:
+
+- A wrong key.
+- Modified ciphertext, IV, header, or tag.
+- A valid ciphertext from another document swapped into this page.
+- A page stub and ciphertext with different `pageId` or `buildId` values.
+- An invalid format, algorithm, or header serialization.
+
+The UI reports all failures as a generic unlock error instead of exposing whether the key, tag, or page identity was wrong.
+
+### 4. Validate the payload and render
+
+After decryption, the browser performs strict UTF-8 decoding, parses JSON, and validates node types, allowed link protocols, nesting depth, and node-count limits in `blocks` and `toc`. Valid typed nodes are rendered as React components, and the table of contents is registered with the current article layout.
+
+The key lives only in a page-memory reference used by “copy share link” and “lock.” It is never written to cookies, `sessionStorage`, or any other persistent browser storage; locking, refreshing, or leaving the page discards the content and key reference. JavaScript cannot reliably zero every engine-internal copy of a string, so the guarantee here is “not persisted and not readable by other pages,” not physical memory erasure.
+
+## Why the page ID, build ID, and AAD matter
+
+Encrypting the body alone would leave some substitution attacks open: putting document A's ciphertext at document B's URL, or mixing an old ciphertext with a new page. The envelope adds three layers of binding:
+
+1. **Format binding**: magic, version, algorithm, and the exact header bytes are AAD, so changing any of them breaks authentication.
+2. **Document binding**: `pageId` comes from `artifactId`, and the browser compares it with the expected stub value, so another document's valid ciphertext cannot simply be moved here.
+3. **Revision binding**: a fresh `buildId` is generated on every build; the stub and ciphertext must originate from the same encryption run.
+
+The GCM tag provides integrity and consistency, not a digital signature. Symmetric encryption uses the same key for encryption and decryption; anyone holding that key can theoretically construct another valid ciphertext under it. What anchors the displayed page is the HTML/JavaScript served by the current origin and the exact revision expected by the stub. If the origin itself is compromised, an attacker can change the JavaScript and those application-level checks no longer form a boundary.
+
+## What it protects and what it does not
+
+| Scenario                                                       | Result                                                                          |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Static server receiving the key                                | No; fragments are not sent in HTTP requests                                     |
+| A visitor without the link reading the body or embedded images | Protected; only ciphertext is available                                         |
+| Public title, summary, tags, and sidebar                       | Public by design for navigation, search cards, and previews                     |
+| Ciphertext URL, size, and request timing                       | Observable; encryption does not hide length or access patterns                  |
+| Tampered ciphertext or envelope header                         | GCM verification fails and decryption is rejected                               |
+| Copying, screenshotting, or inspecting decrypted content       | Cannot be prevented; once unlocked, it is readable in the browser               |
+| A leaked share link                                            | Equivalent to leaked read access; the link is a bearer credential               |
+| Rotating the key                                               | Old links cannot decrypt the new build, but copied plaintext cannot be recalled |
+| Plaintext committed to a public source repository              | Not protected; encryption only protects the published output                    |
+| The build machine or keyring holder                            | Can decrypt; browser-side decryption does not hide content from the publisher   |
+| A compromised origin or CDN serving modified JavaScript        | Not protected; modified scripts can capture the key during decryption           |
+| Proving “the publisher really sent this”                       | No; AES-GCM does not provide digital signatures or non-repudiation              |
+
+The easiest boundary to misread is the source repository. If plaintext Markdown is committed to a public repository and encrypted only during the build, repository visitors can read the plaintext directly. Content that must actually stay secret needs a private source repository, a controlled build pipeline, or a separate private content store.
+
+Another distinction is between the static server and the build machine: the server needs no key, but the build operator holds one; the browser also executes JavaScript delivered by the same origin. This mechanism is suited to keeping static files from visitors without links and keeping the body out of indexes and logs, not to building an end-to-end encrypted system that does not trust its publisher.
+
+## Frequently asked questions
+
+### Why not AES-CBC?
+
+CBC provides confidentiality without authentication. Real use requires combining it with HMAC and carefully handling padding, which is easy to get wrong and leads to padding-oracle and tampering issues. GCM is an AEAD (Authenticated Encryption with Associated Data) mode: one call encrypts and authenticates, and it works consistently with the Web Crypto API.
+
+### Why not RSA or ECC?
+
+Asymmetric algorithms do not directly encrypt large bodies; they usually wrap an AES key in a hybrid system. Giving every reader a private key adds distribution and management cost, and a key kept in the browser cannot prove who the reader is. This site only needs “anyone with the share link can read static content,” so a random symmetric key is simpler and produces smaller ciphertext.
+
+### Why keep titles and summaries public?
+
+Blog lists, search, RSS, page titles, and share cards need public metadata. Encrypting it would delay navigation and SEO metadata until after unlock. The current boundary is **encrypted body and table of contents, public title and summary**, so an encrypted page must supply an explicit summary rather than derive one from the body.
+
+### Why do old links stop working after a key swap?
+
+The decryption key must be the same key used for AES-256-GCM encryption. After `--replace` rotates the keyring, the next build encrypts new ciphertext under the new key. The old link's key fails GCM authentication and cannot decrypt it. Rotation still cannot recall plaintext or screenshots that someone already saved.
+
+## Keep reading
+
+- [Complete guide to encrypted static pages](../docs/guide/encrypted-pages.en.mdx)
+- [Open the encrypted blog demo](./encrypted-blog-demo.en.mdx)
+
+> A share link is a reading credential. Do not publish `#key=` URLs in public issues, chat rooms, or screenshots.

@@ -46,6 +46,24 @@ Local keys are stored in `.sealed/keys.json`, which is ignored by `.gitignore`. 
 opening the `#key=` share link printed by the command unlocks it automatically without displaying
 the unlock dialog.
 
+### How keys are generated and reused
+
+`.sealed/keys.json` is a JSON keyring holding multiple page keys, not a temporary file regenerated
+on every build. The first time an `encrypted.id` is encountered, the script uses
+`crypto.getRandomValues()` to generate 32 cryptographically secure random bytes, encodes them as
+base64url without padding (43 characters), and stores the result in `keys[<encrypted.id>]`. The key is
+not derived from the ID, file path, or encryption algorithm.
+
+Running `pnpm dev:sealed` locally generates keys for missing `encrypted.id` values; you can also
+create one explicitly with `pnpm sealed:key`. Later builds reuse existing keys without overwriting
+them. Each re-encryption generates a fresh random IV and `buildId`, so old share links still unlock
+the new build. Only `--replace` generates a new key for that page and invalidates its old links.
+
+Production builds never fill in missing keys automatically; they fail instead, preventing each
+deployment from silently using a different key. `.sealed/keys.json` itself is a JSON file containing
+the random keys, not an encrypted container. Protect it with local file permissions, an encrypted
+backup, or a CI secret, and never commit it to Git.
+
 Create or rotate a key for a page:
 
 ```sh

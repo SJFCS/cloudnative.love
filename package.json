@@ -3,7 +3,8 @@
   "version": "0.0.74",
   "private": true,
   "scripts": {
-    "build": "node tools/sealed-pages/cli.js prepare && env -u SEALED_PAGES_KEYRING next build && node tools/sealed-pages/cli.js pdf",
+    "build": "pnpm build:site && pnpm sealed:pdf",
+    "build:site": "node tools/sealed-pages/cli.js prepare && env -u SEALED_PAGES_KEYRING next build",
     "dev": "node tools/sealed-pages/cli.js dev",
     "dev:og": "NEXT_PUBLIC_SITE_URL=http://localhost:3000 node tools/sealed-pages/cli.js dev",
     "dev:sealed": "node tools/sealed-pages/cli.js dev",

@@ -1,0 +1,76 @@
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SITE_URL: https://cloudnative.love
+      NEXT_TELEMETRY_DISABLED: "1"
+      CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'cloudnative-love' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.28.0
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Set up Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Restore encrypted-page keyring
+        env:
+          SEALED_PAGES_KEYRING_B64: ${{ secrets.SEALED_PAGES_KEYRING_B64 }}
+        run: |
+          if [ -z "$SEALED_PAGES_KEYRING_B64" ]; then
+            echo "::error::SEALED_PAGES_KEYRING_B64 repository secret is required."
+            exit 1
+          fi
+          mkdir -p .sealed
+          umask 077
+          printf '%s' "$SEALED_PAGES_KEYRING_B64" | base64 -d > .sealed/keys.json
+          chmod 600 .sealed/keys.json
+
+      - name: Build static export
+        env:
+          SEALED_PAGES_KEYRING: .sealed/keys.json
+        run: pnpm build
+
+      - name: Verify static output
+        run: pnpm verify:static
+
+      - name: Remove temporary keyring
+        if: always()
+        run: rm -f .sealed/keys.json
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy out --project-name=${{ env.CLOUDFLARE_PAGES_PROJECT }} --branch=${{ github.ref_name }}

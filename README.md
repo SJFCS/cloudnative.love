@@ -86,11 +86,54 @@ Production uses `https://cloudnative.love` and is a pure static export.
 
 ```bash
 pnpm build
-pnpm start
+pnpm serve
 ```
 
-`pnpm build` writes the site to `out/`. `pnpm start` (or `pnpm preview`) serves that
-directory locally at <http://localhost:4173>.
+`pnpm build` writes the site to `out/` and generates the encrypted resume PDFs.
+`pnpm serve` serves that directory locally at <http://localhost:4173>.
+
+The build is split so environments without Chrome can skip PDF generation:
+
+| Command           | Output                             | Requires keyring                 | Requires Chrome |
+| ----------------- | ---------------------------------- | -------------------------------- | --------------- |
+| `pnpm build`      | Static site + resume PDFs          | Yes                              | Yes             |
+| `pnpm build:site` | Static site, without PDFs          | Only if encrypted content exists | No              |
+| `pnpm sealed:pdf` | Resume PDFs for an existing `out/` | Yes                              | Yes             |
+
+`pnpm build:site` still runs the sealed-page preparer because Fumadocs reads its
+staged content from `.sealed/content`. When a project has no encrypted pages and
+no resume, the preparer needs neither a keyring nor Chrome.
+
+### Cloudflare Pages
+
+This repository includes `.github/workflows/deploy-cloudflare-pages.yml`, which
+builds on GitHub Actions with Chrome and deploys `out/` to Cloudflare Pages by
+Direct Upload. Configure the repository before pushing to `main`:
+
+- Secret `SEALED_PAGES_KEYRING_B64`: base64-encoded contents of the persisted
+  `.sealed/keys.json`.
+- Secret `CLOUDFLARE_API_TOKEN`: a Cloudflare API token with Cloudflare Pages
+  edit permission.
+- Secret `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
+- Optional variable `CLOUDFLARE_PAGES_PROJECT`: the Pages project name; defaults
+  to `cloudnative-love`.
+
+Create the keyring secret on macOS with:
+
+```bash
+base64 < .sealed/keys.json | tr -d '\n'
+```
+
+Use a Cloudflare Pages project configured for Direct Upload so Cloudflare does
+not run a second, conflicting Git build.
+
+If the site does not use encrypted pages or resume PDF generation, Cloudflare
+Pages Git integration is enough: use `pnpm build:site` as the build command and
+`out` as the output directory. No keyring or Chrome is needed in that mode.
+Encrypted pages without PDFs can also build directly on Cloudflare Pages if the
+keyring is provided through an encrypted environment variable and restored
+before running `pnpm build:site`. Resume PDF generation requires Chrome, so the
+GitHub Actions workflow is the simpler production path for the full site.
 
 Use `pnpm sealed:list` to print `#key=` share URLs for the current environment, or
 `pnpm sealed:list --current` to inspect the existing `out/` export. Add `--ciphertext` to include
