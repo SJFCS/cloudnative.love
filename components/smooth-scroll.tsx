@@ -1,7 +1,8 @@
 "use client";
 
 import type Lenis from "lenis";
-import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { scheduleAfterLoadIdle } from "@/lib/deferred-load";
 import {
   resolveScrollConfig,
@@ -10,6 +11,9 @@ import {
 } from "@/lib/smooth-scroll-settings";
 
 export function SmoothScroll({ mode, value }: ScrollSettings) {
+  const pathname = usePathname();
+  const lenisConstructorRef = useRef<typeof Lenis | null>(null);
+
   useEffect(() => {
     let active = true;
     let loading = false;
@@ -65,6 +69,7 @@ export function SmoothScroll({ mode, value }: ScrollSettings) {
         ]);
         if (!active) return;
         lenisConstructor = LoadedLenis;
+        lenisConstructorRef.current = LoadedLenis;
         applySettings(currentSettings);
       } finally {
         loading = false;
@@ -106,8 +111,27 @@ export function SmoothScroll({ mode, value }: ScrollSettings) {
       window.removeEventListener("click", stopInertia, { capture: true });
       unsubscribe();
       lenis?.destroy();
+      if (lenisConstructorRef.current === lenisConstructor) {
+        lenisConstructorRef.current = null;
+      }
     };
   }, [mode, value]);
+
+  useLayoutEffect(() => {
+    const scrollContent = pathname ? document.querySelector("[data-site-scroll-content]") : null;
+    const scrollContainer = scrollContent?.closest("[data-site-scroll]");
+    if (!scrollContent || !(scrollContainer instanceof HTMLElement)) return;
+
+    const refreshScrollLimit = () => {
+      lenisConstructorRef.current?.get(scrollContainer)?.resize();
+    };
+    refreshScrollLimit();
+
+    const observer = new ResizeObserver(refreshScrollLimit);
+    observer.observe(scrollContent);
+
+    return () => observer.disconnect();
+  }, [pathname]);
 
   return null;
 }
