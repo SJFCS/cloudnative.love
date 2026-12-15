@@ -72,12 +72,10 @@ export function EncryptedDocumentChrome({
   locale,
   align = "inline",
   className,
-  children,
 }: {
   locale: string;
   align?: "inline" | "split";
   className?: string;
-  children?: ReactNode;
 }) {
   const context = useEncryptedDocumentChrome();
   const state = context?.state ?? INITIAL_STATE;
@@ -139,7 +137,6 @@ export function EncryptedDocumentChrome({
           {copy.lockedBadge}
         </span>
       )}
-      {children}
       {unlocked &&
         (align === "split" ? (
           <div className="ms-auto flex flex-wrap items-center justify-end gap-2">

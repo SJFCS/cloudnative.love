@@ -145,7 +145,7 @@ const pageFooterConfigSchema = z.object({
 });
 
 const encryptedPagesConfigSchema = z.object({
-  github: z.boolean().default(false),
+  autoOpenDialog: z.boolean().default(false),
   gitInfo: z.boolean().default(false),
   comments: z.boolean().default(false),
 });
@@ -284,7 +284,7 @@ const siteConfigSchema = z.object({
     gitInfo: true,
   }),
   encryptedPages: encryptedPagesConfigSchema.default({
-    github: false,
+    autoOpenDialog: false,
     gitInfo: false,
     comments: false,
   }),

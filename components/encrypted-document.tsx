@@ -37,6 +37,7 @@ interface EncryptedDocumentProps {
   buildId: string;
   source: string;
   locale: string;
+  autoOpenDialog?: boolean;
 }
 
 type Phase = "checking" | "locked" | "unlocking" | "unlocked";
@@ -89,7 +90,13 @@ const COPY = {
   },
 } as const;
 
-export function EncryptedDocument({ artifactId, buildId, source, locale }: EncryptedDocumentProps) {
+export function EncryptedDocument({
+  artifactId,
+  buildId,
+  source,
+  locale,
+  autoOpenDialog = false,
+}: EncryptedDocumentProps) {
   const copy = locale === "zh" ? COPY.zh : COPY.en;
   const [phase, setPhase] = useState<Phase>("checking");
   const [content, setContent] = useState<SealedDocumentPayload | null>(null);
@@ -111,7 +118,7 @@ export function EncryptedDocument({ artifactId, buildId, source, locale }: Encry
   const setChromeState = useEncryptedDocumentChrome()?.setState;
 
   const unlock = useCallback(
-    async (rawKey: string) => {
+    async (rawKey: string, { silent = false }: { silent?: boolean } = {}) => {
       setShareStatus("idle");
       const key = parseKey(rawKey);
       if (!key) {
@@ -141,7 +148,7 @@ export function EncryptedDocument({ artifactId, buildId, source, locale }: Encry
       setError("");
       setShareStatus("idle");
       setPhase("unlocking");
-      setDialogOpen(true);
+      setDialogOpen(!silent);
 
       try {
         const response = await fetch(source, {
@@ -191,7 +198,7 @@ export function EncryptedDocument({ artifactId, buildId, source, locale }: Encry
     const consumeFragment = (fragment: string) => {
       const key = parseKey(fragment);
       if (key) {
-        void unlock(key);
+        void unlock(key, { silent: true });
       } else {
         keyRef.current = null;
         setContent(null);
@@ -209,7 +216,7 @@ export function EncryptedDocument({ artifactId, buildId, source, locale }: Encry
       consumeFragment(initialFragmentRef.current);
     } else {
       setPhase("locked");
-      setDialogOpen(true);
+      setDialogOpen(autoOpenDialog);
     }
 
     const handleHashChange = () => {
@@ -220,7 +227,7 @@ export function EncryptedDocument({ artifactId, buildId, source, locale }: Encry
     };
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
-  }, [copy.invalidInput, unlock]);
+  }, [autoOpenDialog, copy.invalidInput, unlock]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -275,9 +282,9 @@ export function EncryptedDocument({ artifactId, buildId, source, locale }: Encry
     setError("");
     setShareStatus("idle");
     setPhase("locked");
-    setDialogOpen(true);
+    setDialogOpen(autoOpenDialog);
     if (inputRef.current) inputRef.current.value = "";
-  }, []);
+  }, [autoOpenDialog]);
 
   const copyShareLink = useCallback(() => {
     const key = keyRef.current;

@@ -147,10 +147,11 @@ to force them. Keyed output is sensitive; do not paste it into public logs.
 - Public: title, description, navigation placement, tags, and other explicitly public frontmatter.
 - Encrypted: body, heading hierarchy, table of contents, code blocks, tables, and embedded images.
 - Ciphertext URLs, ciphertext sizes, and request timing remain observable.
-- Encrypted pages never show Copy Markdown or the Open menu. GitHub source links, Git metadata, and
-  comments are hidden by default; `site.encryptedPages` in `content/config.yaml` can opt into each
-  surface. When the repository is public, exposing GitHub links can reveal the source file even
-  while the rendered page stays locked.
+- Encrypted pages never show Copy Markdown or the Open menu. Git metadata and comments are hidden
+  by default; `site.encryptedPages` in `content/config.yaml` can opt into each surface and control
+  whether locked pages open the unlock dialog automatically (disabled by default). When the
+  repository is public, enabling `gitInfo` can reveal an edit link to the source file even while
+  the rendered page stays locked.
 - The key is used only in memory. It is not written to cookies, `localStorage`, or
   IndexedDB. The fragment is removed from the current history entry with
   `history.replaceState`.

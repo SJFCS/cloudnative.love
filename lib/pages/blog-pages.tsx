@@ -24,7 +24,6 @@ import {
   EncryptedDocumentChrome,
   EncryptedDocumentProvider,
 } from "@/components/encrypted-document-chrome";
-import { EncryptedPageGitHubLink } from "@/components/encrypted-page-github-link";
 import { GiscusComments } from "@/components/giscus";
 import {
   createRelativeCard,
@@ -184,7 +183,6 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
   const backLabel = lang === "zh" ? "返回博客" : "Back to Blog";
   const markdownUrl = `/llms.mdx${page.url}.md`;
   const githubUrl = getGitHubFileUrl(page.absolutePath, "blob");
-  const showGitHubLink = encrypted && site.encryptedPages.github;
   const showGitInfo = site.pageFooter.gitInfo && (!encrypted || site.encryptedPages.gitInfo);
   const showGiscus =
     site.giscus.enabled &&
@@ -230,11 +228,7 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
                   )}
                   <div className="flex flex-wrap items-center gap-2 sm:ms-auto">
                     {encrypted ? (
-                      <EncryptedDocumentChrome locale={lang}>
-                        {showGitHubLink && githubUrl && (
-                          <EncryptedPageGitHubLink href={githubUrl} locale={lang} />
-                        )}
-                      </EncryptedDocumentChrome>
+                      <EncryptedDocumentChrome locale={lang} />
                     ) : (
                       <>
                         <MarkdownCopyButton markdownUrl={markdownUrl} />

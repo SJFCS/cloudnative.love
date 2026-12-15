@@ -56,8 +56,9 @@ site:
   # Visibility switches for pages whose frontmatter declares `encrypted`.
   # These only change UI; readers still need a matching #key= link to decrypt the body.
   encryptedPages:
-    # Show the GitHub source link above the page.
-    github: true
+    # Open the unlock dialog automatically when the page is locked.
+    # Disabled by default; readers can still click the unlock button in the locked placeholder.
+    autoOpenDialog: false
     # Show Edit on GitHub, last updated date, and commit hash below the page.
     # Also requires site.pageFooter.gitInfo: true.
     gitInfo: true

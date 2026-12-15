@@ -43,6 +43,11 @@ export function createRelativeCard(page: ContentLinkPage): FC<CardProps> {
   );
 }
 
+function ConfiguredEncryptedDocument(props: ComponentProps<typeof EncryptedDocument>) {
+  const { autoOpenDialog } = getContentConfig().site.encryptedPages;
+  return <EncryptedDocument {...props} autoOpenDialog={autoOpenDialog} />;
+}
+
 export function getMDXComponents(components?: MDXComponents) {
   const codeBlockConfig = getContentConfig().components.codeBlock;
 
@@ -61,7 +66,7 @@ export function getMDXComponents(components?: MDXComponents) {
     CodeBlockTabs,
     CodeBlockTabsList,
     CodeBlockTabsTrigger,
-    EncryptedDocument,
+    EncryptedDocument: ConfiguredEncryptedDocument,
     Tab,
     Tabs,
     TabsList,

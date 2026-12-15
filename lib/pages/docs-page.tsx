@@ -5,7 +5,6 @@ import {
   EncryptedDocumentChrome,
   EncryptedDocumentProvider,
 } from "@/components/encrypted-document-chrome";
-import { EncryptedPageGitHubLink } from "@/components/encrypted-page-github-link";
 import { GiscusComments } from "@/components/giscus";
 import {
   createRelativeCard,
@@ -44,7 +43,6 @@ export async function DocsPageView({ lang, slug }: { lang: string; slug?: string
   const markdownUrl = `/llms.mdx${page.url}.md`;
   const githubUrl = getGitHubFileUrl(page.absolutePath, "blob");
   const hideToc = page.data.hide_table_of_contents === true;
-  const showGitHubLink = encrypted && site.encryptedPages.github;
   const showGitInfo = site.pageFooter.gitInfo && (!encrypted || site.encryptedPages.gitInfo);
   const showGiscus =
     site.giscus.enabled &&
@@ -80,11 +78,7 @@ export async function DocsPageView({ lang, slug }: { lang: string; slug?: string
           <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
           <div className="flex flex-wrap flex-row gap-2 items-center border-b pb-6">
             {encrypted ? (
-              <EncryptedDocumentChrome locale={lang} align="split" className="min-w-0 flex-1">
-                {showGitHubLink && githubUrl && (
-                  <EncryptedPageGitHubLink href={githubUrl} locale={lang} />
-                )}
-              </EncryptedDocumentChrome>
+              <EncryptedDocumentChrome locale={lang} align="split" className="min-w-0 flex-1" />
             ) : (
               <>
                 <MarkdownCopyButton markdownUrl={markdownUrl} />

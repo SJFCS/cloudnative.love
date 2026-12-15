@@ -42,8 +42,9 @@ pnpm dev:sealed
 ```
 
 Local keys are stored in `.sealed/keys.json`, which is ignored by `.gitignore`. Opening
-`http://localhost:3000/docs/guide/encrypted-demo/` shows the unlock dialog; opening the
-`#key=` share link printed by the command unlocks it automatically.
+`http://localhost:3000/docs/guide/encrypted-demo/` shows the locked placeholder and unlock button;
+opening the `#key=` share link printed by the command unlocks it automatically without displaying
+the unlock dialog.
 
 Create or rotate a key for a page:
 
@@ -83,7 +84,8 @@ Add `--path /docs/guide/release-runbook/` to print only one route. The URL ends 
 ## In-page unlock flow
 
 When `/docs/guide/release-runbook/` is opened, the title, summary, sidebar, and documentation
-layout remain visible. The body starts with a locked placeholder and a native dialog:
+layout remain visible. The body starts with a locked placeholder; clicking its unlock button opens
+the native dialog (or it opens automatically when `autoOpenDialog` is enabled):
 
 ```text
 Private release runbook
@@ -108,22 +110,27 @@ unlock failure without exposing a specific cause.
 
 ## Control extra UI on encrypted pages
 
-Encrypted pages never show Copy Markdown or the Open menu. GitHub source links, Git metadata, and
-comments are hidden by default and can be enabled per surface in `content/config.yaml`:
+Encrypted pages never show Copy Markdown or the Open menu. Locked pages show a locked placeholder
+with an unlock button by default instead of opening the unlock dialog automatically; you can opt
+into the automatic dialog in the configuration. Git metadata and comments are hidden by default
+and can be configured per surface in
+`content/config.yaml`:
 
 ```yaml title="content/config.yaml"
 site:
   encryptedPages:
-    github: false # GitHub source link above the page
+    autoOpenDialog: false # Open the unlock dialog automatically when locked
     gitInfo: false # Edit link, updated date, and commit below the page; also requires site.pageFooter.gitInfo
     comments: false # Giscus comments when enabled for the page's section
 ```
 
-These switches only control UI entry points; they do not change the ciphertext or unlock flow. For
-a newly added page without a commit, enabling `gitInfo` still shows the GitHub edit link; the
+These switches only control UI entry points; they do not change the ciphertext or unlock flow. When
+`autoOpenDialog` is enabled, locked pages open the unlock dialog on load; when disabled, readers
+can still unlock from the button in the locked placeholder or with a `#key=` share link. For a
+newly added page without a commit, enabling `gitInfo` still shows the GitHub edit link; the
 updated date and commit appear after the page is committed. If the repository is public, enabling
-`github` or `gitInfo` exposes links to the source or edit view that contain the plaintext, so
-confirm that this matches your security boundary first.
+`gitInfo` exposes an edit link to a source view that contains the plaintext, so confirm that this
+matches your security boundary first.
 
 ## Supported body content
 
