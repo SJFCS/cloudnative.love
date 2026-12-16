@@ -333,19 +333,36 @@ export function EncryptedDocument({
             </div>
             <p className="text-base font-semibold">{copy.lockedTitle}</p>
             <p className="mt-2 max-w-lg text-sm leading-6 text-fd-muted-foreground">
-              {phase === "checking" ? copy.checking : copy.lockedSummary}
+              {copy.lockedSummary}
             </p>
-            {phase === "locked" && (
+            {(phase === "checking" || phase === "locked") && (
               <button
                 type="button"
+                disabled={phase === "checking"}
                 onClick={() => {
                   setError("");
                   setDialogOpen(true);
                 }}
-                className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "mt-5 gap-1.5")}
+                className={cn(
+                  buttonVariants({ variant: "secondary", size: "sm" }),
+                  "mt-5 gap-1.5 disabled:cursor-wait disabled:opacity-70",
+                )}
               >
                 <KeyRound className="size-3.5" aria-hidden="true" />
-                {copy.unlockAction}
+                <span className="grid">
+                  <span
+                    aria-hidden={phase !== "checking"}
+                    className={cn("col-start-1 row-start-1", phase !== "checking" && "invisible")}
+                  >
+                    {copy.checking}
+                  </span>
+                  <span
+                    aria-hidden={phase === "checking"}
+                    className={cn("col-start-1 row-start-1", phase === "checking" && "invisible")}
+                  >
+                    {copy.unlockAction}
+                  </span>
+                </span>
               </button>
             )}
           </div>
