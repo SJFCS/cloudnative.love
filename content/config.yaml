@@ -13,7 +13,7 @@ site:
     url: https://github.com/SJFCS/cloudnative.love
     branch: main
   # Active official theme. Change it from the dev theme panel and click save.
-  theme: ocean
+  theme: amber
   # Default color mode for visitors without a saved choice: light | dark | system.
   defaultTheme: dark
   # Title gradient preset. Use false to follow the active site theme.
@@ -189,6 +189,9 @@ smoothScroll:
 
 # Blog article navigation.
 blog:
+  # Default blog presentation for first-time visitors: flat | cards.
+  # A visitor's saved choice takes precedence.
+  defaultLayout: flat
   # Show cover images on blog list and tag cards.
   showImages: false
   articleNav:

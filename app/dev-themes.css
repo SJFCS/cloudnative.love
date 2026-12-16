@@ -92,6 +92,46 @@
   --color-fd-overlay: hsla(0, 0%, 0%, 0.2);
 }
 
+:root[data-dev-theme="amber"] {
+  --color-fd-background: hsl(30, 45%, 98%);
+  --color-fd-foreground: hsl(20, 25%, 12%);
+  --color-fd-muted: hsl(30, 30%, 94%);
+  --color-fd-muted-foreground: hsl(20, 15%, 42%);
+  --color-fd-popover: hsl(30, 45%, 99%);
+  --color-fd-popover-foreground: hsl(20, 25%, 14%);
+  --color-fd-card: hsl(30, 40%, 99%);
+  --color-fd-card-foreground: hsl(20, 25%, 12%);
+  --color-fd-border: hsla(20, 40%, 60%, 0.25);
+  --color-fd-primary: hsl(18, 65%, 44%);
+  --color-fd-primary-foreground: hsl(30, 45%, 98%);
+  --color-fd-secondary: hsl(25, 55%, 93%);
+  --color-fd-secondary-foreground: hsl(18, 50%, 20%);
+  --color-fd-accent: hsl(25, 70%, 94%);
+  --color-fd-accent-foreground: hsl(18, 60%, 22%);
+  --color-fd-ring: hsl(18, 65%, 44%);
+  --color-fd-overlay: hsla(0, 0%, 0%, 0.2);
+}
+
+:root[data-dev-theme="amber"].dark {
+  --color-fd-background: hsl(20, 20%, 7%);
+  --color-fd-foreground: hsl(30, 25%, 92%);
+  --color-fd-muted: hsl(20, 18%, 12%);
+  --color-fd-muted-foreground: hsl(25, 15%, 66%);
+  --color-fd-popover: hsl(20, 20%, 9%);
+  --color-fd-popover-foreground: hsl(30, 25%, 92%);
+  --color-fd-card: hsl(20, 18%, 10%);
+  --color-fd-card-foreground: hsl(30, 25%, 92%);
+  --color-fd-border: hsla(25, 40%, 45%, 0.25);
+  --color-fd-primary: hsl(18, 75%, 66%);
+  --color-fd-primary-foreground: hsl(20, 30%, 8%);
+  --color-fd-secondary: hsl(20, 22%, 15%);
+  --color-fd-secondary-foreground: hsl(30, 25%, 92%);
+  --color-fd-accent: hsl(20, 25%, 17%);
+  --color-fd-accent-foreground: hsl(25, 80%, 82%);
+  --color-fd-ring: hsl(18, 75%, 66%);
+  --color-fd-overlay: hsla(0, 0%, 0%, 0.2);
+}
+
 :root[data-dev-theme="aspen"] {
   --color-fd-background: hsl(75, 45%, 96%);
   --color-fd-foreground: hsl(75, 35%, 18%);

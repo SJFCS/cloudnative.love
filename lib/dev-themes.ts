@@ -13,6 +13,12 @@ export const devThemes = [
     primary: { light: "hsl(0, 0%, 9%)", dark: "hsl(0, 0%, 98%)" },
   },
   {
+    id: "amber",
+    name: "琥珀",
+    nameEn: "Amber",
+    primary: { light: "hsl(18, 65%, 44%)", dark: "hsl(18, 75%, 66%)" },
+  },
+  {
     id: "aspen",
     name: "白杨",
     nameEn: "Aspen",

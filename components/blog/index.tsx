@@ -3,7 +3,7 @@ import Link from "fumadocs-core/link";
 import type { TOCItemType } from "fumadocs-core/toc";
 import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon, PinIcon, TagIcon } from "lucide-react";
 import NextImage from "next/image";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import type { BlogAuthor } from "../../lib/authors";
 import { type BlogPost, type BlogTag, isTagPrefetchable } from "../../lib/blog";
 import type { BlogNavPost } from "../../lib/blog-navigation";
@@ -27,7 +27,7 @@ type BlogImageProps = ImageProps & {
   height: number;
 };
 
-function BlogImage({ src, alt, width, height, loading = "lazy", ...props }: BlogImageProps) {
+export function BlogImage({ src, alt, width, height, loading = "lazy", ...props }: BlogImageProps) {
   if (/^(?:https?:)?\/\//.test(src)) {
     return (
       <NextImage
@@ -45,7 +45,7 @@ function BlogImage({ src, alt, width, height, loading = "lazy", ...props }: Blog
   return <Image src={src} alt={alt} width={width} height={height} loading={loading} {...props} />;
 }
 
-function BlogAuthorAvatar({
+export function BlogAuthorAvatar({
   author,
   className,
   title,
@@ -171,28 +171,34 @@ export interface BlogPageProps extends ComponentProps<"article"> {
   toc?: TOCItemType[];
   /** reserve the TOC rail for headings registered after in-browser decryption */
   dynamicToc?: boolean;
+  /** reserve the TOC rail while a pending article's table of contents is still loading */
+  reserveToc?: boolean;
   posts?: BlogNavPost[];
   related?: BlogNavPost[];
   currentUrl?: string;
   articleNav?: ArticleNavPlacement;
   articleNavDefaultTab?: ArticleNavTab;
   floatingPanel?: boolean;
+  /** class for the flex row that frames the article and its sidebars */
+  layoutClassName?: string;
 }
 
 export function BlogPage({
   locale = "en",
   toc = [],
   dynamicToc = false,
+  reserveToc = false,
   posts = [],
   related = [],
   currentUrl = "",
   articleNav = defaultArticleNavPlacement,
   articleNavDefaultTab = defaultArticleNavTab,
   floatingPanel = true,
+  layoutClassName,
   className,
   ...props
 }: BlogPageProps) {
-  const hasTOC = Boolean(toc?.length) || dynamicToc;
+  const hasTOC = Boolean(toc?.length) || dynamicToc || reserveToc;
   const hasArticles = articleNav !== "none" && posts.length > 0 && currentUrl.length > 0;
   const hasDesktopSidebar = hasTOC || hasArticles;
   const article = (
@@ -201,6 +207,7 @@ export function BlogPage({
       className={cn(
         "flex w-full max-w-(--site-blog-reading-width) flex-col gap-6 px-4 py-8",
         hasDesktopSidebar ? "min-w-0 pb-24 xl:pb-8" : "mx-auto",
+        !hasDesktopSidebar && layoutClassName,
         className,
       )}
     />
@@ -215,6 +222,7 @@ export function BlogPage({
       currentUrl={currentUrl}
       defaultTab={articleNavDefaultTab}
       mode="articles"
+      reserveToc={reserveToc}
     />
   );
   const tabbedSidebar = (
@@ -225,10 +233,15 @@ export function BlogPage({
       currentUrl={currentUrl}
       defaultTab={articleNavDefaultTab}
       mode="tab"
+      reserveToc={reserveToc}
     />
   );
   const tocSidebar = hasTOC ? (
-    <BlogTOCSidebar locale={locale} className="hidden xl:sticky xl:top-8 xl:block xl:pt-8" />
+    <BlogTOCSidebar
+      locale={locale}
+      reserve={reserveToc}
+      className="hidden xl:sticky xl:top-8 xl:block xl:pt-8"
+    />
   ) : null;
 
   return (
@@ -237,6 +250,7 @@ export function BlogPage({
         className={cn(
           "mx-auto flex w-full items-start justify-center max-md:px-4",
           articleNav === "left" ? "gap-6 2xl:pe-4" : "gap-8 xl:pe-4",
+          layoutClassName,
         )}
       >
         {articleNav === "left" && hasArticles && (
@@ -255,7 +269,7 @@ export function BlogPage({
               {tabbedSidebar}
             </div>
             <div className="hidden 2xl:sticky 2xl:top-8 2xl:block 2xl:pt-8">
-              <BlogTOCSidebar locale={locale} />
+              <BlogTOCSidebar locale={locale} reserve={reserveToc} />
             </div>
           </>
         )}
@@ -282,7 +296,7 @@ export function BlogHeader(props: ComponentProps<"div">) {
     <div
       {...props}
       className={cn(
-        "flex flex-col items-start gap-4 rounded-2xl border-b bg-fd-secondary/25 px-4 pt-3.5 pb-6 text-fd-card-foreground",
+        "blog-header flex flex-col items-start gap-4 rounded-2xl border-b bg-fd-secondary/25 px-4 pt-3.5 pb-6 text-fd-card-foreground",
         props.className,
       )}
     />
@@ -305,24 +319,35 @@ export function BlogBackLink({ children = "Back to Blog", ...props }: ComponentP
 }
 
 export function BlogTitle(props: ComponentProps<"h1">) {
-  return <h1 {...props} className={cn("text-2xl font-semibold", props.className)} />;
+  return <h1 {...props} className={cn("blog-title text-2xl font-semibold", props.className)} />;
 }
 
 export function BlogDescription(props: ComponentProps<"p">) {
-  return <p {...props} className={cn("text-fd-muted-foreground empty:hidden", props.className)} />;
+  return (
+    <p
+      {...props}
+      className={cn("blog-description text-fd-muted-foreground empty:hidden", props.className)}
+    />
+  );
 }
 
 export function BlogAuthors({
   authors,
+  avatars,
   className,
   ...props
-}: ComponentProps<"div"> & { authors: BlogAuthor[] }) {
+}: ComponentProps<"div"> & { authors: BlogAuthor[]; avatars?: ReactNode[] }) {
   return (
     <div {...props} className={cn("flex flex-row flex-wrap gap-x-6 gap-y-2", className)}>
-      {authors.map((author) => {
+      {authors.map((author, index) => {
+        const avatar = avatars ? (
+          avatars[index]
+        ) : (
+          <BlogAuthorAvatar key={author.name} author={author} />
+        );
         const content = (
           <>
-            <BlogAuthorAvatar author={author} />
+            {avatar}
             <span className="flex flex-col leading-tight">
               <span className="font-medium">{author.name}</span>
               {author.title && (
@@ -360,7 +385,10 @@ export function BlogTags({
   if (tags.length === 0) return;
 
   return (
-    <div {...props} className={cn("flex flex-row flex-wrap items-center gap-2", className)}>
+    <div
+      {...props}
+      className={cn("blog-tags flex flex-row flex-wrap items-center gap-2", className)}
+    >
       <Link
         href={tagsUrl}
         aria-label={tagsLabel}
@@ -369,11 +397,13 @@ export function BlogTags({
       >
         <TagIcon className="size-4" />
       </Link>
-      {tags.map((tag) => (
+      {tags.map((tag, index) => (
         <Link
           key={tag.name}
           href={tag.url}
           prefetch={isTagPrefetchable(tag) ? undefined : false}
+          data-blog-tag=""
+          style={{ "--blog-tag-order": index } as CSSProperties}
           className="rounded-lg bg-fd-primary px-1.5 py-0.5 font-mono text-sm text-fd-primary-foreground"
         >
           {tag.name}
@@ -398,7 +428,7 @@ export function BlogDate({
 
 /** adds typography styles */
 export function BlogBody(props: ComponentProps<"div">) {
-  return <div {...props} className={cn("prose min-w-0", props.className)} />;
+  return <div {...props} className={cn("blog-body prose min-w-0", props.className)} />;
 }
 
 /** links to the newer and older posts */

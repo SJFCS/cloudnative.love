@@ -6,7 +6,7 @@ import type { BlogNavPost } from "../../lib/blog-navigation";
 import { cn } from "../../lib/cn";
 import { useTOCItems } from "../toc";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
-import { BlogArticlePane, BlogShareButton, BlogTocPane } from "./sidebar";
+import { BlogArticlePane, BlogShareButton, BlogTOCPlaceholder, BlogTocPane } from "./sidebar";
 
 interface BlogPanelProps {
   locale: string;
@@ -71,14 +71,15 @@ export function BlogPanel({
 
 interface BlogTOCSidebarProps {
   locale: string;
+  reserve?: boolean;
   className?: string;
 }
 
 /** the table of contents of a post, sticky at the top right of wide screens */
-export function BlogTOCSidebar({ locale, className }: BlogTOCSidebarProps) {
+export function BlogTOCSidebar({ locale, reserve = false, className }: BlogTOCSidebarProps) {
   const items = useTOCItems();
 
-  if (items.length === 0) return null;
+  if (items.length === 0 && !reserve) return null;
 
   return (
     <aside aria-label="Table of contents" className={cn("w-52 shrink-0 self-start", className)}>
@@ -87,7 +88,7 @@ export function BlogTOCSidebar({ locale, className }: BlogTOCSidebarProps) {
           <TextAlignStart className="size-4 shrink-0" />
           {locale === "zh" ? "目录" : "Contents"}
         </h2>
-        <BlogTocPane />
+        {items.length > 0 ? <BlogTocPane /> : <BlogTOCPlaceholder className="px-1 py-3" />}
         <BlogShareButton locale={locale} className="mt-1" />
       </div>
     </aside>

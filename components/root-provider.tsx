@@ -2,6 +2,7 @@
 
 import { RootProvider } from "fumadocs-ui/provider/next";
 import type { ComponentProps } from "react";
+import { BlogTransitionGuard } from "@/components/blog/layout-state";
 import { type BlogSearchTag, BlogSearchTagsProvider } from "@/components/blog-search-tags";
 import DocsSearchDialog from "@/components/search-dialog";
 import { SiteConfigProvider, type SiteConfigValue } from "@/components/site-config-provider";
@@ -27,6 +28,7 @@ export function AppRootProvider({
     <SiteConfigProvider value={site}>
       <BlogSearchTagsProvider tags={blogTags}>
         <SiteNavigationGuard />
+        <BlogTransitionGuard />
         <SiteRouteTransitionTrigger />
         <RootProvider
           {...props}

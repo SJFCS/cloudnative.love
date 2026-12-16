@@ -11,6 +11,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { normalizeBlogPath, useCurrentBlogDetail } from "@/components/blog/layout-state";
+import { useBlogReturnNavigation } from "@/components/blog/use-blog-return-navigation";
 import { useSiteNavigate, useSiteSectionChange } from "@/components/site-navigation";
 import { cn } from "@/lib/cn";
 import { i18n } from "@/lib/i18n";
@@ -42,6 +44,16 @@ export function SiteSectionSwitch({ className }: { className?: string }) {
   const activeSection = getSiteSection(pathname);
   const docsActive = activeSection === "docs";
   const blogActive = activeSection === "blog";
+  const currentBlogDetail = useCurrentBlogDetail();
+  const blogDetailMatches =
+    blogActive &&
+    currentBlogDetail !== null &&
+    normalizeBlogPath(currentBlogDetail.post.url) === normalizeBlogPath(pathname) &&
+    normalizeBlogPath(currentBlogDetail.listUrl) === normalizeBlogPath(blogUrl);
+  const { prepare: prepareBlogReturn, navigateToBlogList } = useBlogReturnNavigation({
+    post: blogDetailMatches ? currentBlogDetail.post : null,
+    listUrl: blogUrl,
+  });
   const hasSelection = docsActive || blogActive;
   const consumedChange = useRef(0);
   const switchRef = useRef<HTMLElement>(null);
@@ -112,13 +124,21 @@ export function SiteSectionSwitch({ className }: { className?: string }) {
     event.preventDefault();
     const href = section === "docs" ? docsUrl : blogUrl;
 
-    if (pathname === href && !window.location.search && !window.location.hash) {
+    if (
+      normalizeSitePathname(pathname) === normalizeSitePathname(href) &&
+      !window.location.search &&
+      !window.location.hash
+    ) {
       clearPendingSectionRestore();
       scrollSiteTo(0);
       return;
     }
 
     clearPendingSectionRestore();
+    if (section === "blog" && blogDetailMatches) {
+      navigateToBlogList();
+      return;
+    }
     navigate(href);
   }
 
@@ -143,7 +163,7 @@ export function SiteSectionSwitch({ className }: { className?: string }) {
       ref={switchRef}
       aria-label={copy.label}
       className={cn(
-        "relative inline-grid h-8 w-[5.75rem] shrink-0 grid-cols-2 items-center overflow-hidden rounded-full border bg-fd-secondary/60 p-0.5 text-[0.6875rem] font-semibold tracking-wide text-fd-muted-foreground shadow-inner",
+        "relative inline-grid h-8 w-[5.75rem] shrink-0 cursor-pointer grid-cols-2 items-center overflow-hidden rounded-full border bg-fd-secondary/60 p-0.5 text-[0.6875rem] font-semibold tracking-wide text-fd-muted-foreground shadow-inner",
         className,
       )}
     >
@@ -179,7 +199,7 @@ export function SiteSectionSwitch({ className }: { className?: string }) {
               }
         }
         className={cn(
-          "relative z-10 flex h-full items-center justify-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring",
+          "relative z-10 flex h-full cursor-pointer items-center justify-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring",
           docsActive ? "text-fd-primary-foreground" : "hover:text-fd-accent-foreground",
         )}
       >
@@ -190,6 +210,10 @@ export function SiteSectionSwitch({ className }: { className?: string }) {
         scroll={blogActive}
         data-site-managed=""
         aria-current={blogActive ? "page" : undefined}
+        onMouseEnter={blogDetailMatches ? prepareBlogReturn : undefined}
+        onFocus={blogDetailMatches ? prepareBlogReturn : undefined}
+        onTouchStart={blogDetailMatches ? prepareBlogReturn : undefined}
+        onPointerDown={blogDetailMatches ? prepareBlogReturn : undefined}
         onClick={
           blogActive
             ? (event) => {
@@ -200,7 +224,7 @@ export function SiteSectionSwitch({ className }: { className?: string }) {
               }
         }
         className={cn(
-          "relative z-10 flex h-full items-center justify-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring",
+          "relative z-10 flex h-full cursor-pointer items-center justify-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring",
           blogActive ? "text-fd-primary-foreground" : "hover:text-fd-accent-foreground",
         )}
       >

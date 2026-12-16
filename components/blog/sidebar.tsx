@@ -95,6 +95,7 @@ interface BlogSidebarProps {
   currentUrl: string;
   defaultTab?: SidebarTab;
   mode?: "tab" | "articles";
+  reserveToc?: boolean;
   className?: string;
 }
 
@@ -291,6 +292,23 @@ export function BlogTocPane({
         ))}
       </TOCItems>
     </TOCScrollArea>
+  );
+}
+
+export function BlogTOCPlaceholder({ className }: { className?: string }) {
+  return (
+    <div aria-hidden="true" className={cn("flex flex-col gap-2.5", className)}>
+      {[88, 68, 78, 58, 84, 64, 74, 52].map((width, index) => (
+        <div
+          key={width}
+          className={cn(
+            "h-3 rounded-sm bg-fd-muted/55",
+            index === 1 || index === 3 || index === 5 || index === 7 ? "ms-3" : undefined,
+          )}
+          style={{ width: `${width}%` }}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -614,10 +632,11 @@ export function BlogSidebar({
   currentUrl,
   defaultTab,
   mode = "tab",
+  reserveToc = false,
   className,
 }: BlogSidebarProps) {
   const tocItems = useTOCItems();
-  const hasToc = tocItems.length > 0;
+  const hasToc = tocItems.length > 0 || reserveToc;
   const [tab, setTab] = useArticleNavTab(defaultTab);
   const panelId = useId();
   const activeTab = mode === "articles" ? "articles" : tab === "toc" && hasToc ? "toc" : "articles";
@@ -660,7 +679,7 @@ export function BlogSidebar({
                 <TextAlignStart className="size-4 shrink-0" />
                 {t("On this page")}
               </h2>
-              <BlogTocPane />
+              {tocItems.length > 0 ? <BlogTocPane /> : <BlogTOCPlaceholder className="px-1 py-3" />}
             </div>
           )}
         </div>

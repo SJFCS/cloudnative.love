@@ -72,6 +72,27 @@ export function BlogMobileToc({
   );
 }
 
+export function BlogMobileTocPlaceholder({
+  title,
+  className,
+}: {
+  title: string;
+  className?: string;
+}) {
+  return (
+    <MobileTocFrame className={cn("h-10 xl:hidden", className)} topClassName="top-0">
+      <div className="flex h-10 w-full items-center gap-2.5 bg-fd-card px-4 text-start text-sm text-fd-muted-foreground">
+        <span
+          aria-hidden="true"
+          className="size-[18px] shrink-0 rounded-full border-[1.5px] border-current/25"
+        />
+        <span className="min-w-0 flex-1 truncate">{title}</span>
+        <ChevronDownIcon className="mx-0.5 size-4 shrink-0" aria-hidden="true" />
+      </div>
+    </MobileTocFrame>
+  );
+}
+
 function ActiveHeading({
   items,
   active,

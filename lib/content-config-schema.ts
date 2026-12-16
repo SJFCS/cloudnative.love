@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { blogLayouts, defaultBlogLayout } from "./blog-layout";
 import {
   articleNavPlacements,
   articleNavTabs,
@@ -331,6 +332,7 @@ const blogArticleNavConfigSchema = z.object({
 });
 
 const blogConfigSchema = z.object({
+  defaultLayout: z.enum(blogLayouts).default(defaultBlogLayout),
   showImages: z.boolean().default(true),
   articleNav: blogArticleNavConfigSchema.default({
     placement: defaultArticleNavPlacement,
@@ -383,6 +385,7 @@ export const contentConfigSchema = z.object({
     },
   }),
   blog: blogConfigSchema.default({
+    defaultLayout: defaultBlogLayout,
     showImages: true,
     articleNav: {
       placement: defaultArticleNavPlacement,

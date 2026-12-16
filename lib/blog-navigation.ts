@@ -7,11 +7,12 @@ import { readReadingStats } from "./reading-stats";
 export interface BlogNavPost extends BlogPost {
   words: number;
   minutes: number;
+  hasToc: boolean;
 }
 
 export type BlogPageWithLoad = BlogPage & {
   data: BlogPage["data"] & {
-    load: () => Promise<{ _exports: Record<string, unknown> }>;
+    load: () => Promise<{ toc?: ReadonlyArray<unknown>; _exports: Record<string, unknown> }>;
   };
 };
 
@@ -26,14 +27,20 @@ export async function getBlogNavPosts(
   authorRegistry: BlogAuthorRegistry,
 ): Promise<BlogNavPost[]> {
   const posts = getPosts(pages, authorRegistry).sort(compareChronological);
-  const stats = new Map<string, { words: number; minutes: number }>();
+  const stats = new Map<string, { words: number; minutes: number; hasToc: boolean }>();
 
   await Promise.all(
     pages.map(async (page) => {
       try {
         const loaded = await page.data.load();
         const readingStats = readReadingStats(loaded._exports.readingStats);
-        if (readingStats) stats.set(page.url, readingStats);
+        stats.set(page.url, {
+          words: readingStats?.words ?? 0,
+          minutes: readingStats?.minutes ?? 0,
+          hasToc:
+            !page.data.hide_table_of_contents &&
+            (page.data.encrypted !== undefined || (loaded.toc?.length ?? 0) > 0),
+        });
       } catch (error) {
         console.error(`Failed to read reading stats for ${page.url}`, error);
       }
@@ -41,11 +48,12 @@ export async function getBlogNavPosts(
   );
 
   return posts.map((post) => {
-    const readingStats = stats.get(post.url);
+    const statsEntry = stats.get(post.url);
     return {
       ...post,
-      words: readingStats?.words ?? 0,
-      minutes: readingStats?.minutes ?? 0,
+      words: statsEntry?.words ?? 0,
+      minutes: statsEntry?.minutes ?? 0,
+      hasToc: statsEntry?.hasToc ?? false,
     };
   });
 }
@@ -66,6 +74,9 @@ function getBlogNavCacheKey(
       description: page.data.description,
       date: page.data.date?.toISOString(),
       image: page.data.image,
+      encrypted: page.data.encrypted,
+      articleNav: page.data.article_nav,
+      hideTableOfContents: page.data.hide_table_of_contents,
       pin: page.data.pin,
       tags: page.data.tags,
       authors: page.data.authors,

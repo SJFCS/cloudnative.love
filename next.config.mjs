@@ -21,6 +21,7 @@ export default (phase) => {
     },
     experimental: {
       globalNotFound: true,
+      prepareNavigation: true,
     },
     allowedDevOrigins: ["dev.cloudnative.love"],
     turbopack: {

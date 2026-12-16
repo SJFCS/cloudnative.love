@@ -33,11 +33,12 @@ export default async function RootLayout({
   const { lang } = await params;
   if (!isLocalizedLanguage(lang)) notFound();
 
-  const { site } = getContentConfig();
+  const { site, blog } = getContentConfig();
 
   return (
     <html
       lang={lang}
+      data-blog-layout={blog.defaultLayout}
       data-dev-theme={site.theme}
       data-brand-theme={site.brandTheme === false ? undefined : site.brandTheme}
       suppressHydrationWarning

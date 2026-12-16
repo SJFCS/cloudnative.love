@@ -7,11 +7,12 @@ import "../global.css";
 export const metadata = getRootMetadata("zh");
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const { site } = getContentConfig();
+  const { site, blog } = getContentConfig();
 
   return (
     <html
       lang="zh"
+      data-blog-layout={blog.defaultLayout}
       data-dev-theme={site.theme}
       data-brand-theme={site.brandTheme === false ? undefined : site.brandTheme}
       suppressHydrationWarning

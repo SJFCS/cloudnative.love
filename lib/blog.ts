@@ -1,6 +1,7 @@
 import { createGetUrl, type Page } from "fumadocs-core/source";
 import type { z } from "zod";
 import type { BlogAuthor, BlogAuthorRegistry } from "./authors";
+import type { ArticleNavPlacement } from "./blog-navigation-shared";
 import type { blogPageSchema } from "./frontmatter/schemas";
 import { i18n } from "./i18n";
 import { getBlogPostImageUrl } from "./shared";
@@ -40,6 +41,9 @@ export interface BlogPost {
   image?: string;
   /** pinned posts come first, lower values have higher priority */
   pin?: number;
+  encrypted?: boolean;
+  /** per-post article navigation placement override */
+  articleNav?: ArticleNavPlacement;
   tags: BlogTag[];
   authors: BlogAuthor[];
 }
@@ -103,6 +107,8 @@ export function getPosts(
       date: data.date === undefined ? undefined : new Date(data.date),
       image: data.image ?? getBlogPostImageUrl({ slugs, locale }).url,
       pin: data.pin,
+      encrypted: data.encrypted !== undefined,
+      articleNav: data.article_nav,
       tags: [],
       authors: postAuthors,
     };
@@ -125,10 +131,10 @@ export function getPosts(
 }
 
 /** the post of `url`, and the posts published right after (`newer`) and before (`older`) it */
-export function findPost(
-  posts: BlogPost[],
+export function findPost<T extends BlogPost>(
+  posts: T[],
   url: string,
-): { post: BlogPost; newer?: BlogPost; older?: BlogPost } | undefined {
+): { post: T; newer?: T; older?: T } | undefined {
   const chronological = [...posts].sort(compareChronological);
   const index = chronological.findIndex((post) => post.url === url);
   const post = chronological[index];
@@ -153,10 +159,10 @@ export function getTags(posts: BlogPost[]): (BlogTag & { count: number })[] {
 }
 
 /** a tag and its posts, `undefined` when no post has it */
-export function getTagPosts(posts: BlogPost[], routeParam: string) {
+export function getTagPosts<T extends BlogPost>(posts: T[], routeParam: string) {
   const keys = new Set([routeParam, decode(routeParam)]);
   let tag: BlogTag | undefined;
-  const tagged: BlogPost[] = [];
+  const tagged: T[] = [];
 
   for (const post of posts) {
     const match = post.tags.find((item) => keys.has(item.name));
