@@ -1,15 +1,12 @@
-import { constants } from "node:fs";
-import { access, readFile } from "node:fs/promises";
-import { homedir } from "node:os";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import type { ImageResponseOptions } from "next/server";
 import { fixed, OG_HEIGHT, OG_WIDTH, type OgPalette, seededRandom } from "./background-utils";
+import { getOgImageCacheKey, readOgImageCache, writeOgImageCache } from "./cache";
 import {
   type ExtraComposition,
   extraCompositionArt,
   extraCompositions,
 } from "./extra-compositions";
+import { getOgFontOptions } from "./fonts";
 
 type BaseComposition =
   | "blueprint"
@@ -667,71 +664,6 @@ function trimDescription(description: string): string {
   return result;
 }
 
-let fontOptionsPromise: Promise<ImageResponseOptions["fonts"]> | undefined;
-
-async function exists(path: string | undefined): Promise<boolean> {
-  if (!path) return false;
-
-  try {
-    await access(path, constants.R_OK);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function readOptionalFont(path: string | undefined, fallback: Buffer | Promise<Buffer>) {
-  return (await exists(path)) && path ? readFile(path) : fallback;
-}
-
-async function loadFontOptions(): Promise<ImageResponseOptions["fonts"]> {
-  const fallbackRegularPath = join(process.cwd(), "lib/og/JetBrainsMono-Regular.ttf");
-  const fallbackBoldPath = join(process.cwd(), "lib/og/JetBrainsMono-Bold.ttf");
-  const fallbackRegular = readFile(fallbackRegularPath);
-  const fallbackBold = readFile(fallbackBoldPath);
-  const mapleCandidates = [
-    process.env.OG_FONT_PATH,
-    join(process.cwd(), "lib/og/MapleMono-NF-CN-Regular.ttf"),
-    join(homedir(), "Library/Fonts/MapleMono-NF-CN-Regular.ttf"),
-    join(homedir(), ".local/share/fonts/MapleMono-NF-CN-Regular.ttf"),
-    "/usr/share/fonts/truetype/maple/MapleMono-NF-CN-Regular.ttf",
-    "/usr/local/share/fonts/MapleMono-NF-CN-Regular.ttf",
-  ];
-  const mapleBoldCandidates = [
-    process.env.OG_FONT_BOLD_PATH,
-    join(process.cwd(), "lib/og/MapleMono-NF-CN-Bold.ttf"),
-    join(homedir(), "Library/Fonts/MapleMono-NF-CN-Bold.ttf"),
-    join(homedir(), ".local/share/fonts/MapleMono-NF-CN-Bold.ttf"),
-    "/usr/share/fonts/truetype/maple/MapleMono-NF-CN-Bold.ttf",
-    "/usr/local/share/fonts/MapleMono-NF-CN-Bold.ttf",
-  ];
-  const mapleRegularPath = (
-    await Promise.all(
-      mapleCandidates.map(async (path) => ((await exists(path)) ? path : undefined)),
-    )
-  ).find(Boolean);
-  const mapleBoldPath = (
-    await Promise.all(
-      mapleBoldCandidates.map(async (path) => ((await exists(path)) ? path : undefined)),
-    )
-  ).find(Boolean);
-  const regular = await readOptionalFont(mapleRegularPath, fallbackRegular);
-  const bold = await readOptionalFont(mapleBoldPath, mapleRegularPath ? regular : fallbackBold);
-
-  return [
-    { name: "OG", data: regular, weight: 400, style: "normal" },
-    { name: "OG", data: bold, weight: 700, style: "normal" },
-  ];
-}
-
-function getFontOptions() {
-  fontOptionsPromise ??= loadFontOptions().catch((error) => {
-    fontOptionsPromise = undefined;
-    throw error;
-  });
-  return fontOptionsPromise;
-}
-
 export async function generateOgImage({
   seed,
   title,
@@ -745,8 +677,25 @@ export async function generateOgImage({
   const titleSize = titleFontSize(title);
   const descriptionText = description?.trim() ? trimDescription(description) : undefined;
   const descriptionSize = descriptionText ? descriptionFontSize(descriptionText) : undefined;
+  const useCache = process.env.NODE_ENV === "production";
+  const cacheKey = useCache
+    ? await getOgImageCacheKey({ seed, title, description, site, composition, palette })
+    : undefined;
 
-  return new ImageResponse(
+  if (cacheKey && process.env.CLOUDNATIVE_FORCE_BUILD !== "1") {
+    const cached = await readOgImageCache(cacheKey);
+    if (cached) {
+      return new Response(cached, {
+        status: 200,
+        headers: {
+          "content-type": "image/png",
+          "cache-control": "public, max-age=0, must-revalidate",
+        },
+      });
+    }
+  }
+
+  const response = new ImageResponse(
     <div
       style={{
         position: "relative",
@@ -882,7 +831,17 @@ export async function generateOgImage({
     {
       width: OG_WIDTH,
       height: OG_HEIGHT,
-      fonts: await getFontOptions(),
+      fonts: await getOgFontOptions(),
     },
   );
+
+  if (!cacheKey) return response;
+
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  await writeOgImageCache(cacheKey, bytes);
+  return new Response(bytes, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
 }

@@ -104,6 +104,17 @@ The build is split so environments without Chrome can skip PDF generation:
 staged content from `.sealed/content`. When a project has no encrypted pages and
 no resume, the preparer needs neither a keyring nor Chrome.
 
+`pnpm build:site` runs `tools/build-cache/build-site.mjs`, which wraps
+`next build` and keeps route artifacts in `.next/cache/cloudnative-build` and
+generated OG PNGs in `.next/cache/cloudnative-og`. Unchanged docs, blog posts,
+tags, `llms.mdx` files, and OG images are reused instead of being rendered again.
+The cache lives under `.next/cache`, so CI needs to preserve that directory to
+reuse it across runs; both GitHub Actions workflows persist
+`.next/cache/cloudnative-build` and `.next/cache/cloudnative-og` with
+`actions/cache`. Run `pnpm build:site -- --force` (or set
+`CLOUDNATIVE_FORCE_BUILD=1`) to ignore the cache. Override the cache locations
+with `CLOUDNATIVE_BUILD_CACHE_DIR` and `CLOUDNATIVE_OG_CACHE_DIR` when needed.
+
 ### Cloudflare Pages
 
 This repository includes `.github/workflows/deploy-cloudflare-pages.yml`, which

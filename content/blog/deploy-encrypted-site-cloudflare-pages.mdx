@@ -64,12 +64,12 @@ Cloudflare Pages 可以直接构建普通静态站点，也支持加密环境变
 `pnpm build:site` 内部仍然会先运行内容预处理：
 
 ```sh
-node tools/sealed-pages/cli.js prepare && env -u SEALED_PAGES_KEYRING next build
+node tools/sealed-pages/cli.js prepare && node tools/build-cache/build-site.mjs
 ```
 
 这是必要的，因为 Fumadocs 读取的是预处理后的 `.sealed/content/`，不再直接读取原始的 `content/`。即使站点没有任何加密文档，`prepare` 也负责把普通 Markdown 和 MDX 复制到暂存目录，所以不要直接改成裸 `next build`。
 
-`prepare` 会读取 `SEALED_PAGES_KEYRING` 指向的文件；随后的 `next build` 用 `env -u` 去掉这个环境变量，避免 keyring 路径进入 Next.js 构建进程。完整构建里的 `sealed:pdf` 仍会继承外层环境变量，因此可以继续用同一份 keyring 加密 PDF。
+`prepare` 会读取 `SEALED_PAGES_KEYRING` 指向的文件；随后的 `build-site.mjs` 在启动 `next build` 前去掉这个环境变量，避免 keyring 路径进入 Next.js 构建进程。`build-site.mjs` 还会按内容指纹复用 `.next/cache` 中未变更的文档页面、`llms.mdx` 和 OG 图片，只有未命中的路由才会重新生成；需要忽略缓存时运行 `pnpm build:site -- --force`。完整构建里的 `sealed:pdf` 仍会继承外层环境变量，因此可以继续用同一份 keyring 加密 PDF。
 
 ## 第一步：准备持久 keyring
 

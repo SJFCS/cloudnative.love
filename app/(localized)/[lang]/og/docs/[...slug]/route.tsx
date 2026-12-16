@@ -12,6 +12,6 @@ export async function GET(
   return generateDocsOgImage(lang, slug);
 }
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
   return getLocalizedDocsOgParams();
 }

@@ -15,14 +15,14 @@ interface RelatedPostCandidate {
 }
 
 /**
- * Randomly picks posts that share at least one tag with the current post.
+ * Deterministically shuffles posts that share at least one tag with the current post.
  * The current post is always excluded.
  */
 export function pickRandomRelatedPosts<T extends RelatedPostCandidate>(
   posts: readonly T[],
   currentUrl: string,
   limit: number,
-  random: () => number = Math.random,
+  random: () => number = createSeededRandom(currentUrl),
 ): T[] {
   if (limit <= 0) return [];
 
@@ -39,7 +39,7 @@ export function groupRandomRelatedPosts<T extends RelatedPostCandidate>(
   currentUrl: string,
   limit: number,
   initial: readonly T[],
-  random: () => number = Math.random,
+  random: () => number = createSeededRandom(currentUrl),
 ): T[][] {
   if (limit <= 0) return [];
 
@@ -88,6 +88,23 @@ function shuffle<T>(items: readonly T[], random: () => number): T[] {
   }
 
   return result;
+}
+
+function createSeededRandom(seed: string): () => number {
+  let state = 2166136261;
+
+  for (let index = 0; index < seed.length; index++) {
+    state ^= seed.charCodeAt(index);
+    state = Math.imul(state, 16777619);
+  }
+
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 function getRelatedCandidates<T extends RelatedPostCandidate>(

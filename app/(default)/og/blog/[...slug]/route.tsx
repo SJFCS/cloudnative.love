@@ -9,6 +9,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   return generateBlogOgImage("zh", slug);
 }
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
   return getDefaultBlogOgParams();
 }

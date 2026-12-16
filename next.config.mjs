@@ -12,6 +12,7 @@ export default (phase) => {
   const config = {
     reactStrictMode: true,
     ...(isDev ? {} : { output: "export" }),
+    generateBuildId: async () => process.env.CLOUDNATIVE_BUILD_ID?.trim() || null,
     trailingSlash: true,
     pageExtensions: isDev
       ? ["tsx", "ts", "jsx", "js", "dev.ts", "dev.tsx"]

@@ -47,6 +47,7 @@ export const source = loader({
 });
 
 interface DocsPageTree extends Root {
+  $id: string;
   $stableId: string;
 }
 

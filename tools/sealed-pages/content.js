@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { mkdir, readdir, readFile, readlink, rm, symlink, writeFile } from "node:fs/promises";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -140,7 +140,10 @@ export async function prepareSealedContent(options = {}) {
       );
     }
 
-    const envelope = await encryptPageBytes(plaintext, key, { pageId: artifactId });
+    const envelope = await encryptPageBytes(plaintext, key, {
+      pageId: artifactId,
+      ...deriveDeterministicEncryption(plaintext, key, artifactId),
+    });
     const parsed = parseEnvelope(envelope, { pageId: artifactId });
     const ciphertextHash = sha256(envelope);
     const ciphertextRelativePath = `sealed-content/v1/${artifactId}/${ciphertextHash}.bin`;
@@ -215,7 +218,10 @@ export async function prepareSealedContent(options = {}) {
       );
     }
 
-    const envelope = await encryptPageBytes(plaintext, key, { pageId: artifactId });
+    const envelope = await encryptPageBytes(plaintext, key, {
+      pageId: artifactId,
+      ...deriveDeterministicEncryption(plaintext, key, artifactId),
+    });
     const parsed = parseEnvelope(envelope, { pageId: artifactId });
     const ciphertextHash = sha256(envelope);
     const ciphertextRelativePath = `sealed-content/v1/${artifactId}/${ciphertextHash}.bin`;
@@ -816,6 +822,20 @@ function splitHref(href) {
 
 function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
+}
+
+function deriveDeterministicEncryption(plaintext, key, artifactId) {
+  const digest = createHmac("sha256", key)
+    .update("cloudnative-sealed-page-v1\0")
+    .update(artifactId)
+    .update("\0")
+    .update(plaintext)
+    .digest();
+
+  return {
+    iv: new Uint8Array(digest.subarray(0, 12)),
+    buildId: new Uint8Array(digest.subarray(12, 28)),
+  };
 }
 
 function replacePageExtension(relativePath, extension) {

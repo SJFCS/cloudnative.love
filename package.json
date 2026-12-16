@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "pnpm build:site && pnpm sealed:pdf",
-    "build:site": "node tools/sealed-pages/cli.js prepare && env -u SEALED_PAGES_KEYRING next build",
+    "build:site": "node tools/sealed-pages/cli.js prepare && node tools/build-cache/build-site.mjs",
     "dev": "node tools/sealed-pages/cli.js dev",
     "dev:og": "NEXT_PUBLIC_SITE_URL=http://localhost:3000 node tools/sealed-pages/cli.js dev",
     "dev:sealed": "node tools/sealed-pages/cli.js dev",

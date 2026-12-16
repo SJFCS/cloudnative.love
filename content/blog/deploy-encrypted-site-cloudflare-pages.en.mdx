@@ -64,12 +64,12 @@ Cloudflare Pages can build an ordinary static site and supports encrypted enviro
 `pnpm build:site` still runs the content preparer first:
 
 ```sh
-node tools/sealed-pages/cli.js prepare && env -u SEALED_PAGES_KEYRING next build
+node tools/sealed-pages/cli.js prepare && node tools/build-cache/build-site.mjs
 ```
 
 This is required because Fumadocs reads the prepared `.sealed/content/` tree rather than the original `content/` directory. Even when the site has no encrypted documents, `prepare` copies ordinary Markdown and MDX into the staging tree, so do not replace this with a bare `next build`.
 
-The preparer reads the file named by `SEALED_PAGES_KEYRING`, then `next build` uses `env -u` to remove that variable from the Next.js process. The `sealed:pdf` step in the full build still inherits the outer environment and can use the same keyring to encrypt PDFs.
+The preparer reads the file named by `SEALED_PAGES_KEYRING`, then `build-site.mjs` removes that variable before spawning `next build` so the keyring path never reaches the Next.js process. It also reuses unchanged document pages, `llms.mdx` files, and OG images from `.next/cache` based on content fingerprints, rendering only cache misses; run `pnpm build:site -- --force` to ignore the cache. The `sealed:pdf` step in the full build still inherits the outer environment and can use the same keyring to encrypt PDFs.
 
 ## Step 1: Prepare a persistent keyring
 
