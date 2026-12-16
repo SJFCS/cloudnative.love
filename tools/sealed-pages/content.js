@@ -2,7 +2,7 @@ import { createHash, createHmac } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { mkdir, readdir, readFile, readlink, rm, symlink, writeFile } from "node:fs/promises";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { parse as parseYaml } from "yaml";
+import { parseDocument, parse as parseYaml } from "yaml";
 import {
   detectImageMime,
   imageMimeForExtension,
@@ -21,9 +21,11 @@ import {
   RESUME_PAYLOAD_VERSION,
 } from "../../lib/resume-model.mjs";
 import { parseResumeNextYaml, parseResumeYaml } from "../../lib/resume-source.mjs";
+import { readSealedFeatures } from "./features.js";
 import { assertPageId, encryptPageBytes, parseEnvelope } from "./format.js";
 import { convertMarkdownDocument } from "./markdown.js";
 import { createOrUpdateKey, loadKeyring } from "./node.js";
+import { clearResumePdfArtifacts } from "./resume-artifacts.js";
 
 export const STAGED_CONTENT_DIR = ".sealed/content";
 export const STAGED_DOCS_DIR = ".sealed/content/docs";
@@ -61,6 +63,7 @@ const COLLECTIONS = [
 export async function prepareSealedContent(options = {}) {
   const projectRoot = resolve(options.projectRoot ?? process.cwd());
   const autoGenerateKeys = options.autoGenerateKeys === true;
+  const { encryptionEnabled, resumeEnabled } = await readSealedFeatures(projectRoot);
   const keyringPath = resolve(
     projectRoot,
     options.keyringPath ?? process.env.SEALED_PAGES_KEYRING ?? DEFAULT_KEYRING_FILE,
@@ -76,16 +79,22 @@ export async function prepareSealedContent(options = {}) {
         collection,
         languages,
         defaultLanguage,
+        encryptionEnabled,
       })),
     );
   }
 
-  const resumeSource = await readResumeSource(projectRoot, {
-    strictEnv: options.strictResumeEnv ?? !autoGenerateKeys,
-  });
+  const resumeSource =
+    encryptionEnabled && resumeEnabled
+      ? await readResumeSource(projectRoot, {
+          strictEnv: options.strictResumeEnv ?? !autoGenerateKeys,
+        })
+      : null;
   const pageEntries = entries.filter((entry) => entry.kind === "page");
   const entriesByPath = new Map(pageEntries.map((entry) => [entry.sourcePath, entry]));
-  const encryptedEntries = pageEntries.filter((entry) => entry.frontmatter.encrypted !== undefined);
+  const encryptedEntries = encryptionEnabled
+    ? pageEntries.filter((entry) => entry.frontmatter.encrypted !== undefined)
+    : [];
 
   const keys = await resolveKeys({
     keyIds: [
@@ -267,6 +276,9 @@ export async function prepareSealedContent(options = {}) {
   } else {
     await rm(resumeArtifactPath, { force: true });
   }
+  if (!encryptionEnabled || !resumeEnabled) {
+    await clearResumePdfArtifacts({ projectRoot });
+  }
 
   return {
     keyringPath,
@@ -339,7 +351,13 @@ async function readResumeSource(projectRoot, options = {}) {
   };
 }
 
-async function scanCollection({ projectRoot, collection, languages, defaultLanguage }) {
+async function scanCollection({
+  projectRoot,
+  collection,
+  languages,
+  defaultLanguage,
+  encryptionEnabled,
+}) {
   const sourceRoot = resolve(projectRoot, collection.sourceDir);
   const stagedRoot = resolve(projectRoot, collection.stagedDir);
   if (!existsSync(sourceRoot)) return [];
@@ -367,14 +385,22 @@ async function scanCollection({ projectRoot, collection, languages, defaultLangu
 
     if (!PAGE_EXTENSIONS.has(extension)) continue;
 
-    const sourceBytes = await readFile(sourcePath);
+    let sourceBytes = await readFile(sourcePath);
     let sourceText;
     try {
       sourceText = new TextDecoder("utf-8", { fatal: true }).decode(sourceBytes);
     } catch {
       throw new Error(`${relative(projectRoot, sourcePath)} must be valid UTF-8.`);
     }
-    const parsed = parseContentDocument(sourceText, relative(projectRoot, sourcePath));
+    const parsed = parseContentDocument(sourceText, relative(projectRoot, sourcePath), {
+      validateEncrypted: encryptionEnabled,
+    });
+    const stagedEncrypted = encryptionEnabled && parsed.frontmatter.encrypted !== undefined;
+    if (!encryptionEnabled && parsed.frontmatter.encrypted !== undefined) {
+      const frontmatterBlock = stripEncryptedFrontmatter(parsed.frontmatterBlock);
+      sourceBytes = Buffer.from(`${frontmatterBlock}\n${parsed.body}`);
+      delete parsed.frontmatter.encrypted;
+    }
     const fileParts = parsePageFilename(relativePath, languages, defaultLanguage);
     const route = buildPageRoute({
       collection,
@@ -383,10 +409,9 @@ async function scanCollection({ projectRoot, collection, languages, defaultLangu
       sourceLabel: relative(projectRoot, sourcePath),
       defaultLanguage,
     });
-    const targetRelativePath =
-      parsed.frontmatter.encrypted !== undefined
-        ? replacePageExtension(relativePath, ".mdx")
-        : relativePath;
+    const targetRelativePath = stagedEncrypted
+      ? replacePageExtension(relativePath, ".mdx")
+      : relativePath;
 
     entries.push({
       kind: "page",
@@ -474,7 +499,7 @@ function buildPageRoute({ collection, fileParts, frontmatter, sourceLabel, defau
   return `${localePrefix}${collection.basePath}${encodedSegments ? `/${encodedSegments}` : ""}/`;
 }
 
-function parseContentDocument(source, sourceLabel) {
+function parseContentDocument(source, sourceLabel, options = {}) {
   const text = source.charCodeAt(0) === 0xfeff ? source.slice(1) : source;
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)(?:\r?\n|$)/);
   if (!match) {
@@ -495,7 +520,7 @@ function parseContentDocument(source, sourceLabel) {
   }
 
   const frontmatter = parsed;
-  if (frontmatter.encrypted !== undefined) {
+  if (options.validateEncrypted !== false && frontmatter.encrypted !== undefined) {
     const encrypted = frontmatter.encrypted;
     if (!encrypted || typeof encrypted !== "object" || Array.isArray(encrypted)) {
       throw new Error(`${sourceLabel}: encrypted metadata must be a mapping with an id.`);
@@ -536,6 +561,15 @@ function parseContentDocument(source, sourceLabel) {
 function createStub(entry, { artifactId, buildId, ciphertextUrl, locale }) {
   const body = `<EncryptedDocument artifactId="${escapeJsxAttribute(artifactId)}" buildId="${escapeJsxAttribute(buildId)}" source="${escapeJsxAttribute(ciphertextUrl)}" locale="${escapeJsxAttribute(locale)}" />\n`;
   return `${entry.frontmatterBlock}\n\n${body}`;
+}
+
+function stripEncryptedFrontmatter(frontmatterBlock) {
+  const match = /^---\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)$/.exec(frontmatterBlock);
+  if (!match) return frontmatterBlock;
+  const document = parseDocument(match[1]);
+  document.delete("encrypted");
+  const content = document.toString({ lineWidth: 0 }).trimEnd() || "{}";
+  return `---\n${content}\n---`;
 }
 
 function escapeJsxAttribute(value) {

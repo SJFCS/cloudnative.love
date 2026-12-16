@@ -52,6 +52,10 @@ site:
         collapse: always
   pageFooter:
     gitInfo: true
+  encryption:
+    enabled: true # global encryption switch for docs, blog, and resume
+  resume:
+    enabled: true # encrypted /resume/ page and PDFs; requires encryption.enabled
   giscus:
     enabled: false
 
@@ -80,6 +84,11 @@ links (`http(s)`, `mailto`, `tel`, and protocol-relative URLs) and non-HTML targ
 such as RSS XML never prefetch. Missing optional component fields receive the
 defaults defined in `lib/content-config-schema.ts`.
 
+`site.encryption.enabled: false` builds pages that declare `encrypted:` frontmatter as
+plain Markdown/MDX, skips keyring requirements, and removes encrypted/resume artifacts.
+`site.resume.enabled` controls both the `/resume/` page and its PDF generation; it must be
+`false` when encryption is disabled and defaults to `true` when encryption is enabled.
+
 ## Deployment
 
 Production uses `https://cloudnative.love` and is a pure static export.
@@ -101,8 +110,9 @@ The build is split so environments without Chrome can skip PDF generation:
 | `pnpm sealed:pdf` | Resume PDFs for an existing `out/` | Yes                              | Yes             |
 
 `pnpm build:site` still runs the sealed-page preparer because Fumadocs reads its
-staged content from `.sealed/content`. When a project has no encrypted pages and
-no resume, the preparer needs neither a keyring nor Chrome.
+staged content from `.sealed/content`. When encryption or resume is disabled in
+`content/config.yaml`, the preparer and PDF step skip the disabled work and need
+neither a keyring nor Chrome for it.
 
 `pnpm build:site` runs `tools/build-cache/build-site.mjs`, which wraps
 `next build` and keeps route artifacts in `.next/cache/cloudnative-build` and

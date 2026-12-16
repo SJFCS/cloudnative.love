@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readSealedFeatures } from "../sealed-pages/features.js";
 import { buildIdForCodeHash, computeCodeHash } from "./fingerprint.mjs";
 
 const projectRoot = resolve(fileURLToPath(new URL("../..", import.meta.url)));
@@ -45,6 +46,16 @@ async function main() {
   if (exitCode !== 0) {
     process.exitCode = exitCode ?? 1;
     return;
+  }
+
+  const features = await readSealedFeatures(projectRoot);
+  if (!features.encryptionEnabled || !features.resumeEnabled) {
+    await rm(join(outDir, "resume"), { recursive: true, force: true });
+    await rm(join(outDir, "sealed-resume-pdf"), { recursive: true, force: true });
+    await rm(join(outDir, "resume-pdf-artifact.json"), { force: true });
+  }
+  if (!features.encryptionEnabled) {
+    await rm(join(outDir, "sealed-content"), { recursive: true, force: true });
   }
 
   const states = await readBuildStates(stateDir);

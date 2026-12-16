@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { prepareSealedContent } from "./content.js";
 import { buildSealedPages, createOrUpdateKey, createShareUrl, loadKeyring } from "./node.js";
-import { generateResumePdfs } from "./pdf.js";
+import { generateResumePdfs, resumePdfSkipMessage } from "./pdf.js";
 import { listSealedAddresses, printContentShareLinks, runSiteDev } from "./site.js";
 
 const [command, ...rawArguments] = process.argv.slice(2);
@@ -99,7 +99,7 @@ try {
     console.log(
       result.artifact
         ? `Generated ${result.artifact.documents.length} encrypted resume PDF(s).`
-        : "Skipped resume PDF generation because the resume body is empty.",
+        : resumePdfSkipMessage(result.skippedReason),
     );
   } else {
     printUsage();

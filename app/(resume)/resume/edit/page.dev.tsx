@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { ResumeEditor } from "@/components/resume/resume-editor";
+import { getContentConfig } from "@/lib/content-config";
 import type { ResumeEditorFile } from "@/lib/resume-artifact";
 
 export const metadata: Metadata = {
@@ -15,6 +17,9 @@ export default async function ResumeEditPage({
 }: {
   searchParams: Promise<{ file?: string | string[] | undefined }>;
 }) {
+  const { encryption, resume } = getContentConfig().site;
+  if (!encryption.enabled || !resume.enabled) notFound();
+
   const query = await searchParams;
   const requested = Array.isArray(query.file) ? query.file[0] : query.file;
   const initialFile: ResumeEditorFile = requested === "certificates" ? "certificates" : "resume";

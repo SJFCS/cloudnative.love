@@ -17,6 +17,22 @@ decryption for static sites. It has three publishing modes:
 All modes use the same AES-256-GCM envelope format, keyring, and `#key=` URL fragment sharing.
 No backend, database, or Worker is involved.
 
+Site-wide switches live in `content/config.yaml`:
+
+```yaml
+site:
+  encryption:
+    enabled: true
+  resume:
+    enabled: true # requires site.encryption.enabled
+```
+
+When `site.encryption.enabled` is `false`, pages that declare `encrypted:` frontmatter are
+staged as plain content without requiring a keyring, and resume preparation is skipped.
+`site.resume.enabled` must also be `false` in that mode. With encryption enabled,
+`site.resume.enabled: false` skips the `/resume/` page, PDF generation, and dev resume editor/API
+even when the resume source files exist; stale resume artifacts are removed.
+
 ## Content metadata integration
 
 ### Authoring
@@ -165,6 +181,11 @@ to force them. Keyed output is sensitive; do not paste it into public logs.
 The resume is a custom route outside the Fumadocs docs and blog layouts. It reuses the same
 preparer, envelope format, keyring, manifest, and `#key=` share links, but renders its own
 independent UI and payload.
+
+Set `site.resume.enabled: false` under `site` in `content/config.yaml` to turn the resume off
+without deleting `content/certificates.yaml` or `content/resume.yaml`. This skips `/resume/`
+rendering and PDF generation and cleans stale resume artifacts. It requires
+`site.encryption.enabled: true` to be enabled.
 
 ### Source files and schema
 

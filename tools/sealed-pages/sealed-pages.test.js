@@ -56,6 +56,7 @@ import {
   validateSelfContainedHtml,
 } from "./node.js";
 import {
+  generateResumePdfs,
   publishResumePdfArtifacts,
   RESUME_PDF_METADATA_FILE,
   RESUME_PDF_OUT_DIRECTORY,
@@ -708,6 +709,178 @@ test("encrypted metadata is validated before any body is staged", async (context
       entry.expected,
     );
   }
+});
+
+test("disabling encryption publishes encrypted-marked pages as plain content and skips resume outputs", async (context) => {
+  const projectRoot = await mkdtemp(join(tmpdir(), "sealed-encryption-disabled-"));
+  context.after(() => rm(projectRoot, { recursive: true, force: true }));
+
+  await writeProjectFile(
+    projectRoot,
+    "content/config.yaml",
+    `site:
+  encryption:
+    enabled: false
+  resume:
+    enabled: false
+`,
+  );
+  await writeProjectFile(
+    projectRoot,
+    "content/docs/private.mdx",
+    `---
+title: Plain note
+description: Public summary
+encrypted:
+  id: private-note
+---
+
+# Plain body remains available
+`,
+  );
+  await writeProjectFile(projectRoot, RESUME_CERTIFICATES_SOURCE_FILE, "not-valid-resume: true\n");
+  await writeProjectFile(projectRoot, RESUME_SOURCE_FILE, `phone: \${MISSING_PHONE}\n`);
+  await writeProjectFile(projectRoot, RESUME_ARTIFACT_FILE, '{"stale":true}\n');
+  await writeProjectFile(projectRoot, RESUME_PDF_METADATA_FILE, '{"stale":true}\n');
+  await writeProjectFile(projectRoot, "public/resume-pdf-artifact.json", '{"stale":true}\n');
+  await writeProjectFile(projectRoot, "public/sealed-resume-pdf/v1/stale.bin", "stale");
+
+  const keyringPath = join(projectRoot, ".sealed/keys.json");
+  const result = await prepareSealedContent({ projectRoot, keyringPath });
+  assert.equal(result.pages.length, 0);
+  assert.equal(existsSync(keyringPath), false);
+
+  const staged = await readFile(join(projectRoot, STAGED_CONTENT_DIR, "docs/private.mdx"), "utf8");
+  assert.ok(staged.includes("title: Plain note"));
+  assert.ok(staged.includes("# Plain body remains available"));
+  assert.equal(staged.includes("encrypted:"), false);
+  assert.equal(staged.includes("<EncryptedDocument"), false);
+
+  const manifest = JSON.parse(await readFile(join(projectRoot, SEALED_MANIFEST_FILE), "utf8"));
+  assert.deepEqual(manifest.pages, []);
+  assert.equal(existsSync(join(projectRoot, RESUME_ARTIFACT_FILE)), false);
+  assert.equal(existsSync(join(projectRoot, RESUME_PDF_METADATA_FILE)), false);
+  assert.equal(existsSync(join(projectRoot, "public/resume-pdf-artifact.json")), false);
+  assert.equal(existsSync(join(projectRoot, "public/sealed-resume-pdf")), false);
+  assert.equal(
+    existsSync(join(projectRoot, "public/sealed-content"))
+      ? (await collectFiles(join(projectRoot, "public/sealed-content"))).length
+      : 0,
+    0,
+  );
+});
+
+test("disabling resume keeps encrypted docs while skipping resume preparation and cleanup", async (context) => {
+  const projectRoot = await mkdtemp(join(tmpdir(), "sealed-resume-disabled-"));
+  context.after(() => rm(projectRoot, { recursive: true, force: true }));
+
+  await writeProjectFile(
+    projectRoot,
+    "content/config.yaml",
+    `site:
+  encryption:
+    enabled: true
+  resume:
+    enabled: false
+`,
+  );
+  await writeProjectFile(
+    projectRoot,
+    "content/blog/private.mdx",
+    `---
+title: Private post
+description: Public summary
+date: 2026-12-16
+encrypted:
+  id: private-post
+---
+
+# Hidden body
+`,
+  );
+  await writeProjectFile(projectRoot, RESUME_CERTIFICATES_SOURCE_FILE, "not-valid-resume: true\n");
+  await writeProjectFile(projectRoot, RESUME_ARTIFACT_FILE, '{"stale":true}\n');
+  await writeProjectFile(projectRoot, "public/sealed-resume-pdf/v1/stale.bin", "stale");
+  await writeProjectFile(projectRoot, "public/resume-pdf-artifact.json", '{"stale":true}\n');
+
+  const keyringPath = join(projectRoot, ".sealed/keys.json");
+  const result = await prepareSealedContent({
+    projectRoot,
+    keyringPath,
+    autoGenerateKeys: true,
+  });
+  assert.deepEqual(
+    result.pages.map((page) => page.collection),
+    ["blog"],
+  );
+  assert.equal(result.pages[0].keyId, "private-post");
+
+  const keys = await loadKeyring(keyringPath);
+  assert.equal(keys.has("private-post"), true);
+  assert.equal(keys.has("resume"), false);
+  assert.equal(existsSync(join(projectRoot, RESUME_ARTIFACT_FILE)), false);
+  assert.equal(existsSync(join(projectRoot, "public/sealed-resume-pdf")), false);
+  assert.equal(existsSync(join(projectRoot, "public/resume-pdf-artifact.json")), false);
+
+  const staged = await readFile(join(projectRoot, STAGED_CONTENT_DIR, "blog/private.mdx"), "utf8");
+  assert.ok(staged.includes("<EncryptedDocument"));
+  assert.equal(staged.includes("Hidden body"), false);
+});
+
+test("resume cannot be enabled while encryption is disabled", async (context) => {
+  const projectRoot = await mkdtemp(join(tmpdir(), "sealed-invalid-features-"));
+  context.after(() => rm(projectRoot, { recursive: true, force: true }));
+
+  await writeProjectFile(
+    projectRoot,
+    "content/config.yaml",
+    `site:
+  encryption:
+    enabled: false
+  resume:
+    enabled: true
+`,
+  );
+
+  await assert.rejects(
+    () =>
+      prepareSealedContent({ projectRoot, keyringPath: join(projectRoot, ".sealed/keys.json") }),
+    /site\.resume\.enabled requires site\.encryption\.enabled/,
+  );
+});
+
+test("resume PDF generation skips without keyring or Chrome when the feature is disabled", async (context) => {
+  const projectRoot = await mkdtemp(join(tmpdir(), "sealed-pdf-disabled-"));
+  context.after(() => rm(projectRoot, { recursive: true, force: true }));
+
+  await writeProjectFile(
+    projectRoot,
+    "content/config.yaml",
+    `site:
+  encryption:
+    enabled: true
+  resume:
+    enabled: false
+`,
+  );
+  await writeProjectFile(projectRoot, RESUME_PDF_METADATA_FILE, '{"stale":true}\n');
+  await writeProjectFile(projectRoot, "public/resume-pdf-artifact.json", '{"stale":true}\n');
+  await writeProjectFile(projectRoot, "public/sealed-resume-pdf/v1/stale.bin", "stale");
+  await writeProjectFile(projectRoot, "out/resume-pdf-artifact.json", '{"stale":true}\n');
+  await writeProjectFile(projectRoot, "out/sealed-resume-pdf/v1/stale.bin", "stale");
+
+  const result = await generateResumePdfs({
+    projectRoot,
+    keyringPath: join(projectRoot, "missing-keys.json"),
+    chromePath: "/definitely/missing/chrome",
+  });
+  assert.equal(result.artifact, null);
+  assert.equal(result.skippedReason, "resume-disabled");
+  assert.equal(existsSync(join(projectRoot, RESUME_PDF_METADATA_FILE)), false);
+  assert.equal(existsSync(join(projectRoot, "public/resume-pdf-artifact.json")), false);
+  assert.equal(existsSync(join(projectRoot, "public/sealed-resume-pdf")), false);
+  assert.equal(existsSync(join(projectRoot, "out/resume-pdf-artifact.json")), false);
+  assert.equal(existsSync(join(projectRoot, "out/sealed-resume-pdf")), false);
 });
 
 test("resume preparation encrypts profile, next-resume sections, and inline images without public plaintext", async (context) => {

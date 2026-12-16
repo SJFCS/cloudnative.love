@@ -57,6 +57,11 @@ jobs:
         env:
           SEALED_PAGES_KEYRING_B64: ${{ secrets.SEALED_PAGES_KEYRING_B64 }}
         run: |
+          ENCRYPTION_ENABLED=$(node -e 'const fs=require("fs");const yaml=require("yaml");const c=yaml.parse(fs.readFileSync("content/config.yaml","utf8"));process.stdout.write(String(c?.site?.encryption?.enabled !== false))')
+          if [ "$ENCRYPTION_ENABLED" != "true" ]; then
+            echo "Encryption is disabled in content/config.yaml; skipping keyring restore."
+            exit 0
+          fi
           if [ -z "$SEALED_PAGES_KEYRING_B64" ]; then
             echo "::error::SEALED_PAGES_KEYRING_B64 repository secret is required."
             exit 1

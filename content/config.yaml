@@ -65,6 +65,16 @@ site:
     # Show Giscus comments when Giscus is enabled for the page's section.
     comments: true
 
+  # Global encryption switch for docs, blog, and the resume.
+  # Set to false to build `encrypted:` docs/blog as plain content without a keyring.
+  encryption:
+    enabled: true
+
+  # Encrypted resume page and PDF generation.
+  # Requires encryption.enabled: true; set both encryption and resume to false to disable encryption.
+  resume:
+    enabled: true
+
   # Giscus comments. Fill repoId and categoryId from https://giscus.app.
   giscus:
     # Set to false to hide comments everywhere.

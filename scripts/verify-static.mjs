@@ -9,6 +9,9 @@ import { RESUME_PDF_KINDS } from "../tools/sealed-pages/pdf.js";
 
 const outDir = resolve(process.env.STATIC_OUT_DIR ?? "out");
 const contentConfig = parse(await readFile(join(process.cwd(), "content/config.yaml"), "utf8"));
+const encryptionEnabled = contentConfig.site?.encryption?.enabled !== false;
+const resumeEnabled = contentConfig.site?.resume?.enabled !== false;
+const resumeFeatureEnabled = encryptionEnabled && resumeEnabled;
 const siteUrl = new URL(
   process.env.NEXT_PUBLIC_SITE_URL?.trim() || contentConfig.site?.url || "https://cloudnative.love",
 );
@@ -18,6 +21,11 @@ const failures = [];
 function check(condition, message) {
   if (!condition) failures.push(message);
 }
+
+check(
+  !(resumeEnabled && !encryptionEnabled),
+  "site.resume.enabled requires site.encryption.enabled",
+);
 
 async function read(path) {
   return readFile(join(outDir, path), "utf8");
@@ -138,7 +146,7 @@ let hasResume = false;
 if (existsSync(sealedContentManifestPath)) {
   const sealedContentManifest = JSON.parse(await readFile(sealedContentManifestPath, "utf8"));
   const resumeCertificatesPath = join(process.cwd(), "content", "certificates.yaml");
-  if (existsSync(resumeCertificatesPath)) {
+  if (resumeFeatureEnabled && existsSync(resumeCertificatesPath)) {
     const parsedResume = parseResumeYaml(await readFile(resumeCertificatesPath, "utf8"));
     hasResume = true;
     resumePrivacyMarkers.push(
@@ -232,125 +240,162 @@ if (existsSync(sealedContentManifestPath)) {
       "content/certificates.yaml must produce a /resume/ manifest entry",
     );
   }
+  if (!encryptionEnabled) {
+    check(
+      (sealedContentManifest.pages ?? []).length === 0,
+      "encryption is disabled but .sealed/manifest.json still lists encrypted pages",
+    );
+  }
+  if (!resumeFeatureEnabled) {
+    check(
+      !(sealedContentManifest.pages ?? []).some((page) => page.collection === "resume"),
+      "resume is disabled but .sealed/manifest.json still lists a resume entry",
+    );
+  }
 }
 
 const resumePdfMetadataPath = join(process.cwd(), ".sealed", "resume-pdf-artifact.json");
 const outResumePdfMetadataPath = join(outDir, "resume-pdf-artifact.json");
-check(
-  existsSync(resumePdfMetadataPath),
-  "missing .sealed/resume-pdf-artifact.json; resume PDFs were not generated",
-);
-check(existsSync(outResumePdfMetadataPath), "missing out/resume-pdf-artifact.json");
-if (existsSync(resumePdfMetadataPath) && existsSync(outResumePdfMetadataPath)) {
-  const sealedPdfText = await readFile(resumePdfMetadataPath, "utf8");
-  const publishedPdfText = await readFile(outResumePdfMetadataPath, "utf8");
+if (!encryptionEnabled) {
   check(
-    sealedPdfText === publishedPdfText,
-    "out/resume-pdf-artifact.json must match .sealed/resume-pdf-artifact.json",
+    !existsSync(join(outDir, "sealed-content")),
+    "encryption is disabled but out/sealed-content still exists",
   );
-
-  let pdfArtifact;
-  try {
-    pdfArtifact = JSON.parse(publishedPdfText);
-  } catch {
-    pdfArtifact = null;
-  }
-  check(pdfArtifact?.version === 1, "resume-pdf-artifact.json must use version 1");
+}
+if (resumeFeatureEnabled) {
   check(
-    typeof pdfArtifact?.resumeArtifactId === "string" &&
-      typeof pdfArtifact?.resumeBuildId === "string" &&
-      Array.isArray(pdfArtifact?.documents),
-    "resume-pdf-artifact.json must reference the resume artifact and list documents",
+    existsSync(resumePdfMetadataPath),
+    "missing .sealed/resume-pdf-artifact.json; resume PDFs were not generated",
   );
-
-  const resumeArtifactPath = join(process.cwd(), ".sealed", "resume-artifact.json");
-  if (existsSync(resumeArtifactPath) && pdfArtifact) {
-    const resumeArtifact = JSON.parse(await readFile(resumeArtifactPath, "utf8"));
+  check(existsSync(outResumePdfMetadataPath), "missing out/resume-pdf-artifact.json");
+  if (existsSync(resumePdfMetadataPath) && existsSync(outResumePdfMetadataPath)) {
+    const sealedPdfText = await readFile(resumePdfMetadataPath, "utf8");
+    const publishedPdfText = await readFile(outResumePdfMetadataPath, "utf8");
     check(
-      pdfArtifact.resumeArtifactId === resumeArtifact.artifactId &&
-        pdfArtifact.resumeBuildId === resumeArtifact.buildId,
-      "resume-pdf-artifact.json is out of sync with .sealed/resume-artifact.json",
-    );
-  }
-
-  const expectedKinds = new Set(RESUME_PDF_KINDS);
-  const expectedCiphertexts = new Set();
-  for (const document of pdfArtifact?.documents ?? []) {
-    check(
-      expectedKinds.delete(document?.kind),
-      `unexpected duplicate resume PDF kind: ${document?.kind}`,
-    );
-    check(
-      document?.contentType === "application/pdf" &&
-        Number.isInteger(document?.bytes) &&
-        document.bytes > 0,
-      `resume PDF metadata is invalid for ${document?.kind}`,
-    );
-    check(
-      typeof document?.artifactId === "string" &&
-        document.artifactId.startsWith("resume-pdf-") &&
-        typeof document?.buildId === "string" &&
-        typeof document?.ciphertextHash === "string" &&
-        /^[a-f0-9]{64}$/.test(document.ciphertextHash) &&
-        typeof document?.ciphertextUrl === "string" &&
-        document.ciphertextUrl.startsWith(`/sealed-resume-pdf/v1/${document.artifactId}/`) &&
-        !document.ciphertextUrl.includes(".."),
-      `resume PDF ciphertext reference is invalid for ${document?.kind}`,
+      sealedPdfText === publishedPdfText,
+      "out/resume-pdf-artifact.json must match .sealed/resume-pdf-artifact.json",
     );
 
-    for (const marker of resumePrivacyMarkers.filter(Boolean)) {
-      check(
-        !publishedPdfText.includes(marker),
-        `resume PDF metadata leaks private marker "${marker}"`,
-      );
-    }
-
-    if (typeof document?.ciphertextUrl !== "string") continue;
-    const ciphertextFile = join(outDir, document.ciphertextUrl.replace(/^\/+/, ""));
-    const relativeCiphertext = relative(outDir, ciphertextFile).replaceAll("\\", "/");
-    expectedCiphertexts.add(relativeCiphertext);
-    check(
-      existsSync(ciphertextFile),
-      `missing encrypted resume PDF ciphertext: ${document.ciphertextUrl}`,
-    );
-    if (!existsSync(ciphertextFile)) continue;
-    const bytes = await readFile(ciphertextFile);
-    const hash = createHash("sha256").update(bytes).digest("hex");
-    check(
-      hash === document.ciphertextHash,
-      `encrypted resume PDF hash mismatch: ${document.ciphertextUrl}`,
-    );
+    let pdfArtifact;
     try {
-      parseEnvelope(new Uint8Array(bytes), {
-        pageId: document.artifactId,
-        buildId: document.buildId,
-      });
-    } catch (error) {
+      pdfArtifact = JSON.parse(publishedPdfText);
+    } catch {
+      pdfArtifact = null;
+    }
+    check(pdfArtifact?.version === 1, "resume-pdf-artifact.json must use version 1");
+    check(
+      typeof pdfArtifact?.resumeArtifactId === "string" &&
+        typeof pdfArtifact?.resumeBuildId === "string" &&
+        Array.isArray(pdfArtifact?.documents),
+      "resume-pdf-artifact.json must reference the resume artifact and list documents",
+    );
+
+    const resumeArtifactPath = join(process.cwd(), ".sealed", "resume-artifact.json");
+    if (existsSync(resumeArtifactPath) && pdfArtifact) {
+      const resumeArtifact = JSON.parse(await readFile(resumeArtifactPath, "utf8"));
       check(
-        false,
-        `encrypted resume PDF envelope is invalid (${document.kind}): ${
-          error instanceof Error ? error.message : "unknown error"
-        }`,
+        pdfArtifact.resumeArtifactId === resumeArtifact.artifactId &&
+          pdfArtifact.resumeBuildId === resumeArtifact.buildId,
+        "resume-pdf-artifact.json is out of sync with .sealed/resume-artifact.json",
       );
     }
-  }
-  check(expectedKinds.size === 0, `missing resume PDF documents: ${[...expectedKinds].join(", ")}`);
 
-  const publishedPdfDirectory = join(outDir, "sealed-resume-pdf");
-  const publishedPdfFiles = existsSync(publishedPdfDirectory)
-    ? (await collectFiles(publishedPdfDirectory)).map((path) =>
-        relative(outDir, path).replaceAll("\\", "/"),
-      )
-    : [];
+    const expectedKinds = new Set(RESUME_PDF_KINDS);
+    const expectedCiphertexts = new Set();
+    for (const document of pdfArtifact?.documents ?? []) {
+      check(
+        expectedKinds.delete(document?.kind),
+        `unexpected duplicate resume PDF kind: ${document?.kind}`,
+      );
+      check(
+        document?.contentType === "application/pdf" &&
+          Number.isInteger(document?.bytes) &&
+          document.bytes > 0,
+        `resume PDF metadata is invalid for ${document?.kind}`,
+      );
+      check(
+        typeof document?.artifactId === "string" &&
+          document.artifactId.startsWith("resume-pdf-") &&
+          typeof document?.buildId === "string" &&
+          typeof document?.ciphertextHash === "string" &&
+          /^[a-f0-9]{64}$/.test(document.ciphertextHash) &&
+          typeof document?.ciphertextUrl === "string" &&
+          document.ciphertextUrl.startsWith(`/sealed-resume-pdf/v1/${document.artifactId}/`) &&
+          !document.ciphertextUrl.includes(".."),
+        `resume PDF ciphertext reference is invalid for ${document?.kind}`,
+      );
+
+      for (const marker of resumePrivacyMarkers.filter(Boolean)) {
+        check(
+          !publishedPdfText.includes(marker),
+          `resume PDF metadata leaks private marker "${marker}"`,
+        );
+      }
+
+      if (typeof document?.ciphertextUrl !== "string") continue;
+      const ciphertextFile = join(outDir, document.ciphertextUrl.replace(/^\/+/, ""));
+      const relativeCiphertext = relative(outDir, ciphertextFile).replaceAll("\\", "/");
+      expectedCiphertexts.add(relativeCiphertext);
+      check(
+        existsSync(ciphertextFile),
+        `missing encrypted resume PDF ciphertext: ${document.ciphertextUrl}`,
+      );
+      if (!existsSync(ciphertextFile)) continue;
+      const bytes = await readFile(ciphertextFile);
+      const hash = createHash("sha256").update(bytes).digest("hex");
+      check(
+        hash === document.ciphertextHash,
+        `encrypted resume PDF hash mismatch: ${document.ciphertextUrl}`,
+      );
+      try {
+        parseEnvelope(new Uint8Array(bytes), {
+          pageId: document.artifactId,
+          buildId: document.buildId,
+        });
+      } catch (error) {
+        check(
+          false,
+          `encrypted resume PDF envelope is invalid (${document.kind}): ${
+            error instanceof Error ? error.message : "unknown error"
+          }`,
+        );
+      }
+    }
+    check(
+      expectedKinds.size === 0,
+      `missing resume PDF documents: ${[...expectedKinds].join(", ")}`,
+    );
+
+    const publishedPdfDirectory = join(outDir, "sealed-resume-pdf");
+    const publishedPdfFiles = existsSync(publishedPdfDirectory)
+      ? (await collectFiles(publishedPdfDirectory)).map((path) =>
+          relative(outDir, path).replaceAll("\\", "/"),
+        )
+      : [];
+    check(
+      publishedPdfFiles.every((path) => path.endsWith(".bin")),
+      "encrypted resume PDF output must only contain .bin envelopes",
+    );
+    check(
+      publishedPdfFiles.length === expectedCiphertexts.size &&
+        publishedPdfFiles.every((path) => expectedCiphertexts.has(path)),
+      "encrypted resume PDF output contains stale or unreferenced files",
+    );
+  }
+} else {
   check(
-    publishedPdfFiles.every((path) => path.endsWith(".bin")),
-    "encrypted resume PDF output must only contain .bin envelopes",
+    !existsSync(resumePdfMetadataPath),
+    "resume is disabled but .sealed/resume-pdf-artifact.json still exists",
   );
   check(
-    publishedPdfFiles.length === expectedCiphertexts.size &&
-      publishedPdfFiles.every((path) => expectedCiphertexts.has(path)),
-    "encrypted resume PDF output contains stale or unreferenced files",
+    !existsSync(outResumePdfMetadataPath),
+    "resume is disabled but out/resume-pdf-artifact.json still exists",
   );
+  check(
+    !existsSync(join(outDir, "sealed-resume-pdf")),
+    "resume is disabled but out/sealed-resume-pdf still exists",
+  );
+  check(!existsSync(join(outDir, "resume")), "resume is disabled but out/resume still exists");
 }
 
 const publishedPdfFiles = (await collectFiles(outDir)).filter(

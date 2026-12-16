@@ -150,6 +150,22 @@ updated date and commit appear after the page is committed. If the repository is
 `gitInfo` exposes an edit link to a source view that contains the plaintext, so confirm that this
 matches your security boundary first.
 
+## Disable encryption or resume
+
+Both features can be switched off in `content/config.yaml`:
+
+```yaml title="content/config.yaml"
+site:
+  encryption:
+    enabled: true # false builds encrypted-marked docs as plain content
+  resume:
+    enabled: true # resume page and PDFs; requires encryption.enabled: true
+```
+
+Set `resume.enabled: false` together with `encryption.enabled: false` to skip keys, ciphertext,
+and resume artifacts. Disabling only the resume keeps normal encrypted docs working while
+skipping the `/resume/` page and PDF generation.
+
 ## Supported body content
 
 Encrypted bodies are converted into typed content blocks at build time, so they do not use the

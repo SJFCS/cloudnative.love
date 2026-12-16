@@ -139,6 +139,21 @@ site:
 提交后才会出现更新时间和 commit。若仓库公开，开启 `gitInfo` 会直接给出包含明文的编辑
 链接，请先确认符合你的安全边界。
 
+## 关闭加密与简历开关
+
+加密和简历都可以在 `content/config.yaml` 中关闭：
+
+```yaml title="content/config.yaml"
+site:
+  encryption:
+    enabled: true # 改为 false 后，带 encrypted 的文档会按普通明文内容构建
+  resume:
+    enabled: true # 简历页面和 PDF 构建；开启时必须保证 encryption.enabled 为 true
+```
+
+关闭加密时同时设置 `resume.enabled: false`，构建将跳过密钥、密文和简历产物；只关闭简历时，
+普通加密文档仍会正常加密，`/resume/` 页面和 PDF 构建会被跳过。
+
 ## 正文支持范围
 
 加密正文在构建期被转换为类型化内容块，因此不使用完整 MDX 运行时。支持：

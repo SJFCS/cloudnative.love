@@ -151,6 +151,12 @@ const encryptedPagesConfigSchema = z.object({
   comments: z.boolean().default(false),
 });
 
+const featureToggleConfigSchema = z
+  .object({
+    enabled: z.boolean().default(true),
+  })
+  .strict();
+
 const homeActionVariants = ["primary", "secondary", "github"] as const;
 
 const homeHeroActionSchema = z
@@ -251,59 +257,73 @@ const giscusConfigSchema = z
     }
   });
 
-const siteConfigSchema = z.object({
-  title: z.string().trim().min(1),
-  url: z.string().trim().url().default("https://cloudnative.love"),
-  favicon: siteAssetSchema.default("/icon.svg"),
-  titleIcon: z.union([siteAssetSchema, z.literal(false)]).optional(),
-  github: z.object({
-    url: z
-      .string()
-      .url()
-      .refine((value) => {
-        const url = new URL(value);
-        return url.hostname === "github.com" && url.pathname.split("/").filter(Boolean).length >= 2;
-      }, "Expected a GitHub repository URL"),
-    branch: z.string().trim().min(1).default("main"),
-  }),
-  theme: z
-    .custom<DevThemeId>((value) => typeof value === "string" && isDevThemeId(value), {
-      message: "Expected a valid theme id",
-    })
-    .default("neutral"),
-  defaultTheme: z.enum(themeModes).default(defaultThemeMode),
-  brandTheme: z
-    .custom<BrandThemeSelection>((value) => isBrandThemeSelection(value), {
-      message: "Expected a valid brand theme id or false",
-    })
-    .default("classic"),
-  moreMenu: siteMoreMenuConfigSchema.default({
-    prefetch: false,
-    links: [],
-  }),
-  pageFooter: pageFooterConfigSchema.default({
-    gitInfo: true,
-  }),
-  encryptedPages: encryptedPagesConfigSchema.default({
-    autoOpenDialog: false,
-    gitInfo: false,
-    comments: false,
-  }),
-  giscus: giscusConfigSchema.default({
-    enabled: false,
-    pages: "blog",
-    repo: "SJFCS/cloudnative.love",
-    repoId: "",
-    category: "General",
-    categoryId: "",
-    mapping: "pathname",
-    strict: false,
-    reactionsEnabled: true,
-    emitMetadata: false,
-    inputPosition: "bottom",
-    loading: "lazy",
-  }),
-});
+const siteConfigSchema = z
+  .object({
+    title: z.string().trim().min(1),
+    url: z.string().trim().url().default("https://cloudnative.love"),
+    favicon: siteAssetSchema.default("/icon.svg"),
+    titleIcon: z.union([siteAssetSchema, z.literal(false)]).optional(),
+    github: z.object({
+      url: z
+        .string()
+        .url()
+        .refine((value) => {
+          const url = new URL(value);
+          return (
+            url.hostname === "github.com" && url.pathname.split("/").filter(Boolean).length >= 2
+          );
+        }, "Expected a GitHub repository URL"),
+      branch: z.string().trim().min(1).default("main"),
+    }),
+    theme: z
+      .custom<DevThemeId>((value) => typeof value === "string" && isDevThemeId(value), {
+        message: "Expected a valid theme id",
+      })
+      .default("neutral"),
+    defaultTheme: z.enum(themeModes).default(defaultThemeMode),
+    brandTheme: z
+      .custom<BrandThemeSelection>((value) => isBrandThemeSelection(value), {
+        message: "Expected a valid brand theme id or false",
+      })
+      .default("classic"),
+    moreMenu: siteMoreMenuConfigSchema.default({
+      prefetch: false,
+      links: [],
+    }),
+    pageFooter: pageFooterConfigSchema.default({
+      gitInfo: true,
+    }),
+    encryptedPages: encryptedPagesConfigSchema.default({
+      autoOpenDialog: false,
+      gitInfo: false,
+      comments: false,
+    }),
+    encryption: featureToggleConfigSchema.default({ enabled: true }),
+    resume: featureToggleConfigSchema.default({ enabled: true }),
+    giscus: giscusConfigSchema.default({
+      enabled: false,
+      pages: "blog",
+      repo: "SJFCS/cloudnative.love",
+      repoId: "",
+      category: "General",
+      categoryId: "",
+      mapping: "pathname",
+      strict: false,
+      reactionsEnabled: true,
+      emitMetadata: false,
+      inputPosition: "bottom",
+      loading: "lazy",
+    }),
+  })
+  .superRefine((site, context) => {
+    if (site.resume.enabled && !site.encryption.enabled) {
+      context.addIssue({
+        code: "custom",
+        path: ["resume", "enabled"],
+        message: "site.resume.enabled requires site.encryption.enabled",
+      });
+    }
+  });
 
 const componentsConfigSchema = z.object({
   codeBlock: codeBlockConfigSchema.default({

@@ -7,16 +7,30 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { RESUME_STYLE_LIMITS } from "../../lib/resume-style.mjs";
 import { DEFAULT_KEYRING_FILE, RESUME_ARTIFACT_FILE } from "./content.js";
+import { readSealedFeatures } from "./features.js";
 import { encryptPageBytes, parseEnvelope } from "./format.js";
 import { loadKeyring } from "./node.js";
+import {
+  clearResumePdfArtifacts,
+  RESUME_PDF_KINDS,
+  RESUME_PDF_METADATA_FILE,
+  RESUME_PDF_OUT_DIRECTORY,
+  RESUME_PDF_OUT_METADATA_FILE,
+  RESUME_PDF_PUBLIC_DIRECTORY,
+  RESUME_PDF_PUBLIC_METADATA_FILE,
+  RESUME_PDF_PUBLIC_URL_PREFIX,
+} from "./resume-artifacts.js";
 
-export const RESUME_PDF_PUBLIC_DIRECTORY = "public/sealed-resume-pdf";
-export const RESUME_PDF_PUBLIC_URL_PREFIX = "/sealed-resume-pdf";
-export const RESUME_PDF_METADATA_FILE = ".sealed/resume-pdf-artifact.json";
-export const RESUME_PDF_PUBLIC_METADATA_FILE = "public/resume-pdf-artifact.json";
-export const RESUME_PDF_OUT_DIRECTORY = "sealed-resume-pdf";
-export const RESUME_PDF_OUT_METADATA_FILE = "resume-pdf-artifact.json";
-export const RESUME_PDF_KINDS = ["original", "card", "a4"];
+export {
+  clearResumePdfArtifacts,
+  RESUME_PDF_KINDS,
+  RESUME_PDF_METADATA_FILE,
+  RESUME_PDF_OUT_DIRECTORY,
+  RESUME_PDF_OUT_METADATA_FILE,
+  RESUME_PDF_PUBLIC_DIRECTORY,
+  RESUME_PDF_PUBLIC_METADATA_FILE,
+  RESUME_PDF_PUBLIC_URL_PREFIX,
+};
 
 const CARD_PAGE_GUTTER_PX = 80;
 const ORIGINAL_HEIGHT_SLACK_PX = 2;
@@ -53,6 +67,23 @@ export async function generateResumePdfs(options = {}) {
     projectRoot,
     options.keyringPath ?? process.env.SEALED_PAGES_KEYRING ?? DEFAULT_KEYRING_FILE,
   );
+  const explicitOrigin = normalizeOrigin(options.origin);
+  const outDir = options.outDir
+    ? resolve(projectRoot, options.outDir)
+    : explicitOrigin
+      ? null
+      : resolve(projectRoot, "out");
+  const { encryptionEnabled, resumeEnabled } = await readSealedFeatures(projectRoot);
+  if (!encryptionEnabled || !resumeEnabled) {
+    await clearResumePdfArtifacts({ projectRoot, outDir });
+    return {
+      artifact: null,
+      outDir,
+      pdfs: null,
+      skippedReason: encryptionEnabled ? "resume-disabled" : "encryption-disabled",
+    };
+  }
+
   const resumeArtifact = await readResumeArtifact(projectRoot);
   const keys = await loadKeyring(keyringPath);
   const key = keys.get(resumeArtifact.keyId);
@@ -60,12 +91,6 @@ export async function generateResumePdfs(options = {}) {
     throw new Error(`No key exists for "${resumeArtifact.keyId}" in ${keyringPath}.`);
   }
 
-  const explicitOrigin = normalizeOrigin(options.origin);
-  const outDir = options.outDir
-    ? resolve(projectRoot, options.outDir)
-    : explicitOrigin
-      ? null
-      : resolve(projectRoot, "out");
   let staticServer;
   let origin = explicitOrigin;
 
@@ -89,7 +114,7 @@ export async function generateResumePdfs(options = {}) {
     });
     if (!pdfs) {
       await clearResumePdfArtifacts({ projectRoot, outDir });
-      return { artifact: null, outDir, pdfs: null };
+      return { artifact: null, outDir, pdfs: null, skippedReason: "empty" };
     }
 
     const sealed = await sealResumePdfBuffers({ pdfs, key, resumeArtifact });
@@ -189,16 +214,14 @@ export async function publishResumePdfArtifacts({
   }
 }
 
-export async function clearResumePdfArtifacts({ projectRoot, outDir }) {
-  const root = resolve(projectRoot);
-  await rm(resolve(root, RESUME_PDF_PUBLIC_DIRECTORY), { recursive: true, force: true });
-  await rm(resolve(root, RESUME_PDF_METADATA_FILE), { force: true });
-  await rm(resolve(root, RESUME_PDF_PUBLIC_METADATA_FILE), { force: true });
-  if (outDir) {
-    const outputDirectory = resolve(outDir);
-    await rm(resolve(outputDirectory, RESUME_PDF_OUT_DIRECTORY), { recursive: true, force: true });
-    await rm(resolve(outputDirectory, RESUME_PDF_OUT_METADATA_FILE), { force: true });
+export function resumePdfSkipMessage(reason) {
+  if (reason === "encryption-disabled") {
+    return "Skipped resume PDF generation because site.encryption.enabled is false.";
   }
+  if (reason === "resume-disabled") {
+    return "Skipped resume PDF generation because site.resume.enabled is false.";
+  }
+  return "Skipped resume PDF generation because the resume body is empty.";
 }
 
 export async function startStaticServer(root, options = {}) {
@@ -794,7 +817,7 @@ async function readResumeArtifact(projectRoot) {
     parsed = JSON.parse(await readFile(artifactPath, "utf8"));
   } catch {
     throw new Error(
-      `Resume artifact metadata was not found at ${artifactPath}. Run "pnpm sealed:prepare" first.`,
+      `Resume artifact metadata was not found at ${artifactPath}. Ensure content/certificates.yaml exists and run "pnpm sealed:prepare" first, or set site.resume.enabled: false in content/config.yaml.`,
     );
   }
   if (

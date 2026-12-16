@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { DEFAULT_KEYRING_FILE, prepareSealedContent, SEALED_MANIFEST_FILE } from "./content.js";
+import { readSealedFeatures } from "./features.js";
 import { loadKeyring } from "./node.js";
 import {
   generateResumePdfs,
@@ -11,6 +12,7 @@ import {
   RESUME_PDF_METADATA_FILE,
   RESUME_PDF_OUT_METADATA_FILE,
   RESUME_PDF_PUBLIC_METADATA_FILE,
+  resumePdfSkipMessage,
 } from "./pdf.js";
 
 export async function runSiteDev(forwardedArguments = []) {
@@ -57,7 +59,10 @@ export async function runSiteDev(forwardedArguments = []) {
     }
     pdfRunning = true;
     try {
-      await waitForNextServer(localOrigin, pdfAbortController.signal);
+      const features = await readSealedFeatures(projectRoot);
+      if (features.encryptionEnabled && features.resumeEnabled) {
+        await waitForNextServer(localOrigin, pdfAbortController.signal);
+      }
       if (pdfAbortController.signal.aborted) return;
       const result = await generateResumePdfs({
         projectRoot,
@@ -68,7 +73,7 @@ export async function runSiteDev(forwardedArguments = []) {
       console.log(
         result.artifact
           ? `[sealed-pages] Generated ${result.artifact.documents.length} encrypted resume PDF(s).`
-          : "[sealed-pages] Skipped resume PDF generation because the resume body is empty.",
+          : `[sealed-pages] ${resumePdfSkipMessage(result.skippedReason)}`,
       );
     } catch (error) {
       if (!pdfAbortController.signal.aborted) {

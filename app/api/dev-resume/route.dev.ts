@@ -1,3 +1,4 @@
+import { isResumeFeatureEnabled } from "@/lib/content-config-node";
 import { isResumeEditorFile } from "@/lib/resume-artifact";
 import { getResumeEditorSnapshot, saveResumeEditorSource } from "@/lib/resume-node";
 
@@ -9,6 +10,7 @@ function unavailable() {
 
 export async function GET(request: Request) {
   if (process.env.NODE_ENV !== "development") return unavailable();
+  if (!isResumeFeatureEnabled()) return unavailable();
 
   const fileParam = new URL(request.url).searchParams.get("file");
   if (fileParam !== null && !isResumeEditorFile(fileParam)) {
@@ -26,6 +28,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   if (process.env.NODE_ENV !== "development") return unavailable();
+  if (!isResumeFeatureEnabled()) return unavailable();
 
   let value: unknown;
   try {

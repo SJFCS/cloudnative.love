@@ -19,3 +19,8 @@ export function getContentConfigFromDisk(): ContentConfig {
   if (process.env.NODE_ENV === "production") productionCache = config;
   return config;
 }
+
+export function isResumeFeatureEnabled(): boolean {
+  const site = getContentConfigFromDisk().site;
+  return site.encryption.enabled && site.resume.enabled;
+}
