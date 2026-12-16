@@ -176,3 +176,41 @@ release_action_release() {
   release_cache_draft=0
   task_finish_ok "$(msg release.release_created "$target_tag" "$release_title")"
 }
+
+# release_action_build
+# 用途：清理 out/ 并执行 pnpm run build 生成静态站点产物。
+# 参数：无，读取 ROOT_DIR 和 BUILD_OUT_DIR。
+# 返回：0 构建成功；1 pnpm 缺失、清理失败或构建失败。
+release_action_build() {
+  release_action_require_command pnpm || return 1
+  task_exec "$(msg release.build_clean_spinner)" /dev/null 0 \
+    rm -rf -- "$ROOT_DIR/$BUILD_OUT_DIR" || return 1
+  task_exec "$(msg release.build_spinner)" /dev/null 0 \
+    pnpm run build || return 1
+  task_finish_ok "$(msg release.build_complete)" "$BUILD_OUT_DIR/"
+}
+
+# release_action_deploy
+# 用途：确认 Wrangler 已登录后，将 out/ 部署到 Cloudflare Pages。
+# 参数：无，读取 ROOT_DIR、BUILD_OUT_DIR、PAGES_PROJECT_NAME 和 PAGES_BRANCH。
+# 返回：0 部署成功；1 pnpm 缺失、未登录、产物缺失或部署失败。
+# 副作用：未登录时把任务标记为失败并提示先执行 wrangler login。
+release_action_deploy() {
+  release_action_require_command pnpm || return 1
+  if ! task_exec "$(msg release.wrangler_auth_spinner)" /dev/null 1 \
+    pnpm exec wrangler whoami; then
+    task_finish_fail "$(msg release.wrangler_login_required)"
+    return 1
+  fi
+  [[ -d "$ROOT_DIR/$BUILD_OUT_DIR" ]] \
+    || {
+      task_finish_fail "$(msg release.build_output_missing "$BUILD_OUT_DIR/")"
+      return 1
+    }
+  task_exec "$(msg release.deploy_spinner)" /dev/null 0 \
+    pnpm exec wrangler pages deploy "$BUILD_OUT_DIR" \
+    --project-name "$PAGES_PROJECT_NAME" \
+    --branch "$PAGES_BRANCH" || return 1
+  task_finish_ok "$(msg release.deploy_complete)" \
+    "$PAGES_PROJECT_NAME · $PAGES_BRANCH"
+}

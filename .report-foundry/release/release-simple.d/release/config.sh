@@ -7,6 +7,9 @@ STATUS_PRESENT=0
 STATUS_MISSING=1
 STATUS_UNKNOWN=2
 SEMVER_RE='^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$'
+BUILD_OUT_DIR='out'
+PAGES_PROJECT_NAME='cloudnative-love'
+PAGES_BRANCH='dev'
 
 # version_is_valid <version>
 # 用途：检查版本号是否为支持的 SemVer 格式，不带 v 前缀。
