@@ -40,8 +40,8 @@ export function SitePanelEnterGuard() {
     root.toggleAttribute(actionEnterAttribute, actionChanges);
     const animatedElements = document.querySelectorAll<Element>(
       actionChanges
-        ? "[data-site-panel], [data-site-mobile-panel], [data-site-blog-panel], [data-site-mobile-action], #nd-nav div.ms-auto > button:last-child"
-        : "[data-site-panel], [data-site-mobile-panel], [data-site-blog-panel]",
+        ? "[data-site-panel], [data-site-mobile-panel], [data-site-mobile-action], #nd-nav div.ms-auto > button:last-child"
+        : "[data-site-panel], [data-site-mobile-panel]",
     );
 
     if (animatedElements.length === 0) {

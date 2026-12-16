@@ -14,6 +14,7 @@ import {
   BlogTags,
   BlogTitle,
 } from "@/components/blog";
+import { BlogArticleCardMotion } from "@/components/blog/article-card-motion";
 import type { BlogNavigationPost } from "@/components/blog/layout-state";
 import { BlogMobileToc } from "@/components/blog/mobile-toc";
 import { BlogPanel } from "@/components/blog/panel";
@@ -157,7 +158,7 @@ export async function BlogListPage({ lang }: { lang: string }) {
       articleNavPlacement={blog.articleNav.placement}
       articleNavDefaultTab={blog.articleNav.defaultTab}
     >
-      <div className="flex w-full flex-1 flex-col px-4 py-8">
+      <div data-blog-home="" className="flex w-full flex-1 flex-col px-4 py-8">
         <h1 className="sr-only">{copy.title}</h1>
         {posts.length > 0 ? (
           <BlogPostList
@@ -248,7 +249,12 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
             showImages={blog.showImages}
           >
             <BlogMobileToc locale={lang} title={post.title} className="-mb-2" />
-            <SitePage panel="blog" tocMask={hasToc}>
+            <SitePage panel="blog" tocMask={hasToc} data-blog-detail-card="">
+              <div
+                aria-hidden="true"
+                data-blog-detail-card-surface=""
+                className="pointer-events-none absolute inset-0 -z-10 rounded-2xl bg-fd-background"
+              />
               <BlogPage
                 locale={lang}
                 toc={page.data.hide_table_of_contents ? undefined : toc}
@@ -260,6 +266,7 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
                 articleNavDefaultTab={blog.articleNav.defaultTab}
                 floatingPanel={false}
               >
+                <BlogArticleCardMotion url={post.url} />
                 <BlogHeader data-blog-layout-header="" className="pb-4">
                   <BlogBackToIndexLink post={navigationPost} listUrl={listUrl}>
                     {backLabel}

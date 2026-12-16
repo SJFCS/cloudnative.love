@@ -246,6 +246,7 @@ function BlogPendingList({
     <SitePage panel="blog">
       <div
         data-blog-pending-list=""
+        data-blog-home=""
         aria-busy="true"
         className="blog-pending-list flex w-full flex-1 flex-col px-4 py-8"
       >

@@ -1,12 +1,16 @@
 "use client";
 
 import { TextAlignStart } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { BlogNavPost } from "../../lib/blog-navigation";
 import { cn } from "../../lib/cn";
+import { getSiteScrollContainer } from "../../lib/site-scroll";
 import { useTOCItems } from "../toc";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
 import { BlogArticlePane, BlogShareButton, BlogTOCPlaceholder, BlogTocPane } from "./sidebar";
+
+const panelScrollThreshold = 12;
+const panelTopThreshold = 24;
 
 interface BlogPanelProps {
   locale: string;
@@ -24,19 +28,77 @@ export function BlogPanel({
   currentUrl,
   articleNavEnabled,
 }: BlogPanelProps) {
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
   const hasArticles = articleNavEnabled && posts.length > 0;
-
   if (!hasArticles) return null;
+
+  return (
+    <BlogPanelContent
+      key={currentUrl}
+      locale={locale}
+      posts={posts}
+      related={related}
+      currentUrl={currentUrl}
+    />
+  );
+}
+
+function BlogPanelContent({
+  locale,
+  posts,
+  related,
+  currentUrl,
+}: Omit<BlogPanelProps, "articleNavEnabled">) {
+  const [open, setOpen] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const anchorTopRef = useRef(0);
+  const panelId = useId();
+  const shown = visible || open;
+
+  useEffect(() => {
+    const container = getSiteScrollContainer();
+    const target: HTMLElement | Window = container ?? window;
+    const readTop = () => {
+      const top = container ? container.scrollTop : window.scrollY;
+      return Math.max(0, top);
+    };
+
+    anchorTopRef.current = readTop();
+
+    const handleScroll = () => {
+      const top = readTop();
+      if (top <= panelTopThreshold) {
+        anchorTopRef.current = top;
+        setVisible(false);
+        setOpen(false);
+        return;
+      }
+
+      const delta = top - anchorTopRef.current;
+      if (Math.abs(delta) < panelScrollThreshold) return;
+
+      const nextVisible = delta > 0;
+      setVisible(nextVisible);
+      if (!nextVisible) setOpen(false);
+      anchorTopRef.current = top;
+    };
+
+    target.addEventListener("scroll", handleScroll, { passive: true });
+    return () => target.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
     <Collapsible
       open={open}
       onOpenChange={setOpen}
       data-site-blog-panel=""
+      data-blog-panel-state={shown ? "visible" : "hidden"}
+      aria-hidden={!shown || undefined}
+      inert={!shown || undefined}
       className={cn(
-        "fixed bottom-[max(2rem,env(safe-area-inset-bottom,0px))] left-1/2 z-20 w-[calc(100%-1rem)] -translate-x-1/2 rounded-xl border bg-fd-secondary/90 p-1 text-sm shadow-md backdrop-blur-sm xl:hidden",
+        "fixed bottom-[max(2rem,env(safe-area-inset-bottom,0px))] left-1/2 z-20 w-[calc(100%-1rem)] -translate-x-1/2 rounded-xl border bg-fd-secondary/90 p-1 text-sm shadow-md backdrop-blur-sm transition-[translate,opacity] duration-(--site-motion-quick) ease-(--site-motion-ease-out) motion-reduce:transition-none xl:hidden",
+        shown
+          ? "translate-y-0 opacity-100"
+          : "pointer-events-none translate-y-[calc(100%+3rem)] opacity-0",
         open ? "max-w-[26rem]" : "max-w-[11rem]",
       )}
     >
