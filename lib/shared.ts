@@ -27,3 +27,9 @@ export function getBlogPostImageUrl(page: { slugs: string[]; locale?: string }) 
 
   return { segments, url: getBlogImageUrl(segments, page.locale) };
 }
+
+export function getBlogRootImageUrl(locale?: string) {
+  const segments = ["image.png"];
+
+  return { segments, url: getBlogImageUrl(segments, locale) };
+}

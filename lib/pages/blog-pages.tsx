@@ -1,4 +1,3 @@
-import Link from "fumadocs-core/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MarkdownCopyButton, ViewOptionsPopover } from "@/components/ai/page-actions";
@@ -7,7 +6,6 @@ import {
   BlogAuthors,
   BlogBody,
   BlogDate,
-  BlogDescription,
   BlogHeader,
   BlogPage,
   BlogPinBadge,
@@ -17,7 +15,6 @@ import {
   BlogTitle,
 } from "@/components/blog";
 import type { BlogNavigationPost } from "@/components/blog/layout-state";
-import { BlogLayoutSwitch } from "@/components/blog/layout-switch";
 import { BlogMobileToc } from "@/components/blog/mobile-toc";
 import { BlogPanel } from "@/components/blog/panel";
 import {
@@ -57,9 +54,10 @@ import { getContentConfig } from "@/lib/content-config";
 import { getGiscusDiscussionKey } from "@/lib/giscus";
 import { getGitHubFileUrl } from "@/lib/github";
 import { i18n } from "@/lib/i18n";
+import { resolveLocalizedText } from "@/lib/localized-text";
 import { readReadingStats } from "@/lib/reading-stats";
 import { createPageMetadata, type LanguagePaths } from "@/lib/seo";
-import { getBlogPostImageUrl } from "@/lib/shared";
+import { getBlogPostImageUrl, getBlogRootImageUrl } from "@/lib/shared";
 import { blogSource } from "@/lib/source";
 
 function getBlogRouteLanguagePaths(parts: string[]) {
@@ -122,23 +120,15 @@ function withAuthorAvatars(posts: BlogNavigationPost[]): BlogNavigationPost[] {
 }
 
 export function getBlogListMetadata(lang: string): Metadata {
-  const copy =
-    lang === "zh"
-      ? {
-          title: "博客",
-          description: "记录云原生实践、工具链与学习笔记。",
-        }
-      : {
-          title: "Blog",
-          description: "Notes on cloud native practices, tooling, and learning.",
-        };
+  const { blog } = getContentConfig();
 
   return withBlogFeedLinks(
     createPageMetadata({
       lang,
       path: getBlogUrl([], lang),
-      title: copy.title,
-      description: copy.description,
+      title: resolveLocalizedText(blog.seo.title, lang),
+      description: resolveLocalizedText(blog.seo.description, lang),
+      image: getBlogRootImageUrl(lang).url,
       languages: getBlogRouteLanguagePaths([]),
     }),
     lang,
@@ -167,19 +157,8 @@ export async function BlogListPage({ lang }: { lang: string }) {
       articleNavPlacement={blog.articleNav.placement}
       articleNavDefaultTab={blog.articleNav.defaultTab}
     >
-      <div className="flex w-full flex-1 flex-col gap-6 px-4 py-12">
-        <BlogHeader data-blog-layout-header="">
-          <div className="flex w-full flex-wrap items-start justify-between gap-4">
-            <div className="min-w-0">
-              <BlogTitle>{copy.title}</BlogTitle>
-              <BlogDescription className="mt-2">{copy.description}</BlogDescription>
-            </div>
-            <BlogLayoutSwitch locale={lang} />
-          </div>
-          <Link href={tagsUrl} className="text-sm font-medium text-fd-primary hover:underline">
-            {copy.tags}
-          </Link>
-        </BlogHeader>
+      <div className="flex w-full flex-1 flex-col px-4 py-8">
+        <h1 className="sr-only">{copy.title}</h1>
         {posts.length > 0 ? (
           <BlogPostList
             posts={posts}
@@ -282,19 +261,16 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
                 floatingPanel={false}
               >
                 <BlogHeader data-blog-layout-header="" className="pb-4">
-                  <div className="flex w-full items-center justify-between gap-3">
-                    <BlogBackToIndexLink post={navigationPost} listUrl={listUrl}>
-                      {backLabel}
-                    </BlogBackToIndexLink>
-                    <BlogLayoutSwitch locale={lang} />
-                  </div>
+                  <BlogBackToIndexLink post={navigationPost} listUrl={listUrl}>
+                    {backLabel}
+                  </BlogBackToIndexLink>
                   <div className="flex w-full items-start justify-between gap-3">
                     <BlogSharedText
                       as="h1"
                       kind="title"
                       surface="detail"
                       url={post.url}
-                      className="text-2xl font-semibold"
+                      className="blog-title"
                     >
                       {post.title}
                     </BlogSharedText>
@@ -306,7 +282,7 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
                       kind="summary"
                       surface="detail"
                       url={post.url}
-                      className="text-fd-muted-foreground empty:hidden"
+                      className="blog-description text-fd-muted-foreground empty:hidden"
                     >
                       {post.description}
                     </BlogSharedText>
@@ -464,10 +440,7 @@ export async function BlogTagPage({ lang, tag }: { lang: string; tag: string }) 
     >
       <div className="flex w-full flex-1 flex-col gap-4 px-4 py-12">
         <BlogHeader data-blog-layout-header="">
-          <div className="flex w-full flex-wrap items-start justify-between gap-4">
-            <BlogTitle>{result.tag.name}</BlogTitle>
-            <BlogLayoutSwitch locale={lang} />
-          </div>
+          <BlogTitle>{result.tag.name}</BlogTitle>
         </BlogHeader>
         <BlogPostList
           posts={posts}

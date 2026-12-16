@@ -13,7 +13,7 @@ site:
     url: https://github.com/SJFCS/cloudnative.love
     branch: main
   # Active official theme. Change it from the dev theme panel and click save.
-  theme: amber
+  theme: ocean
   # Default color mode for visitors without a saved choice: light | dark | system.
   defaultTheme: dark
   # Title gradient preset. Use false to follow the active site theme.
@@ -48,7 +48,7 @@ site:
       #   icon: simple-icons:github
       #   collapse: always
       #   # http(s), mailto, tel, and // links are detected automatically.
-  # Footer metadata for documentation pages and blog posts.
+      # Footer metadata for documentation pages and blog posts.
   pageFooter:
     # Show the GitHub edit link, last updated date, and commit hash.
     gitInfo: true
@@ -111,7 +111,8 @@ home:
         Ship with love.
     description:
       zh: 记录云原生相关的学习笔记和实践，包括文档整理、排错过程和工具链使用心得。
-      en: Cloud native notes that are practical, reproducible, and written to be understood. Explore the docs, field notes, and open-source workbench.
+      en: Cloud native notes that are practical, reproducible, and written to be
+        understood. Explore the docs, field notes, and open-source workbench.
     # Array order is the display order. Set active: false to hide an action.
     # Icons: full Iconify IDs such as lucide:book-open-text or simple-icons:github.
     # Variants: primary | secondary | github.
@@ -180,7 +181,7 @@ components:
     # terminalFontSize: 16       # 16px
     # terminalFontSize: 1.2rem
     # terminalFontSize: big
-# Smooth scrolling. Change it from the dev panel and click save.
+    # Smooth scrolling. Change it from the dev panel and click save.
 smoothScroll:
   # Only one mode is active: off | lerp | duration
   mode: lerp
@@ -189,11 +190,18 @@ smoothScroll:
 
 # Blog article navigation.
 blog:
-  # Default blog presentation for first-time visitors: flat | cards.
-  # A visitor's saved choice takes precedence.
+  # Blog presentation: flat | cards.
   defaultLayout: flat
   # Show cover images on blog list and tag cards.
   showImages: false
+  # SEO metadata for the blog list page. Accepts one string or { zh, en }.
+  seo:
+    title:
+      zh: 博客
+      en: Blog
+    description:
+      zh: 记录云原生实践、工具链与学习笔记。
+      en: Notes on cloud native practices, tooling, and learning.
   articleNav:
     # right: share the right sidebar with the TOC; left: standalone article rail; none: hide it.
     placement: right

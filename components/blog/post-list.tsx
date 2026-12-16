@@ -15,7 +15,6 @@ import {
 import { flushSync } from "react-dom";
 import { ReadingStatsBadge } from "@/components/reading-stats";
 import { SitePage } from "@/components/site-page";
-import { getBlogListCopy } from "@/lib/blog-copy";
 import {
   type ArticleNavPlacement,
   type ArticleNavTab,
@@ -48,7 +47,6 @@ import {
   useBlogListRestore,
   useBlogPendingNavigation,
 } from "./layout-state";
-import { BlogLayoutSwitch } from "./layout-switch";
 import { BlogMobileTocPlaceholder } from "./mobile-toc";
 import { BlogDetailMeta, BlogSharedText } from "./transitions";
 
@@ -233,8 +231,6 @@ function BlogPendingList({
   showImages: boolean;
   scrollY: number;
 }) {
-  const copy = getBlogListCopy(locale);
-
   useLayoutEffect(() => {
     const container = getSiteScrollContainer();
     if (container) {
@@ -251,20 +247,9 @@ function BlogPendingList({
       <div
         data-blog-pending-list=""
         aria-busy="true"
-        className="blog-pending-list flex w-full flex-1 flex-col gap-6 px-4 py-12"
+        className="blog-pending-list flex w-full flex-1 flex-col px-4 py-8"
       >
-        <BlogHeader data-blog-layout-header="">
-          <div className="flex w-full flex-wrap items-start justify-between gap-4">
-            <div className="min-w-0">
-              <BlogTitle>{copy.title}</BlogTitle>
-              <BlogDescription className="mt-2">{copy.description}</BlogDescription>
-            </div>
-            <BlogLayoutSwitch locale={locale} />
-          </div>
-          <Link href={tagsUrl} className="text-sm font-medium text-fd-primary hover:underline">
-            {copy.tags}
-          </Link>
-        </BlogHeader>
+        <h1 className="sr-only">{locale === "zh" ? "博客" : "Blog"}</h1>
         <BlogPostList
           posts={posts}
           showImages={showImages}
@@ -356,7 +341,6 @@ export function BlogPostList({
   return (
     <ul
       ref={listRef}
-      data-blog-layout-surface=""
       data-flat-featured={Math.min(posts.length, 3)}
       inert={pending || undefined}
       aria-hidden={pending || undefined}
@@ -403,6 +387,78 @@ function BlogPostItem({
     minutes: post.minutes ?? 0,
   };
   const hasReadingStats = readingStats.words > 0 || readingStats.minutes > 0;
+  const shouldCollapseTags = index >= 3;
+  const tagsRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!shouldCollapseTags) return;
+    const container = tagsRef.current;
+    if (!container) return;
+    const tags = container.querySelector<HTMLElement>(".blog-tags");
+    if (!tags) return;
+    const more = tags.querySelector<HTMLElement>("[data-blog-tags-more]");
+    if (!more) return;
+    const tagLinks = [
+      ...tags.querySelectorAll<HTMLElement>("[data-blog-tag]:not([data-blog-tags-more])"),
+    ];
+    if (tagLinks.length === 0) return;
+
+    const updateVisibility = () => {
+      for (const tag of tagLinks) tag.hidden = false;
+      more.hidden = true;
+
+      const styles = getComputedStyle(tags);
+      const maxHeight = Number.parseFloat(styles.maxHeight);
+      const limit = Number.isFinite(maxHeight) ? maxHeight : tags.clientHeight;
+      const gap = Number.parseFloat(styles.columnGap) || 0;
+      const rowGap = Number.parseFloat(styles.rowGap) || gap;
+      const tagRects = tagLinks.map((tag) => ({
+        width: tag.offsetWidth,
+        height: tag.offsetHeight,
+        right: tag.offsetLeft + tag.offsetWidth,
+        bottom: tag.offsetTop + tag.offsetHeight,
+      }));
+      if (tagRects.every((rect) => rect.bottom <= limit + 0.5)) {
+        tags.dataset.blogMeasured = "true";
+        return;
+      }
+
+      more.hidden = false;
+      const moreWidth = more.offsetWidth;
+      const moreHeight = more.offsetHeight;
+      more.hidden = true;
+      const containerRight = tags.clientWidth;
+      let visibleCount = 0;
+      for (const rect of tagRects) {
+        if (rect.bottom > limit + 0.5) break;
+        visibleCount += 1;
+      }
+
+      while (visibleCount > 0) {
+        const lastVisible = tagRects[visibleCount - 1];
+        const fitsSameRow = lastVisible.right + gap + moreWidth <= containerRight + 0.5;
+        const fitsNextRow = lastVisible.bottom + rowGap + moreHeight <= limit + 0.5;
+        if (fitsSameRow || fitsNextRow) break;
+        visibleCount -= 1;
+      }
+
+      for (const [tagIndex, tag] of tagLinks.entries()) {
+        tag.hidden = tagIndex >= visibleCount;
+      }
+      more.hidden = false;
+      tags.dataset.blogMeasured = "true";
+    };
+
+    updateVisibility();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", updateVisibility);
+      return () => window.removeEventListener("resize", updateVisibility);
+    }
+
+    const observer = new ResizeObserver(updateVisibility);
+    observer.observe(container);
+    return () => observer.disconnect();
+  });
 
   function preparePost() {
     if (preparedRef.current) return;
@@ -532,11 +588,12 @@ function BlogPostItem({
           </div>
         </div>
 
-        <div className="blog-post-tags">
+        <div ref={tagsRef} className="blog-post-tags">
           <BlogTags
             tags={post.tags}
             tagsUrl={tagsUrl}
             tagsLabel={locale === "zh" ? "查看全部标签" : "Browse all tags"}
+            showMore={shouldCollapseTags}
           />
         </div>
       </article>
@@ -613,17 +670,14 @@ function BlogPendingDetail({
       aria-busy="true"
     >
       <BlogHeader data-blog-layout-header="" className="pb-4">
-        <div className="flex w-full items-center justify-between gap-3">
-          <a
-            href={listUrl}
-            className="inline-flex items-center gap-2 text-sm text-fd-muted-foreground transition-colors hover:text-fd-accent-foreground"
-            onClick={handleBackClick}
-          >
-            <ArrowLeftIcon className="size-3.5" aria-hidden="true" />
-            {locale === "zh" ? "返回博客" : "Back to Blog"}
-          </a>
-          <BlogLayoutSwitch locale={locale} />
-        </div>
+        <a
+          href={listUrl}
+          className="inline-flex items-center gap-2 text-sm text-fd-muted-foreground transition-colors hover:text-fd-accent-foreground"
+          onClick={handleBackClick}
+        >
+          <ArrowLeftIcon className="size-3.5" aria-hidden="true" />
+          {locale === "zh" ? "返回博客" : "Back to Blog"}
+        </a>
         <div className="flex w-full items-start justify-between gap-3">
           <BlogTitle>{post.title}</BlogTitle>
           <BlogPinBadge pin={post.pin} locale={locale} className="mt-1 shrink-0" />

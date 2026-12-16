@@ -319,7 +319,7 @@ export function BlogBackLink({ children = "Back to Blog", ...props }: ComponentP
 }
 
 export function BlogTitle(props: ComponentProps<"h1">) {
-  return <h1 {...props} className={cn("blog-title text-2xl font-semibold", props.className)} />;
+  return <h1 {...props} className={cn("blog-title", props.className)} />;
 }
 
 export function BlogDescription(props: ComponentProps<"p">) {
@@ -380,8 +380,14 @@ export function BlogTags({
   tagsUrl,
   tagsLabel,
   className,
+  showMore = false,
   ...props
-}: ComponentProps<"div"> & { tags: BlogTag[]; tagsUrl: string; tagsLabel: string }) {
+}: ComponentProps<"div"> & {
+  tags: BlogTag[];
+  tagsUrl: string;
+  tagsLabel: string;
+  showMore?: boolean;
+}) {
   if (tags.length === 0) return;
 
   return (
@@ -409,6 +415,19 @@ export function BlogTags({
           {tag.name}
         </Link>
       ))}
+      {showMore && (
+        <Link
+          href={tagsUrl}
+          aria-label={tagsLabel}
+          title={tagsLabel}
+          data-blog-tag=""
+          data-blog-tags-more=""
+          hidden
+          className="rounded-lg bg-fd-primary px-1.5 py-0.5 font-mono text-sm text-fd-primary-foreground"
+        >
+          …
+        </Link>
+      )}
     </div>
   );
 }

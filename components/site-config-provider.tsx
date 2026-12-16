@@ -9,7 +9,6 @@ export interface SiteConfigValue {
   githubUrl: string;
   moreMenuLinks: SiteMenuLink[];
   terminal: ContentConfig["components"]["terminal"];
-  blogLayout: ContentConfig["blog"]["defaultLayout"];
 }
 
 const SiteConfigContext = createContext<SiteConfigValue | null>(null);

@@ -5,7 +5,7 @@ import { AppRootProvider } from "@/components/root-provider";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { getBlogAuthorRegistry } from "@/lib/authors-config";
 import { getPosts, getTags } from "@/lib/blog";
-import { createBlogLayoutScript } from "@/lib/blog-layout";
+import { createBlogMotionScript } from "@/lib/blog-layout";
 import { getContentConfig } from "@/lib/content-config";
 import type { SiteMenuLinkConfig } from "@/lib/content-config-schema";
 import { createGiscusBootstrapScript } from "@/lib/giscus";
@@ -58,7 +58,7 @@ async function resolveMenuLink(
 }
 
 export async function LocaleShell({ lang, children }: { lang: string; children: ReactNode }) {
-  const { site, components, smoothScroll, blog } = getContentConfig();
+  const { site, components, smoothScroll } = getContentConfig();
   const DevThemePanel =
     process.env.NODE_ENV === "development"
       ? (await import("@/components/dev-theme-panel")).DevThemePanel
@@ -75,7 +75,7 @@ export async function LocaleShell({ lang, children }: { lang: string; children: 
   return (
     <body className="flex h-dvh flex-col overflow-hidden">
       <InlineScript html={createThemeChoiceScript(site.defaultTheme)} />
-      <InlineScript html={createBlogLayoutScript(blog.defaultLayout)} />
+      <InlineScript html={createBlogMotionScript()} />
       <InlineScript html={createGiscusBootstrapScript()} />
       <AppRootProvider
         i18n={i18nProvider(translations, lang)}
@@ -86,7 +86,6 @@ export async function LocaleShell({ lang, children }: { lang: string; children: 
           githubUrl: getGitHubRepository().url,
           moreMenuLinks,
           terminal: components.terminal,
-          blogLayout: blog.defaultLayout,
         }}
       >
         <SmoothScroll mode={smoothScroll.mode} value={smoothScroll.value} />

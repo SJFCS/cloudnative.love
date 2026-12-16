@@ -126,6 +126,8 @@ for (const path of [
   "icon.svg",
   "og/home/image.png",
   "en/og/home/image.png",
+  "og/blog/image.png",
+  "en/og/blog/image.png",
 ]) {
   check(existsSync(join(outDir, path)), `missing required file: ${path}`);
 }
@@ -364,6 +366,8 @@ check(
 for (const [page, imagePath] of [
   ["index.html", "/og/home/image.png"],
   ["en/index.html", "/en/og/home/image.png"],
+  ["blog/index.html", "/og/blog/image.png"],
+  ["en/blog/index.html", "/en/og/blog/image.png"],
 ]) {
   const html = await read(page);
   const expectedImage = new URL(imagePath, siteUrl).toString();

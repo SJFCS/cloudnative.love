@@ -331,9 +331,30 @@ const blogArticleNavConfigSchema = z.object({
   relatedLimit: z.number().int().min(0).max(6).default(defaultRelatedLimit),
 });
 
+const blogSeoConfigSchema = z.object({
+  title: localizedTextSchema.default({
+    zh: "博客",
+    en: "Blog",
+  }),
+  description: localizedTextSchema.default({
+    zh: "记录云原生实践、工具链与学习笔记。",
+    en: "Notes on cloud native practices, tooling, and learning.",
+  }),
+});
+
 const blogConfigSchema = z.object({
   defaultLayout: z.enum(blogLayouts).default(defaultBlogLayout),
   showImages: z.boolean().default(true),
+  seo: blogSeoConfigSchema.default({
+    title: {
+      zh: "博客",
+      en: "Blog",
+    },
+    description: {
+      zh: "记录云原生实践、工具链与学习笔记。",
+      en: "Notes on cloud native practices, tooling, and learning.",
+    },
+  }),
   articleNav: blogArticleNavConfigSchema.default({
     placement: defaultArticleNavPlacement,
     defaultTab: defaultArticleNavTab,
@@ -387,6 +408,16 @@ export const contentConfigSchema = z.object({
   blog: blogConfigSchema.default({
     defaultLayout: defaultBlogLayout,
     showImages: true,
+    seo: {
+      title: {
+        zh: "博客",
+        en: "Blog",
+      },
+      description: {
+        zh: "记录云原生实践、工具链与学习笔记。",
+        en: "Notes on cloud native practices, tooling, and learning.",
+      },
+    },
     articleNav: {
       placement: defaultArticleNavPlacement,
       defaultTab: defaultArticleNavTab,

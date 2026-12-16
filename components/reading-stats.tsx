@@ -23,7 +23,7 @@ export function ReadingStatsBadge({
           ? "中文字数按字符统计，代码块不计入字数"
           : "CJK characters count individually; code blocks are excluded from the word count"
       }
-      className={cn("inline-flex items-center gap-1.5 text-xs text-fd-muted-foreground", className)}
+      className={cn("inline-flex items-center gap-1.5 text-fd-muted-foreground", className)}
     >
       <BookOpenTextIcon aria-hidden className="size-3.5 shrink-0" />
       <span>{formatReadingWordCount(stats.words, locale)}</span>

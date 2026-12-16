@@ -2,14 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useLayoutEffect, useSyncExternalStore } from "react";
-import { flushSync } from "react-dom";
 import type { BlogPost } from "@/lib/blog";
-import {
-  BLOG_LAYOUT_CHANGE_EVENT,
-  BLOG_LAYOUT_STORAGE_KEY,
-  type BlogLayout,
-  isBlogLayout,
-} from "@/lib/blog-layout";
 import { readBlogReturnLocation, writeBlogReturnLocation } from "@/lib/blog-return-storage";
 import { getSiteScrollContainer } from "@/lib/site-scroll";
 
@@ -50,7 +43,6 @@ type NativeViewTransitionDocument = Document & {
   ) => NativeViewTransition;
 };
 
-const layoutListeners = new Set<() => void>();
 const pendingListeners = new Set<() => void>();
 const currentBlogDetailListeners = new Set<() => void>();
 const navigationFailsafeMs = 10_000;
@@ -59,8 +51,6 @@ let pendingNavigation: BlogPendingNavigation | null = null;
 let currentBlogDetail: { post: BlogNavigationPost; listUrl: string } | null = null;
 let pendingClearTimer: number | undefined;
 let browserListRestore: { path: string; scrollY: number } | null = null;
-let layoutTransitionGeneration = 0;
-let activeLayoutTransition: NativeViewTransition | null = null;
 
 export function normalizeBlogPath(value: string) {
   const pathname =
@@ -78,106 +68,6 @@ export function needsBlogNavigationAnimation() {
     typeof documentWithTransitions.startViewTransition === "function" &&
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
-}
-
-function readBlogLayout(defaultLayout: BlogLayout): BlogLayout {
-  if (typeof document !== "undefined") {
-    const current = document.documentElement.dataset.blogLayout;
-    if (isBlogLayout(current)) return current;
-  }
-
-  if (typeof window !== "undefined") {
-    try {
-      const stored = window.localStorage.getItem(BLOG_LAYOUT_STORAGE_KEY);
-      if (isBlogLayout(stored)) return stored;
-    } catch {
-      // Fall through to the configured default when storage is unavailable.
-    }
-  }
-
-  return defaultLayout;
-}
-
-function notifyLayoutChange() {
-  for (const listener of layoutListeners) listener();
-}
-
-function subscribeBlogLayout(listener: () => void) {
-  layoutListeners.add(listener);
-  const handleEvent = () => listener();
-  window.addEventListener(BLOG_LAYOUT_CHANGE_EVENT, handleEvent);
-  return () => {
-    layoutListeners.delete(listener);
-    window.removeEventListener(BLOG_LAYOUT_CHANGE_EVENT, handleEvent);
-  };
-}
-
-export function useBlogLayout(defaultLayout: BlogLayout) {
-  return useSyncExternalStore(
-    subscribeBlogLayout,
-    () => readBlogLayout(defaultLayout),
-    () => defaultLayout,
-  );
-}
-
-function writeBlogLayoutPreference(layout: BlogLayout) {
-  try {
-    window.localStorage.setItem(BLOG_LAYOUT_STORAGE_KEY, layout);
-  } catch {
-    // The in-page layout still works when storage is unavailable.
-  }
-}
-
-export function setBlogLayout(layout: BlogLayout) {
-  if (!isBlogLayout(layout) || typeof document === "undefined") return;
-
-  const root = document.documentElement;
-  if (root.dataset.blogLayout === layout) return;
-
-  writeBlogLayoutPreference(layout);
-  const applyLayout = () => {
-    root.dataset.blogLayout = layout;
-    notifyLayoutChange();
-  };
-  let transitionActive = false;
-  try {
-    transitionActive = root.matches(":active-view-transition");
-  } catch {
-    transitionActive = false;
-  }
-  const transitionDocument = document as NativeViewTransitionDocument;
-  if (
-    typeof transitionDocument.startViewTransition !== "function" ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    transitionActive
-  ) {
-    applyLayout();
-    return;
-  }
-
-  const generation = ++layoutTransitionGeneration;
-  activeLayoutTransition?.skipTransition();
-  root.setAttribute("data-blog-layout-transition", "");
-
-  try {
-    const transition = transitionDocument.startViewTransition(() => {
-      flushSync(applyLayout);
-    });
-    activeLayoutTransition = transition;
-    void transition.finished
-      .catch(() => undefined)
-      .finally(() => {
-        if (layoutTransitionGeneration !== generation) return;
-        activeLayoutTransition = null;
-        root.removeAttribute("data-blog-layout-transition");
-      });
-  } catch {
-    if (layoutTransitionGeneration === generation) {
-      activeLayoutTransition = null;
-      root.removeAttribute("data-blog-layout-transition");
-    }
-    applyLayout();
-  }
 }
 
 function notifyPendingChange() {
