@@ -66,8 +66,8 @@ style:
     body: 1.75
     list: 1.75
   fontFamily:
-    zh: system-serif
-    en: system-serif
+    zh: "Yuanti SC"
+    en: "Helvetica Neue"
   fontSize:
     name: 36
     meta: 16

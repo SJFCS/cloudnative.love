@@ -1,11 +1,20 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { buildResumeBentoLayout } from "../../lib/resume-bento.mjs";
 import { toggleYamlComment } from "../../lib/resume-comment.mjs";
+import { parseResumeFontCache, stringifyResumeFontCache } from "../../lib/resume-font-cache.mjs";
+import {
+  buildResumeFontInspection,
+  filterResumeFontOptionsByPdfSafety,
+  parseResumeFontInspection,
+  parseSfntSignature,
+} from "../../lib/resume-font-inspection.mjs";
 import { parseIconifySvg, resolveResumeIconifyAssets } from "../../lib/resume-iconify.mjs";
 import { indentYamlSelection } from "../../lib/resume-indent.mjs";
 import { buildResumeMetadataItems } from "../../lib/resume-mapping.mjs";
@@ -19,11 +28,21 @@ import {
   tryParseResumeYaml,
 } from "../../lib/resume-source.mjs";
 import {
+  buildResumeFontStack,
   buildResumeStyleVariables,
+  classifyResumeFontCategory,
+  classifyResumeFontScript,
+  collectResumeFontOptions,
   createDefaultResumeStyle,
+  createResumeFontOption,
+  getResumeFontFallback,
   isResumeStyleValueAtDefault,
+  isValidResumeFontFamily,
+  normalizeResumeStyle,
+  parseResumeFontFamily,
   quantizeResumeStyleValue,
-  RESUME_FONT_OPTIONS,
+  quoteCssFontFamily,
+  RESUME_FONT_PRESETS,
   RESUME_STYLE_LIMITS,
   resumeStylesEqual,
   resumeStyleValuesEqual,
@@ -65,6 +84,7 @@ import {
   RESUME_PDF_PUBLIC_METADATA_FILE,
   sealResumePdfBuffers,
 } from "./pdf.js";
+import { analyzePdfBytes, analyzePublishedResumePdfs, formatPdfStatistics } from "./pdf-stats.js";
 import { listSealedAddresses, printContentShareLinks, watchContentTree } from "./site.js";
 
 const PAGE_ID = "private-runbook";
@@ -957,8 +977,8 @@ style:
   lineHeight:
     body: 1.9
   fontFamily:
-    zh: system-serif
-    en: system-serif
+    zh: Songti SC
+    en: Georgia
   fontSize:
     sectionTitle: 26
     body: 18
@@ -1024,8 +1044,8 @@ style:
   assert.equal(payload.data.next.style.lineHeight.body, 1.9);
   assert.equal(payload.data.next.style.lineHeight.name, 1.15);
   assert.deepEqual(payload.data.next.style.fontFamily, {
-    zh: "system-serif",
-    en: "system-serif",
+    zh: "Songti SC",
+    en: "Georgia",
   });
   assert.equal(payload.data.next.style.fontSize.sectionTitle, 26);
   assert.equal(payload.data.next.style.fontSize.body, 18);
@@ -1649,8 +1669,8 @@ sections: []
     body: 1.9
     list: 2
   fontFamily:
-    zh: kaiti
-    en: system-serif
+    zh: Kaiti SC
+    en: Georgia
   fontSize:
     name: 40
     meta: 18
@@ -1673,7 +1693,7 @@ sections: []
     body: 1.9,
     list: 2,
   });
-  assert.deepEqual(custom.data.style.fontFamily, { zh: "kaiti", en: "system-serif" });
+  assert.deepEqual(custom.data.style.fontFamily, { zh: "Kaiti SC", en: "Georgia" });
   assert.deepEqual(custom.data.style.fontSize, {
     name: 40,
     meta: 18,
@@ -1706,8 +1726,16 @@ sections: []
     ],
     [`${base}style:\n  lineHeight: []\n`, /style\.lineHeight must be a mapping/],
     [
-      `${base}style:\n  fontFamily:\n    zh: unknown-font\n`,
-      /style\.fontFamily\.zh must be one of: yahei, system-serif, kaiti, fangsong, system-mono/,
+      `${base}style:\n  fontFamily:\n    zh: "   "\n`,
+      /style\.fontFamily\.zh must be a concrete font family name/,
+    ],
+    [
+      `${base}style:\n  fontFamily:\n    zh: "${"A".repeat(121)}"\n`,
+      /style\.fontFamily\.zh must be a concrete font family name/,
+    ],
+    [
+      `${base}style:\n  fontFamily:\n    zh: sans-serif\n`,
+      /style\.fontFamily\.zh must be a concrete font family name/,
     ],
     [`${base}style:\n  fontFamily:\n    en: 42\n`, /style\.fontFamily\.en must be a string/],
     [
@@ -1752,12 +1780,12 @@ sections: []
 
   const fontOnly = tryParseResumeNextYaml(`${base}style:
   fontFamily:
-    zh: kaiti
+    zh: Kaiti SC
   fontSize:
     body: 18
 `);
   assert.equal(fontOnly.ok, true, fontOnly.ok ? "" : fontOnly.errors.join("\n"));
-  assert.deepEqual(fontOnly.data.style.fontFamily, { zh: "kaiti", en: "system-sans" });
+  assert.deepEqual(fontOnly.data.style.fontFamily, { zh: "Kaiti SC", en: "Helvetica Neue" });
   assert.equal(fontOnly.data.style.fontSize.body, 18);
   assert.equal(fontOnly.data.style.fontSize.name, 36);
 });
@@ -1831,7 +1859,7 @@ test("resume style equality compares normalized values with tolerance", () => {
 
   const differentFont = {
     ...first,
-    fontFamily: { ...first.fontFamily, zh: "system-serif" },
+    fontFamily: { ...first.fontFamily, zh: "Songti SC" },
   };
   assert.equal(resumeStylesEqual(first, differentFont), false);
 
@@ -1858,8 +1886,8 @@ closing:
   const style = createDefaultResumeStyle();
   style.pageWidth = 880;
   style.lineHeight.body = 1.9;
-  style.fontFamily.zh = "kaiti";
-  style.fontFamily.en = "system-serif";
+  style.fontFamily.zh = "Kaiti SC";
+  style.fontFamily.en = "Georgia";
   style.fontSize.name = 40;
   style.fontSize.list = 17;
 
@@ -1885,18 +1913,612 @@ closing:
   assert.equal(variables["--resume-page-width"], "880px");
   assert.equal(variables["--resume-lh-body"], "1.9");
   assert.equal(variables["--resume-lh-list"], "1.75");
-  assert.equal(
-    variables["--resume-font-zh"],
-    RESUME_FONT_OPTIONS.zh.find((option) => option.id === "kaiti")?.family,
-  );
-  assert.equal(
-    variables["--resume-font-en"],
-    RESUME_FONT_OPTIONS.en.find((option) => option.id === "system-serif")?.family,
-  );
+  assert.equal(variables["--resume-font-zh"], quoteCssFontFamily("Kaiti SC"));
+  assert.equal(variables["--resume-font-en"], quoteCssFontFamily("Georgia"));
   assert.equal(variables["--resume-font-generic"], "serif");
   assert.equal(variables["--resume-fs-name"], "40px");
   assert.equal(variables["--resume-fs-list"], "17px");
   assert.equal(variables["--resume-fs-body"], "16px");
+});
+
+test("resume fonts use concrete family names with fixed system fallbacks", () => {
+  assert.ok(RESUME_FONT_PRESETS.zh.includes("PingFang SC"));
+  assert.ok(RESUME_FONT_PRESETS.en.includes("Helvetica Neue"));
+  for (const key of ["zh", "en"]) {
+    for (const family of RESUME_FONT_PRESETS[key]) {
+      const option = createResumeFontOption(family, "preset");
+      assert.ok(option, `${family} should create a font option`);
+      assert.equal(option.id, family);
+      assert.equal(option.family, family);
+      assert.equal(option.source, "preset");
+    }
+  }
+
+  assert.equal(classifyResumeFontCategory("PingFang SC"), "sans-serif");
+  assert.equal(classifyResumeFontCategory("Songti SC"), "serif");
+  assert.equal(classifyResumeFontCategory("Kaiti SC"), "handwriting");
+  assert.equal(classifyResumeFontCategory("FangSong"), "serif");
+  assert.equal(classifyResumeFontCategory("SimHei"), "sans-serif");
+  assert.equal(classifyResumeFontCategory("STXihei"), "sans-serif");
+  assert.equal(classifyResumeFontCategory("FandolHei"), "sans-serif");
+  assert.equal(classifyResumeFontCategory("LXGW WenKai"), "handwriting");
+  assert.equal(classifyResumeFontCategory("PianPian SC"), "handwriting");
+  assert.equal(classifyResumeFontCategory("FZYaoTi"), "display");
+  assert.equal(classifyResumeFontCategory("FandolFang"), "serif");
+  assert.equal(classifyResumeFontCategory("Inconsolata"), "monospace");
+  assert.equal(classifyResumeFontCategory("Iosevka"), "monospace");
+  assert.equal(classifyResumeFontCategory("Maple Mono NF CN"), "monospace");
+  assert.equal(classifyResumeFontCategory("Georgia"), "serif");
+  assert.equal(classifyResumeFontCategory("Avenir Next"), "sans-serif");
+  assert.equal(classifyResumeFontCategory("Baskerville"), "serif");
+  assert.equal(classifyResumeFontCategory("Arial Unicode MS"), "sans-serif");
+  assert.equal(classifyResumeFontCategory("Fira Sans"), "sans-serif");
+  assert.equal(classifyResumeFontCategory("Monotype Corsiva"), "handwriting");
+  assert.equal(classifyResumeFontCategory("SignPainter"), "handwriting");
+  assert.equal(classifyResumeFontCategory("Noto Sans Inscriptional Pahlavi"), "sans-serif");
+  assert.equal(classifyResumeFontCategory("Hannotate SC"), "handwriting");
+  assert.equal(classifyResumeFontCategory("Baoli SC"), "display");
+  assert.equal(classifyResumeFontCategory("Bodoni Ornaments"), "display");
+  assert.equal(classifyResumeFontCategory("Apple SD Gothic Neo"), "sans-serif");
+  assert.equal(classifyResumeFontCategory("AppleMyungjo"), "serif");
+
+  assert.equal(classifyResumeFontScript("PingFang SC"), "zh");
+  assert.equal(classifyResumeFontScript("GB18030 Bitmap"), "zh");
+  assert.equal(classifyResumeFontScript("LXGW WenKai"), "zh");
+  assert.equal(classifyResumeFontScript("Source Han Sans SC"), "zh");
+  assert.equal(classifyResumeFontScript("Source Han Sans JP"), "other");
+  assert.equal(classifyResumeFontScript("Noto Sans CJK SC"), "zh");
+  assert.equal(classifyResumeFontScript("Noto Sans CJK JP"), "other");
+  assert.equal(classifyResumeFontScript("Hiragino Sans GB"), "zh");
+  assert.equal(classifyResumeFontScript("Hiragino Sans"), "other");
+  assert.equal(classifyResumeFontScript("Apple SD Gothic Neo"), "other");
+  assert.equal(classifyResumeFontScript("AppleMyungjo"), "other");
+  assert.equal(classifyResumeFontScript("Yu Gothic"), "other");
+  assert.equal(classifyResumeFontScript("Malgun Gothic"), "other");
+  assert.equal(classifyResumeFontScript("Helvetica Neue"), "en");
+  assert.equal(classifyResumeFontScript("SignPainter"), "en");
+  assert.equal(classifyResumeFontScript("Noto Sans Devanagari"), "other");
+  assert.equal(classifyResumeFontScript("KufiStandardGK"), "other");
+  assert.equal(classifyResumeFontScript("Wingdings"), "other");
+
+  assert.equal(getResumeFontFallback("PingFang SC"), "sans-serif");
+  assert.equal(getResumeFontFallback("Kaiti SC"), "serif");
+  assert.equal(getResumeFontFallback("JetBrainsMono NF"), "monospace");
+  assert.equal(getResumeFontFallback("Bodoni Ornaments"), "sans-serif");
+  assert.equal(buildResumeFontStack("Helvetica Neue"), '"Helvetica Neue", sans-serif');
+  assert.equal(buildResumeFontStack("Songti SC"), '"Songti SC", serif');
+  assert.equal(buildResumeFontStack("JetBrainsMono NF"), '"JetBrainsMono NF", monospace');
+  assert.equal(buildResumeFontStack("sans-serif"), "sans-serif");
+  assert.equal(buildResumeFontStack(""), "sans-serif");
+  assert.equal(quoteCssFontFamily('Foo "Bar"'), '"Foo \\"Bar\\""');
+});
+
+test("resume fonts deduplicate and classify installed families", () => {
+  const options = collectResumeFontOptions([
+    { family: "JetBrainsMono NF" },
+    { family: "Maple Mono NF CN" },
+    { family: "maple mono nf cn" },
+    { family: ".Hidden System Font" },
+    { family: "\u202d.\u202cArial Hebrew Desk Interface" },
+    { family: "   " },
+    {},
+  ]);
+  assert.deepEqual(
+    options.map((option) => option.family),
+    ["JetBrainsMono NF", "Maple Mono NF CN"],
+  );
+  assert.equal(
+    options.every((option) => option.source === "installed"),
+    true,
+  );
+  assert.equal(options[0].category, "monospace");
+  assert.equal(options[0].script, "en");
+  assert.equal(options[1].script, "zh");
+});
+
+test("resume fonts accept arbitrary concrete families without legacy aliases", () => {
+  const custom = normalizeResumeStyle({
+    fontFamily: { zh: "LXGW WenKai", en: "JetBrainsMono NF" },
+  });
+  assert.deepEqual(custom.fontFamily, { zh: "LXGW WenKai", en: "JetBrainsMono NF" });
+
+  const invalid = normalizeResumeStyle({
+    fontFamily: { zh: "fangsong", en: "system-serif" },
+  });
+  assert.deepEqual(invalid.fontFamily, { zh: "PingFang SC", en: "Helvetica Neue" });
+
+  const malformed = normalizeResumeStyle({
+    fontFamily: { zh: " ", en: "A".repeat(121) },
+  });
+  assert.deepEqual(malformed.fontFamily, { zh: "PingFang SC", en: "Helvetica Neue" });
+
+  const generic = normalizeResumeStyle({
+    fontFamily: { zh: "sans-serif", en: "monospace" },
+  });
+  assert.deepEqual(generic.fontFamily, { zh: "PingFang SC", en: "Helvetica Neue" });
+
+  assert.equal(isValidResumeFontFamily("Helvetica Neue"), true);
+  assert.equal(isValidResumeFontFamily("sans-serif"), false);
+  assert.equal(isValidResumeFontFamily("system-ui"), false);
+  assert.equal(isValidResumeFontFamily("FangSong"), true);
+  assert.equal(parseResumeFontFamily("FangSong"), "FangSong");
+  assert.equal(parseResumeFontFamily("fangsong"), null);
+  assert.equal(parseResumeFontFamily("system-serif"), null);
+  assert.equal(parseResumeFontFamily("sans-serif"), null);
+  assert.equal(parseResumeFontFamily("serif"), null);
+
+  const legacy = tryParseResumeNextYaml(`metadata:
+  name: 张三
+sections: []
+style:
+  fontFamily:
+    zh: fangsong
+    en: system-serif
+`);
+  assert.equal(legacy.ok, false);
+  assert.match(
+    legacy.ok ? "" : legacy.errors.join("\n"),
+    /style\.fontFamily\.zh must be a concrete font family name/,
+  );
+
+  const parsed = tryParseResumeNextYaml(`metadata:
+  name: 张三
+sections: []
+style:
+  fontFamily:
+    zh: "Songti SC"
+    en: "JetBrainsMono NF"
+`);
+  assert.equal(parsed.ok, true, parsed.ok ? "" : parsed.errors.join("\n"));
+  assert.deepEqual(parsed.data.style.fontFamily, {
+    zh: "Songti SC",
+    en: "JetBrainsMono NF",
+  });
+
+  const variables = buildResumeStyleVariables({
+    ...createDefaultResumeStyle(),
+    fontFamily: { zh: "Maple Mono NF CN", en: "JetBrainsMono NF" },
+  });
+  assert.equal(variables["--resume-font-en"], '"JetBrainsMono NF"');
+  assert.equal(variables["--resume-font-zh"], '"Maple Mono NF CN"');
+  assert.equal(variables["--resume-font-generic"], "monospace");
+});
+
+function buildStatisticsTestPdf() {
+  const objects = new Map([
+    [1, "<< /Type /Catalog /Pages 2 0 R >>"],
+    [2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"],
+    [
+      3,
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> /XObject << /Im1 14 0 R >> >> /Contents 15 0 R >>",
+    ],
+    [
+      4,
+      "<< /Type /Font /Subtype /Type0 /BaseFont /AAAAAA+TestCID /Encoding /Identity-H /DescendantFonts [7 0 R] >>",
+    ],
+    [
+      5,
+      "<< /Type /Font /Subtype /Type3 /CharProcs << /g1 10 0 R /g2 11 0 R >> /Encoding << /Type /Encoding /Differences [0 /g1 /g2] >> /FirstChar 0 /LastChar 1 /Widths [1000 1000] /FontDescriptor 12 0 R >>",
+    ],
+    [
+      6,
+      "<< /Type /Font /Subtype /TrueType /BaseFont /CCCCCC+Body /FirstChar 32 /LastChar 126 /FontDescriptor 8 0 R >>",
+    ],
+    [
+      7,
+      "<< /Type /Font /Subtype /CIDFontType2 /BaseFont /AAAAAA+TestCID /FontDescriptor 9 0 R /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> >>",
+    ],
+    [8, "<< /Type /FontDescriptor /FontName /CCCCCC+Body /FontFile2 13 0 R >>"],
+    [9, "<< /Type /FontDescriptor /FontName /AAAAAA+TestCID /FontFile2 16 0 R >>"],
+    [10, createTestPdfStream("", "g".repeat(200))],
+    [11, createTestPdfStream("", "h".repeat(300))],
+    [12, "<< /Type /FontDescriptor /FontName /BBBBBB+FakeBold >>"],
+    [13, createTestPdfStream("", "f".repeat(400))],
+    [
+      14,
+      createTestPdfStream(
+        "/Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8",
+        "0123456789",
+      ),
+    ],
+    [15, createTestPdfStream("", "0 0 16 16 re S")],
+    [16, createTestPdfStream("", "c".repeat(500))],
+  ]);
+  const chunks = [Buffer.from("%PDF-1.4\n", "latin1")];
+  const offsets = new Map();
+  let length = chunks[0].length;
+  const maxId = Math.max(...objects.keys());
+  for (let id = 1; id <= maxId; id += 1) {
+    const body = objects.get(id);
+    if (!body) continue;
+    offsets.set(id, length);
+    const chunk = Buffer.from(`${id} 0 obj\n${body}\nendobj\n`, "latin1");
+    chunks.push(chunk);
+    length += chunk.length;
+  }
+  const xrefOffset = length;
+  const xrefLines = [`xref\n0 ${maxId + 1}\n`, "0000000000 65535 f \n"];
+  for (let id = 1; id <= maxId; id += 1) {
+    const offset = offsets.get(id) ?? 0;
+    xrefLines.push(`${String(offset).padStart(10, "0")} 00000 n \n`);
+  }
+  xrefLines.push(
+    `trailer\n<< /Size ${maxId + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`,
+  );
+  chunks.push(Buffer.from(xrefLines.join(""), "latin1"));
+  return Buffer.concat(chunks);
+}
+
+function createTestPdfStream(extraDictionary, data) {
+  const dictionary = extraDictionary ? `${extraDictionary} ` : "";
+  return `<< ${dictionary}/Length ${Buffer.byteLength(data, "latin1")} >>\nstream\n${data}\nendstream`;
+}
+
+function buildSfntBuffer(tags, version = "\u0000\u0001\u0000\u0000", options = {}) {
+  const os2Offset = options.os2Weight === undefined ? null : 128;
+  const bytes = new Uint8Array(os2Offset === null ? 12 + tags.length * 16 : os2Offset + 6);
+  for (let index = 0; index < 4; index += 1) {
+    bytes[index] = version.charCodeAt(index);
+  }
+  const view = new DataView(bytes.buffer);
+  view.setUint16(4, tags.length);
+  tags.forEach((tag, index) => {
+    const offset = 12 + index * 16;
+    for (let charIndex = 0; charIndex < 4; charIndex += 1) {
+      bytes[offset + charIndex] = tag.charCodeAt(charIndex);
+    }
+    if (tag === "OS/2" && os2Offset !== null) {
+      view.setUint32(offset + 8, os2Offset);
+      view.setUint32(offset + 12, 6);
+    }
+  });
+  if (os2Offset !== null) view.setUint16(os2Offset + 4, options.os2Weight);
+  return bytes.buffer;
+}
+
+test("font signatures detect TrueType, CFF, variable, and bitmap outlines", () => {
+  const truetype = parseSfntSignature(buildSfntBuffer(["OS/2", "cmap", "glyf", "loca"]));
+  assert.equal(truetype.hasTrueTypeOutlines, true);
+  assert.equal(truetype.hasCff, false);
+  assert.equal(truetype.hasVariable, false);
+
+  const cff = parseSfntSignature(buildSfntBuffer(["OS/2", "CFF ", "cmap"], "OTTO"));
+  assert.equal(cff.hasCff, true);
+  assert.equal(cff.hasTrueTypeOutlines, false);
+
+  const variable = parseSfntSignature(buildSfntBuffer(["OS/2", "fvar", "glyf", "loca"]));
+  assert.equal(variable.hasVariable, true);
+  assert.equal(variable.hasTrueTypeOutlines, true);
+
+  const bitmap = parseSfntSignature(buildSfntBuffer(["EBLC", "EBDT"]));
+  assert.equal(bitmap.hasBitmap, true);
+  assert.equal(bitmap.hasTrueTypeOutlines, false);
+
+  const mislabeledBold = parseSfntSignature(
+    buildSfntBuffer(["OS/2", "glyf"], undefined, { os2Weight: 400 }),
+  );
+  assert.equal(mislabeledBold.facesParsed, 1);
+  assert.equal(mislabeledBold.facesWithWeight, 1);
+  assert.deepEqual(mislabeledBold.faceWeights, [400]);
+});
+
+test("font inspection predicts Type 3 risks from outline and bold metadata", () => {
+  const truetype = {
+    hasCff: false,
+    hasVariable: false,
+    hasTrueTypeOutlines: true,
+    hasBitmap: false,
+  };
+  const cff = { hasCff: true, hasVariable: false, hasTrueTypeOutlines: false, hasBitmap: false };
+  const variable = {
+    hasCff: false,
+    hasVariable: true,
+    hasTrueTypeOutlines: true,
+    hasBitmap: false,
+  };
+
+  const safe = buildResumeFontInspection({
+    family: "Georgia",
+    faces: [
+      { family: "Georgia", style: "Regular" },
+      { family: "Georgia", style: "Bold" },
+    ],
+    signatures: [truetype],
+  });
+  assert.equal(safe.safeForPdf, true);
+  assert.equal(safe.badge, "PDF 友好");
+  assert.deepEqual(safe.riskTags, ["TrueType", "含粗体"]);
+
+  const cffWithoutBold = buildResumeFontInspection({
+    family: "PingFang SC",
+    faces: [{ family: "PingFang SC", style: "Regular" }],
+    signatures: [cff],
+  });
+  assert.equal(cffWithoutBold.safeForPdf, false);
+  assert.equal(cffWithoutBold.badge, "Type 3 风险");
+  assert.deepEqual(cffWithoutBold.risks, ["cff", "no-bold"]);
+  assert.deepEqual(cffWithoutBold.riskTags, ["CFF", "无粗体"]);
+  assert.match(cffWithoutBold.summary, /Type 3/);
+
+  const noBold = buildResumeFontInspection({
+    family: "Arial Unicode MS",
+    faces: [{ family: "Arial Unicode MS", style: "Regular" }],
+    signatures: [truetype],
+  });
+  assert.equal(noBold.safeForPdf, false);
+  assert.deepEqual(noBold.risks, ["no-bold"]);
+
+  const variableFont = buildResumeFontInspection({
+    family: "Maple Mono",
+    faces: [
+      { family: "Maple Mono", style: "Regular" },
+      { family: "Maple Mono", style: "Bold" },
+    ],
+    signatures: [variable],
+  });
+  assert.equal(variableFont.safeForPdf, false);
+  assert.deepEqual(variableFont.risks, ["variable"]);
+
+  const cssMapped = buildResumeFontInspection({
+    family: "Kaiti SC",
+    faces: [{ family: "Kaiti SC", style: "Regular" }],
+    signatures: [truetype],
+  });
+  assert.equal(cssMapped.safeForPdf, true);
+
+  const mappedYuanti = buildResumeFontInspection({
+    family: "Yuanti SC",
+    faces: [
+      { family: "Yuanti SC", style: "Regular" },
+      { family: "Yuanti SC", style: "Bold" },
+    ],
+    signatures: [
+      {
+        ...truetype,
+        facesParsed: 6,
+        facesWithWeight: 6,
+        faceWeights: [400, 400, 400, 400, 400, 400],
+      },
+    ],
+  });
+  assert.equal(mappedYuanti.safeForPdf, true);
+
+  const mislabeledBold = buildResumeFontInspection({
+    family: "Example Rounded",
+    faces: [
+      { family: "Example Rounded", style: "Regular" },
+      { family: "Example Rounded", style: "Bold" },
+    ],
+    signatures: [
+      {
+        ...truetype,
+        facesParsed: 6,
+        facesWithWeight: 6,
+        faceWeights: [400, 400, 400, 400, 400, 400],
+      },
+    ],
+  });
+  assert.equal(mislabeledBold.safeForPdf, false);
+  assert.deepEqual(mislabeledBold.risks, ["no-bold"]);
+  assert.equal(mislabeledBold.badge, "Type 3 风险");
+
+  const cssMappedMislabeledBold = buildResumeFontInspection({
+    family: "Kaiti SC",
+    faces: [{ family: "Kaiti SC", style: "Bold" }],
+    signatures: [
+      {
+        ...truetype,
+        facesParsed: 6,
+        facesWithWeight: 6,
+        faceWeights: [400, 400, 400, 400, 400, 400],
+      },
+    ],
+  });
+  assert.equal(cssMappedMislabeledBold.safeForPdf, true);
+
+  const unknown = buildResumeFontInspection({
+    family: "Mystery Font",
+    faces: [{ family: "Mystery Font", style: "Bold" }],
+    signatures: [],
+  });
+  assert.equal(unknown.safeForPdf, false);
+  assert.equal(unknown.badge, "无法检测");
+  assert.deepEqual(unknown.risks, ["unknown"]);
+});
+
+test("PDF risk filtering hides risky and pending installed fonts but keeps uninspected presets", () => {
+  const safeInspection = buildResumeFontInspection({
+    family: "Georgia",
+    faces: [
+      { family: "Georgia", style: "Regular" },
+      { family: "Georgia", style: "Bold" },
+    ],
+    signatures: [
+      {
+        hasCff: false,
+        hasVariable: false,
+        hasTrueTypeOutlines: true,
+        hasBitmap: false,
+      },
+    ],
+  });
+  const riskyInspection = buildResumeFontInspection({
+    family: "PingFang SC",
+    faces: [{ family: "PingFang SC", style: "Regular" }],
+    signatures: [
+      { hasCff: true, hasVariable: false, hasTrueTypeOutlines: false, hasBitmap: false },
+    ],
+  });
+  const inspections = new Map([
+    ["georgia", safeInspection],
+    ["pingfang sc", riskyInspection],
+  ]);
+  const options = [
+    { family: "Georgia", source: "installed" },
+    { family: "PingFang SC", source: "installed" },
+    { family: "Pending Local", source: "installed" },
+    { family: "Preset Only", source: "preset" },
+    { family: "PingFang SC", source: "preset" },
+  ];
+
+  assert.deepEqual(
+    filterResumeFontOptionsByPdfSafety(options, inspections).map((option) => [
+      option.family,
+      option.source,
+    ]),
+    [
+      ["Georgia", "installed"],
+      ["Preset Only", "preset"],
+    ],
+  );
+});
+
+test("resume font cache round-trips families and validated PDF inspections", () => {
+  const signature = {
+    hasCff: false,
+    hasVariable: false,
+    hasTrueTypeOutlines: true,
+    hasBitmap: false,
+  };
+  const georgia = buildResumeFontInspection({
+    family: "Georgia",
+    faces: [
+      { family: "Georgia", style: "Regular" },
+      { family: "Georgia", style: "Bold" },
+    ],
+    signatures: [signature],
+  });
+  const arial = buildResumeFontInspection({
+    family: "Arial",
+    faces: [{ family: "Arial", style: "Regular" }],
+    signatures: [signature],
+  });
+  const raw = stringifyResumeFontCache({
+    families: ["Georgia", "georgia", " Arial ", "", "A".repeat(121)],
+    inspections: [georgia, arial, { family: "Arial", safeForPdf: true }],
+  });
+  assert.equal(JSON.parse(raw).version, 2);
+  const parsed = parseResumeFontCache(raw);
+  assert.ok(parsed);
+  assert.deepEqual(parsed.families, ["Georgia", "Arial"]);
+  assert.equal(parsed.inspections.length, 2);
+  assert.equal(parsed.inspections[0].family, "Georgia");
+  assert.equal(parsed.inspections[1].safeForPdf, false);
+
+  assert.equal(parseResumeFontCache("{not json"), null);
+  assert.equal(
+    parseResumeFontCache(JSON.stringify({ version: 1, families: ["Georgia"], inspections: [] })),
+    null,
+  );
+  assert.equal(
+    parseResumeFontCache(
+      JSON.stringify({ version: 1, families: ["Georgia"], inspections: [georgia] }),
+    ),
+    null,
+  );
+  assert.equal(parseResumeFontInspection({ family: "Georgia", safeForPdf: true }), null);
+});
+
+test("PDF statistics count fonts, Type 3 glyph data, images, and embedded font data", () => {
+  const stats = analyzePdfBytes(buildStatisticsTestPdf(), { source: "fixture.pdf" });
+
+  assert.equal(stats.source, "fixture.pdf");
+  assert.equal(stats.pages, 1);
+  assert.equal(stats.fonts.total, 3);
+  assert.equal(stats.fonts.fontObjects, 4);
+  assert.deepEqual(Object.fromEntries(stats.fonts.byType.map((item) => [item.type, item.count])), {
+    "CID TrueType": 1,
+    "Type 3": 1,
+    TrueType: 1,
+  });
+  assert.equal(stats.type3.detected, true);
+  assert.equal(stats.type3.count, 1);
+  assert.deepEqual(
+    stats.type3.fonts.map((font) => ({ name: font.name, count: font.count })),
+    [{ name: "FakeBold", count: 1 }],
+  );
+  assert.ok(stats.type3.relatedBytes > 500);
+  assert.ok(stats.type3.ratio > 0);
+  assert.equal(stats.images.count, 1);
+  assert.ok(stats.images.bytes > 10);
+  assert.equal(stats.fonts.embedded.count, 2);
+  assert.ok(stats.fonts.embedded.bytes > 900);
+  assert.match(formatPdfStatistics([stats]), /Type 3: 1/);
+  assert.equal(formatPdfStatistics([stats], { color: false }).includes("\x1b["), false);
+  assert.equal(formatPdfStatistics([stats], { color: true }).includes("\x1b["), true);
+});
+
+test("PDF statistics CLI reports Type 3 without returning a failure status", async (context) => {
+  const directory = await mkdtemp(join(tmpdir(), "sealed-pdf-stats-"));
+  context.after(() => rm(directory, { recursive: true, force: true }));
+  const pdfPath = join(directory, "type3.pdf");
+  await writeFile(pdfPath, buildStatisticsTestPdf());
+  const cliPath = fileURLToPath(new URL("./cli.js", import.meta.url));
+
+  const result = spawnSync(process.execPath, [cliPath, "pdf-stats", "--json", pdfPath], {
+    cwd: process.cwd(),
+    encoding: "utf8",
+  });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, "");
+  const output = JSON.parse(result.stdout);
+  assert.equal(output.version, 1);
+  assert.equal(output.documents[0].type3.count, 1);
+
+  const coloredResult = spawnSync(process.execPath, [cliPath, "pdf-stats", "--color", pdfPath], {
+    cwd: process.cwd(),
+    encoding: "utf8",
+  });
+  assert.equal(coloredResult.status, 0, coloredResult.stderr);
+  assert.equal(coloredResult.stdout.includes("\x1b["), true);
+});
+
+test("PDF statistics decrypt published resume PDFs without writing plaintext files", async (context) => {
+  const directory = await mkdtemp(join(tmpdir(), "sealed-pdf-stats-published-"));
+  context.after(() => rm(directory, { recursive: true, force: true }));
+  const keyringPath = join(directory, "keys.json");
+  await createOrUpdateKey(keyringPath, "resume");
+  const key = (await loadKeyring(keyringPath)).get("resume");
+  const pdf = buildStatisticsTestPdf();
+  const resumeArtifact = {
+    artifactId: "resume-pdf-stats",
+    buildId: "resume-pdf-stats-build",
+    keyId: "resume",
+  };
+  const sealed = await sealResumePdfBuffers({
+    pdfs: { original: pdf, card: pdf, a4: pdf },
+    key,
+    resumeArtifact,
+  });
+  await publishResumePdfArtifacts({
+    projectRoot: directory,
+    outDir: null,
+    artifact: sealed.artifact,
+    files: sealed.files,
+    metadataText: sealed.metadataText,
+  });
+  await writeProjectFile(directory, RESUME_ARTIFACT_FILE, `${JSON.stringify(resumeArtifact)}\n`);
+
+  const documents = await analyzePublishedResumePdfs({
+    projectRoot: directory,
+    keyringPath,
+  });
+
+  assert.deepEqual(
+    documents.map((document) => [document.source, document.type3.count]),
+    [
+      ["original", 1],
+      ["card", 1],
+      ["a4", 1],
+    ],
+  );
+  const published = await collectFiles(join(directory, RESUME_PDF_PUBLIC_DIRECTORY));
+  assert.ok(published.length > 0);
+  assert.equal(
+    published.some((path) => path.endsWith(".pdf")),
+    false,
+  );
 });
 
 test("Next-Resume metadata maps to header contacts with the site icon keys", () => {

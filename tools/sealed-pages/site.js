@@ -477,19 +477,22 @@ function printPdfEntries(pdfMetadata, base, note, color) {
   if (note) console.log(`\n${styleText(note, TERMINAL_STYLES.dim, color)}`);
 }
 
-const TERMINAL_STYLES = {
+export const TERMINAL_STYLES = {
   reset: "\x1b[0m",
   bold: "\x1b[1m",
   dim: "\x1b[2m",
+  red: "\x1b[31m",
+  magenta: "\x1b[35m",
   cyan: "\x1b[36m",
   green: "\x1b[32m",
   yellow: "\x1b[33m",
   boldMagenta: "\x1b[1;35m",
   boldCyan: "\x1b[1;36m",
+  boldRed: "\x1b[1;31m",
   boldYellow: "\x1b[1;33m",
 };
 
-function resolveColorMode(explicit) {
+export function resolveColorMode(explicit) {
   if (explicit === true) return true;
   if (explicit === false) return false;
   if (process.env.FORCE_COLOR !== undefined) {
@@ -499,7 +502,7 @@ function resolveColorMode(explicit) {
   return Boolean(process.stdout.isTTY) && process.env.TERM !== "dumb";
 }
 
-function styleText(text, style, enabled) {
+export function styleText(text, style, enabled) {
   return enabled ? `${style}${text}${TERMINAL_STYLES.reset}` : text;
 }
 

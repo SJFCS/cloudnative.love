@@ -17,6 +17,7 @@ px
 Kaiti
 Heiti
 watcher
+Yuanti
 
 # Geometry and graphics terminology.
 (?i)voronoi

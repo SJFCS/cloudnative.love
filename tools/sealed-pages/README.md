@@ -280,8 +280,8 @@ style:
     body: 1.75
     list: 1.75
   fontFamily:
-    zh: yahei
-    en: system-sans
+    zh: "PingFang SC"
+    en: "Helvetica Neue"
   fontSize:
     name: 36
     meta: 16
@@ -305,18 +305,18 @@ Schema rules:
   `sectionTitle`, `entryTitle`, `body`, and `list` multipliers. Defaults are 1.15, 1.5, 1.3, 1.5,
   1.75, and 1.75; the supported ranges are 0.5-1.8 for `name`, 0.5-2.2 for `meta`, 0.5-2 for
   `sectionTitle` and `entryTitle`, and 0.5-2.4 for `body` and `list`.
-- `fontFamily` selects the resume content fonts separately for `zh` and `en`. Chinese IDs are
-  `yahei`, `system-serif`, `kaiti`, `fangsong`, and `system-mono`; English IDs are `system-sans`,
-  `system-serif`, `maple-mono`, `mono`, and `system-mono`. Chinese defaults to `yahei` and
-  English defaults to `system-sans`. Chinese options use locally installed fonts (Microsoft YaHei,
-  serif, Kaiti, FangSong, or monospace), while `yahei` falls back to TrueType Heiti families (such
-  as Heiti SC on macOS or WenQuanYi Micro Hei on Linux) before CFF fallbacks. English system
-  options use Helvetica Neue, Arial, Segoe UI, and similar locally installed fonts; Maple Mono
-  and JetBrains Mono prefer those locally installed families with system fallbacks. The CSS
-  stack tries the English choice first and falls back to the Chinese choice for Chinese glyphs,
-  so mixed Chinese/English lines use both selections. Font families apply to web and all PDF
-  variants; A4 keeps its fixed compact font sizes. The site does not bundle or download remote
-  font files.
+- `fontFamily` selects concrete resume content font families separately for `zh` and `en`.
+  Chinese defaults to `PingFang SC` and English defaults to `Helvetica Neue`. Each value is a
+  concrete family name such as `Songti SC`, `Kaiti SC`, `FangSong`, `Georgia`, or
+  `JetBrainsMono NF`; CSS generic families such as `sans-serif`, `serif`, or `monospace` are
+  rejected as selected values. The CSS stack tries the English family first, then the Chinese
+  family for Chinese glyphs, and ends with one fixed system fallback (`sans-serif`, `serif`, or
+  `monospace`) derived from the font category. This keeps mixed Chinese/English lines on the
+  selected concrete families while safely falling back when a font is unavailable. Legacy semantic
+  IDs (`yahei`, `system-serif`, `kaiti`, `fangsong`, `system-mono`, `system-sans`, `maple-mono`,
+  and `mono`) are no longer accepted and must be replaced with concrete family names. Font
+  families apply to web and all PDF variants; A4 keeps its fixed compact font sizes. The site does
+  not bundle or download remote font files.
 - `fontSize` independently controls `name` (36 px), `meta` (16), `sectionTitle` (22),
   `entryTitle` (18), `entrySubtitle` (15), `entryDate` (13), `body` (16), `description` (14),
   `list` (16), and `closing` (14). Values are pixels within each field's supported range. The web,
@@ -328,6 +328,28 @@ Schema rules:
   `辅助与条目` slider keeps `meta` and `entryTitle` synchronized at the same multiplier, and active
   sliders highlight the affected resume regions. Each slider track marks its default position with
   a white ring that fills when the value snaps to the default.
+- The local development editor's font picker loads installed fonts through the browser Local Font
+  Access API (`window.queryLocalFonts()`, available in Chrome and Edge 103+) after clicking
+  `加载已安装字体`. Loaded families are listed as concrete font names, deduplicated, searchable,
+  and filterable by source (`已安装` / `内置` / `全部`), script (`全部` / `中文` / `西文` /
+  `其他`), and category (`全部` / `无衬线` / `衬线` / `等宽` / `手写` / `标题` / `其他`).
+  Categories are inferred from family-name keyword rules rather than OpenType metadata; for
+  example, the `标题` category matches display/decorative/stencil/ornament keywords and named
+  display faces such as `Impact`, `Copperplate`, `Baoli SC`, `报隶`, `隶变`, and `魏碑`. Browsers
+  without Local Font Access support fall back to the built-in concrete font presets. Selected
+  families are saved as quoted concrete family names in YAML.
+- The font picker preflights loaded local fonts for likely PDF Type 3 output by reading each
+  family's font-table directory and style metadata. It flags CFF/CFF2 outlines, variable fonts
+  (`fvar`), bitmap fonts, and families without a real bold face (weight 600+). The `PDF` filter
+  defaults to `隐藏 Type 3 风险`, hiding any inspected installed family that fails preflight;
+  switch to `显示全部` to list those fonts again. Chrome embeds CFF, variable fonts, and synthetic
+  bold as Type 3, which substantially increases PDF size. Where the OS/2 table is readable, the
+  preflight trusts its `usWeightClass`; a face named `Bold` that still declares weight 400 is
+  treated as synthetic bold. This preflight is advisory: a family that is not installed, or
+  whose glyphs fall back to another font, cannot be guaranteed from the selected family alone.
+  The filtered list can be copied as one family name per line, after applying the current filters
+  and exclusions. Loaded font families, PDF preflight results, and temporary per-language
+  exclusions are cached in browser storage so the picker can restore them on the next visit.
 - In development, the unlocked `/resume/` page shows three fixed controls in the bottom-right
   corner: `编辑 YAML` opens the source editor, `字体字号` opens an in-place font card, and
   `间距滑块` opens an in-place spacing card. The font card selects Chinese and English fonts
@@ -408,8 +430,28 @@ The PDFs are encrypted with the same resume key and published under `/sealed-res
 the browser decrypts them only after unlock and revokes the generated Blob URLs when locked or
 unmounted. `CHROME_PATH` can point to a Chrome/Chromium executable; otherwise the generator
 searches common install paths and `PATH`.
-The Kaiti font option maps local regular and bold faces explicitly so exported PDFs embed the
-real bold face as a CID TrueType subset instead of synthetic Type 3 outlines.
+The concrete Kaiti families (`Kaiti SC`, `Kaiti TC`, `STKaiti`, `KaiTi`, and `BiauKai`) and Yuanti
+families (`Yuanti SC` and `Yuanti TC`) map local regular and bold faces explicitly through
+`@font-face` so exported PDFs embed the real bold face as a CID TrueType subset instead of
+synthetic Type 3 outlines.
+
+Inspect the generated PDFs with:
+
+```sh
+pnpm sealed:pdf:stats
+pnpm sealed:pdf:stats -- --json
+pnpm sealed:pdf:stats -- --no-color
+pnpm sealed:pdf:stats -- path/to/exported.pdf
+```
+
+With no file arguments, the command reads the published encrypted resume PDFs, decrypts them in
+memory, and never writes plaintext PDF files. The report distinguishes exact PDF `/Subtype
+/Type3` objects from the browser's pre-export risk heuristic, attributes Type 3 font objects and
+glyph streams to a byte total and file percentage, and summarizes CID TrueType, embedded font
+streams, images, pages, and the largest objects. Type 3 detection is report-only: the command
+exits successfully when Type 3 fonts are present. Human-readable output is colored on a TTY;
+`--color` and `--no-color` override it, and `NO_COLOR` / `FORCE_COLOR` follow the same convention
+as `sealed:list`. JSON output is never colored.
 
 ### Development and sharing
 

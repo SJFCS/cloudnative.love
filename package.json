@@ -19,6 +19,7 @@
     "sealed:link": "node tools/sealed-pages/cli.js link",
     "sealed:list": "node tools/sealed-pages/cli.js list",
     "sealed:pdf": "node tools/sealed-pages/cli.js pdf",
+    "sealed:pdf:stats": "node tools/sealed-pages/cli.js pdf-stats",
     "sealed:prepare": "node tools/sealed-pages/cli.js prepare",
     "sealed:test": "node --test tools/sealed-pages/sealed-pages.test.js"
   },

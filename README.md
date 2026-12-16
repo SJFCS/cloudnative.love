@@ -103,11 +103,12 @@ pnpm serve
 
 The build is split so environments without Chrome can skip PDF generation:
 
-| Command           | Output                             | Requires keyring                 | Requires Chrome |
-| ----------------- | ---------------------------------- | -------------------------------- | --------------- |
-| `pnpm build`      | Static site + resume PDFs          | Yes                              | Yes             |
-| `pnpm build:site` | Static site, without PDFs          | Only if encrypted content exists | No              |
-| `pnpm sealed:pdf` | Resume PDFs for an existing `out/` | Yes                              | Yes             |
+| Command                 | Output                             | Requires keyring                 | Requires Chrome |
+| ----------------------- | ---------------------------------- | -------------------------------- | --------------- |
+| `pnpm build`            | Static site + resume PDFs          | Yes                              | Yes             |
+| `pnpm build:site`       | Static site, without PDFs          | Only if encrypted content exists | No              |
+| `pnpm sealed:pdf`       | Resume PDFs for an existing `out/` | Yes                              | Yes             |
+| `pnpm sealed:pdf:stats` | PDF font and size statistics       | Only for encrypted PDFs          | No              |
 
 `pnpm build:site` still runs the sealed-page preparer because Fumadocs reads its
 staged content from `.sealed/content`. When encryption or resume is disabled in
@@ -173,10 +174,28 @@ the `.bin` ciphertext and PDF addresses. Use `pnpm dev:sealed-list` for local de
 `NEXT_PUBLIC_*` values are inlined at build time. Set them before `pnpm build`, not
 only when starting the static file server.
 
-The site prefers locally installed Maple Mono NF CN, Maple Mono NF, or Maple Mono
-for both body text and code, followed by JetBrains Mono variants and native system
-fonts. Builds do not fetch web fonts and the browser does not download separate
-font files.
+The site uses the locally installed Maple Mono NF CN family for both body text
+and code, with the system `sans-serif` or `monospace` family as the fixed
+fallback. Builds do not fetch web fonts and the browser does not download
+separate font files.
+
+In the development resume editor, the font picker loads installed fonts through
+the Local Font Access API and filters them by source, script, category, and PDF
+compatibility. It preflights CFF/variable outlines and real bold weights to warn
+about fonts likely to produce large Type 3 fonts in exported PDFs, and hides
+detected Type 3 risks by default until the PDF filter is switched to show all.
+When OS/2 weight metadata is readable, a face labeled `Bold` that still declares
+weight 400 is treated as synthetic bold instead of a real bold face.
+The current filtered result can be copied as one family name per line. The font
+list and PDF preflight results are cached in browser storage, and
+temporarily excluded font families are persisted there as well.
+
+`pnpm sealed:pdf:stats` reports actual PDF font subtypes, Type 3 glyph data,
+embedded font size, images, and the largest objects. With no arguments it
+decrypts the published resume PDFs in memory; pass one or more PDF paths to
+inspect plaintext files instead. Add `-- --json` for machine-readable output.
+Finding Type 3 fonts is reported as statistics and never changes the command to
+a failure exit status.
 
 OG images also prefer a local Maple Mono NF CN installation. Set `OG_FONT_PATH`
 and optionally `OG_FONT_BOLD_PATH` to font files when building on a machine with a

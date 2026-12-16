@@ -21,42 +21,154 @@ body.resume-body {
   overflow-anchor: none;
   background: #f3f1ed;
   color: #0a0a0a;
-  font-family:
-    "Helvetica Neue", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
-    ui-sans-serif, system-ui, sans-serif;
+  font-family: "Helvetica Neue", sans-serif;
 }
 
 @font-face {
-  font-family: "Resume Kaiti";
-  src: local("STKaitiSC-Regular"), local("Kaiti SC"), local("KaitiSC-Regular"), local("KaiTi");
+  font-family: "Kaiti SC";
+  src:
+    local("STKaitiSC-Regular"), local("Kaiti SC"), local("KaitiSC-Regular"), local("STKaiti"),
+    local("KaiTi");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Resume Kaiti";
-  src: local("STKaitiSC-Bold"), local("Kaiti SC Bold"), local("KaitiSC-Bold"), local("KaiTi Bold");
+  font-family: "Kaiti SC";
+  src:
+    local("STKaitiSC-Bold"), local("Kaiti SC Bold"), local("KaitiSC-Bold"), local("STKaiti Bold"),
+    local("KaiTi Bold");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "STKaiti";
+  src:
+    local("STKaitiSC-Regular"), local("Kaiti SC"), local("KaitiSC-Regular"), local("STKaiti"),
+    local("KaiTi");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "STKaiti";
+  src:
+    local("STKaitiSC-Bold"), local("Kaiti SC Bold"), local("KaitiSC-Bold"), local("STKaiti Bold"),
+    local("KaiTi Bold");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KaiTi";
+  src:
+    local("STKaitiSC-Regular"), local("Kaiti SC"), local("KaitiSC-Regular"), local("STKaiti"),
+    local("KaiTi");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KaiTi";
+  src:
+    local("STKaitiSC-Bold"), local("Kaiti SC Bold"), local("KaitiSC-Bold"), local("STKaiti Bold"),
+    local("KaiTi Bold");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "BiauKai";
+  src:
+    local("STKaitiSC-Regular"), local("Kaiti SC"), local("KaitiSC-Regular"), local("STKaiti"),
+    local("KaiTi");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "BiauKai";
+  src:
+    local("STKaitiSC-Bold"), local("Kaiti SC Bold"), local("KaitiSC-Bold"), local("STKaiti Bold"),
+    local("KaiTi Bold");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kaiti TC";
+  src:
+    local("STKaitiTC-Regular"), local("Kaiti TC Regular"), local("STKaitiTC-Regular"),
+    local("Kaiti TC");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kaiti TC";
+  src:
+    local("STKaitiTC-Bold"), local("Kaiti TC Bold"), local("STKaitiTC-Bold"), local("Kaiti TC Bold");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Yuanti SC";
+  src:
+    local("STYuanti-SC-Regular"), local("YuantiSC-Regular"), local("Yuanti SC Regular"),
+    local("Yuanti SC");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Yuanti SC";
+  src: local("STYuanti-SC-Bold"), local("YuantiSC-Bold"), local("Yuanti SC Bold");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Yuanti TC";
+  src:
+    local("STYuanti-TC-Regular"), local("YuantiTC-Regular"), local("Yuanti TC Regular"),
+    local("Yuanti TC");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Yuanti TC";
+  src: local("STYuanti-TC-Bold"), local("YuantiTC-Bold"), local("Yuanti TC Bold");
   font-style: normal;
   font-weight: 700;
   font-display: swap;
 }
 
 :root {
-  --resume-font-sans:
-    "Helvetica Neue", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
-    ui-sans-serif, system-ui, sans-serif;
-  --resume-font-mono:
-    "Maple Mono NF CN", "Maple Mono NF", "Maple Mono", "JetBrains Mono NF",
-    "JetBrainsMono NF", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
-    "Liberation Mono", "PingFang SC", monospace;
+  --resume-font-sans: "Helvetica Neue", sans-serif;
+  --resume-font-mono: "Maple Mono NF CN", monospace;
 }
 
 .resume-root {
   --r-toolbar-height: 56px;
   --resume-page-width: 840px;
-  --resume-font-en: "Helvetica Neue", "Inter";
-  --resume-font-zh: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC";
+  --resume-font-en: "Helvetica Neue";
+  --resume-font-zh: "PingFang SC";
   --resume-font-generic: sans-serif;
   --resume-font-content:
     var(--resume-font-en), var(--resume-font-zh), var(--resume-font-generic, sans-serif);
@@ -920,50 +1032,588 @@ body.resume-body {
   text-align: right;
 }
 
-.resume-dev-font-family-grid {
+.resume-dev-font-targets {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 10px;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
 }
 
-.resume-dev-font-field {
+.resume-dev-font-target {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  padding: 8px 9px;
+  border: 1px solid var(--r-line);
+  border-radius: 10px;
+  background: var(--r-subtle);
+  color: var(--r-ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
-.resume-dev-font-field-label {
-  font-size: 9px;
+.resume-dev-font-target:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.resume-dev-font-target:hover:not(:disabled) {
+  border-color: var(--r-line-strong);
+}
+
+.resume-dev-font-target.is-active {
+  border-color: var(--r-ink-strong);
+  background: var(--r-paper);
+  box-shadow: 0 0 0 1px var(--r-ink-strong);
+}
+
+.resume-dev-font-target-label {
+  color: var(--r-muted);
+  font-family: var(--resume-font-mono);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+}
+
+.resume-dev-font-target-name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resume-dev-font-target-meta {
+  color: var(--r-muted);
+  font-family: var(--resume-font-mono);
+  font-size: 8px;
+  line-height: 1.3;
+}
+
+.resume-dev-font-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.resume-dev-font-load {
+  display: inline-flex;
+  min-height: 30px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 9px;
+  border: 1px solid var(--r-line-strong);
+  border-radius: 8px;
+  background: var(--r-paper);
+  color: var(--r-ink);
+  font-family: var(--resume-font-sans);
+  font-size: 10px;
   font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
 }
 
-.resume-dev-font-select {
+.resume-dev-font-load:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.resume-dev-font-load:hover:not(:disabled) {
+  background: var(--r-subtle);
+}
+
+.resume-dev-font-load svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.resume-dev-font-load-status {
+  min-width: 0;
+  flex: 1;
+  color: var(--r-muted);
+  font-family: var(--resume-font-mono);
+  font-size: 8px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.resume-dev-font-load-status.is-error {
+  color: var(--r-ink-strong);
+}
+
+.resume-dev-font-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.resume-dev-font-search {
+  position: relative;
+}
+
+.resume-dev-font-search > svg {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  width: 12px;
+  height: 12px;
+  color: var(--r-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.resume-dev-font-search input[type="search"] {
   width: 100%;
-  min-height: 32px;
-  padding: 0 7px;
+  min-height: 30px;
+  padding: 0 28px 0 26px;
   border: 1px solid var(--r-line);
   border-radius: 8px;
   background: var(--r-paper);
   color: var(--r-ink);
   font-family: var(--resume-font-sans);
   font-size: 10px;
+  outline: none;
+}
+
+.resume-dev-font-search input[type="search"]::-webkit-search-cancel-button,
+.resume-dev-font-search input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.resume-dev-font-search input:focus {
+  border-color: var(--r-line-strong);
+}
+
+.resume-dev-font-search input:disabled {
+  opacity: 0.5;
+}
+
+.resume-dev-font-search-clear {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--r-muted);
+  transform: translateY(-50%);
   cursor: pointer;
 }
 
-.resume-dev-font-select:disabled {
-  opacity: 0.42;
+.resume-dev-font-search-clear:hover:not(:disabled) {
+  background: var(--r-subtle);
+  color: var(--r-ink);
+}
+
+.resume-dev-font-search-clear svg {
+  width: 11px;
+  height: 11px;
+}
+
+.resume-dev-font-filter-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.resume-dev-font-filter-label {
+  width: 24px;
+  flex: none;
+  padding-top: 5px;
+  color: var(--r-muted);
+  font-family: var(--resume-font-mono);
+  font-size: 8px;
+}
+
+.resume-dev-font-filter-chips {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.resume-dev-font-chip {
+  min-height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--r-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--r-muted);
+  font-family: var(--resume-font-sans);
+  font-size: 9px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.resume-dev-font-chip:disabled {
+  opacity: 0.38;
   cursor: not-allowed;
 }
 
-.resume-dev-font-field-hint {
-  overflow: hidden;
+.resume-dev-font-chip:hover:not(:disabled) {
+  border-color: var(--r-line-strong);
+  color: var(--r-ink);
+}
+
+.resume-dev-font-chip.is-active {
+  border-color: var(--r-ink-strong);
+  background: var(--r-ink-strong);
+  color: var(--r-paper);
+}
+
+.resume-dev-font-chip.is-active:hover:not(:disabled) {
+  border-color: var(--r-ink-strong);
+  background: var(--r-ink-strong);
+  color: var(--r-paper);
+  opacity: 0.86;
+}
+
+.resume-dev-font-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  margin-top: 8px;
+}
+
+.resume-dev-font-result-main {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.resume-dev-font-result-count {
+  min-width: 0;
   color: var(--r-muted);
   font-family: var(--resume-font-mono);
   font-size: 8px;
   line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.resume-dev-font-nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.resume-dev-font-nav-button {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--r-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--r-muted);
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.resume-dev-font-nav-button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.resume-dev-font-nav-button:hover:not(:disabled) {
+  border-color: var(--r-line-strong);
+  background: var(--r-subtle);
+  color: var(--r-ink);
+}
+
+.resume-dev-font-nav-button:active:not(:disabled) {
+  background: var(--r-ink);
+  color: var(--r-paper);
+}
+
+.resume-dev-font-nav-button svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.resume-dev-font-restore {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--r-muted);
+  font-family: var(--resume-font-mono);
+  font-size: 8px;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.resume-dev-font-restore:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.resume-dev-font-restore:hover:not(:disabled) {
+  color: var(--r-ink);
+}
+
+.resume-dev-font-copy-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.resume-dev-font-copy-button {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--r-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--r-muted);
+  font-family: var(--resume-font-sans);
+  font-size: 9px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.resume-dev-font-copy-button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.resume-dev-font-copy-button:hover:not(:disabled) {
+  border-color: var(--r-line-strong);
+  color: var(--r-ink);
+}
+
+.resume-dev-font-copy-button svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+
+.resume-dev-font-list {
+  display: flex;
+  max-height: 188px;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  padding-right: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.resume-dev-font-option {
+  display: flex;
+  min-height: 38px;
+  flex: none;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 8px;
+  border: 1px solid var(--r-line-soft);
+  border-radius: 8px;
+  background: var(--r-paper);
+  color: var(--r-ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.resume-dev-font-option:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.resume-dev-font-option:hover:not(:disabled) {
+  border-color: var(--r-line-strong);
+  background: var(--r-subtle);
+}
+
+.resume-dev-font-option.is-selected {
+  border-color: var(--r-ink-strong);
+  background: var(--r-subtle);
+}
+
+.resume-dev-font-option-main {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.resume-dev-font-option-preview {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.resume-dev-font-option-meta {
+  color: var(--r-muted);
+  font-family: var(--resume-font-mono);
+  font-size: 8px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.resume-dev-font-option-main > svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--r-ink-strong);
+}
+
+.resume-dev-font-badge {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid var(--r-line);
+  border-radius: 999px;
+  font-family: var(--resume-font-mono);
+  font-size: 7px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.resume-dev-font-badge.is-ok {
+  color: var(--r-muted);
+}
+
+.resume-dev-font-badge.is-risk {
+  border-color: var(--r-ink-strong);
+  background: var(--r-ink-strong);
+  color: var(--r-paper);
+}
+
+.resume-dev-font-badge.is-muted {
+  border-style: dashed;
+  color: var(--r-faint);
+}
+
+.resume-dev-font-note {
+  margin: 0;
+  color: var(--r-muted);
+  font-family: var(--resume-font-mono);
+  font-size: 8px;
+  line-height: 1.45;
+}
+
+.resume-dev-font-current-note {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 0 0;
+  padding: 7px 9px;
+  border: 1px solid var(--r-line);
+  border-left: 2px solid var(--r-line-strong);
+  border-radius: 8px;
+  background: var(--r-subtle);
+  color: var(--r-muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.resume-dev-font-current-note.is-risk {
+  border-left-color: var(--r-ink-strong);
+}
+
+.resume-dev-font-current-note strong {
+  color: var(--r-ink);
+  font-size: 9px;
+}
+
+.resume-dev-font-empty {
+  margin: 0;
+  padding: 12px 8px;
+  color: var(--r-muted);
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.resume-dev-font-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--r-ink-strong);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.resume-dev-font-more {
+  align-self: center;
+  min-height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--r-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--r-muted);
+  font-family: var(--resume-font-mono);
+  font-size: 8px;
+  cursor: pointer;
+}
+
+.resume-dev-font-more:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.resume-dev-font-more:hover:not(:disabled) {
+  border-color: var(--r-line-strong);
+  color: var(--r-ink);
 }
 
 .resume-dev-font-sample {

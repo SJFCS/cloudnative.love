@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { prepareSealedContent } from "./content.js";
 import { buildSealedPages, createOrUpdateKey, createShareUrl, loadKeyring } from "./node.js";
 import { generateResumePdfs, resumePdfSkipMessage } from "./pdf.js";
+import { analyzePdfFile, analyzePublishedResumePdfs, formatPdfStatistics } from "./pdf-stats.js";
 import { listSealedAddresses, printContentShareLinks, runSiteDev } from "./site.js";
 
 const [command, ...rawArguments] = process.argv.slice(2);
@@ -101,6 +102,28 @@ try {
         ? `Generated ${result.artifact.documents.length} encrypted resume PDF(s).`
         : resumePdfSkipMessage(result.skippedReason),
     );
+  } else if (command === "pdf-stats") {
+    const options = parsePdfStatsArguments(argumentsList);
+    const projectRoot = process.cwd();
+    const documents =
+      options.paths.length > 0
+        ? await Promise.all(
+            options.paths.map((path) =>
+              analyzePdfFile(path, {
+                projectRoot,
+                source: path,
+              }),
+            ),
+          )
+        : await analyzePublishedResumePdfs({
+            projectRoot,
+            keyringPath: options.keyringPath,
+          });
+    if (options.json) {
+      console.log(JSON.stringify({ version: 1, documents }, null, 2));
+    } else {
+      console.log(formatPdfStatistics(documents, { color: options.color }));
+    }
   } else {
     printUsage();
     if (command !== "help" && command !== "--help" && command !== "-h") process.exitCode = 1;
@@ -145,6 +168,35 @@ function requiredOption(options, name) {
   return value;
 }
 
+function parsePdfStatsArguments(argumentsList) {
+  const options = { color: undefined, json: false, keyringPath: undefined, paths: [] };
+  for (let index = 0; index < argumentsList.length; index += 1) {
+    const argument = argumentsList[index];
+    if (argument === "--json") {
+      options.json = true;
+      continue;
+    }
+    if (argument === "--color") {
+      options.color = true;
+      continue;
+    }
+    if (argument === "--no-color") {
+      options.color = false;
+      continue;
+    }
+    if (argument === "--keyring") {
+      const value = argumentsList[index + 1];
+      if (!value || value.startsWith("--")) throw new Error("Missing value for --keyring.");
+      options.keyringPath = value;
+      index += 1;
+      continue;
+    }
+    if (argument.startsWith("--")) throw new Error(`Unexpected option: ${argument}`);
+    options.paths.push(argument);
+  }
+  return options;
+}
+
 function printUsage() {
   console.log(`Sealed pages
 
@@ -156,14 +208,20 @@ function printUsage() {
   list [--dev] [--current] [--ciphertext] [--no-key] [--color|--no-color] [--out <directory>] [--url <site-url>] [--keyring <file>]
   build [--config sealed-pages.config.mjs] [--keyring <file>] [--out <directory>]
   pdf [--out <directory>] [--keyring <file>] [--origin <url>] [--chrome <path>]
+  pdf-stats [--json] [--color|--no-color] [--keyring <file>] [pdf-file ...]
 
 Use "pnpm sealed:list" to print keyed share URLs. Pass --ciphertext to also
 include .bin ciphertext and PDF addresses. It prepares with the current
 environment by default; --current reads the existing static export without
 preparing, and --no-key omits share URLs. "pnpm dev:sealed-list" enables --dev,
 which auto-generates missing keys, allows unresolved ${VAR} placeholders, and
-defaults to localhost URLs. Output is colored on a TTY; set NO_COLOR=1 to disable
-colors or FORCE_COLOR=1 to force them.
+defaults to localhost URLs. Output from "list" and "pdf-stats" is colored on a
+TTY; set NO_COLOR=1 to disable colors or FORCE_COLOR=1 to force them. Use
+--color or --no-color to override per command.
+
+pdf-stats with no files decrypts the published resume PDFs in memory and prints
+font, Type 3, image, and object-size statistics. Type 3 findings are reported
+without failing the command.
 
 Content declarations live in content/docs and content/blog frontmatter:
 
