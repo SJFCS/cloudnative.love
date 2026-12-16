@@ -156,8 +156,8 @@ msg() {
     release.wrangler_auth_spinner) zh='检查 Wrangler 登录状态...' en='Checking Wrangler login...' ;;
     release.wrangler_login_required) zh='Wrangler 未登录；请先执行 pnpm exec wrangler login，然后重试。' en='Wrangler is not logged in; run pnpm exec wrangler login first, then retry.' ;;
     release.build_output_missing) zh='找不到构建产物目录 %s；请先完成 Build。' en='Build output directory %s not found; complete Build first.' ;;
-    release.deploy_spinner) zh='部署到 Cloudflare Pages...' en='Deploying to Cloudflare Pages...' ;;
-    release.deploy_complete) zh='已部署到 Cloudflare Pages' en='Deployed to Cloudflare Pages' ;;
+    release.deploy_spinner) zh='部署到 Cloudflare Pages (%s)...' en='Deploying to Cloudflare Pages (%s)...' ;;
+    release.deploy_complete) zh='已部署到 Cloudflare Pages (%s)' en='Deployed to Cloudflare Pages (%s)' ;;
     release.version_cliff_missing) zh='缺少 git-cliff，无法推断下一个版本。' en='git-cliff is required to infer the next version.' ;;
     release.version_config_missing) zh='找不到 .cliff.toml 配置: %s' en='.cliff.toml config not found: %s' ;;
     release.version_auth_failed) zh='GitHub 认证不可用，请检查 gh 安装与登录: gh auth login' en='GitHub authentication unavailable; check gh installation and login: gh auth login' ;;

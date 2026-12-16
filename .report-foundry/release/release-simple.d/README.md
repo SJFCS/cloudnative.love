@@ -29,7 +29,7 @@ release-simple.d/
     ├── changelog.sh      changelog 创建/提交/推送状态
     ├── version.sh        git-cliff 版本推断
     ├── status.sh         发布完成判定
-    ├── tasks.sh          8 个发布任务及数据源状态映射
+    ├── tasks.sh          9 个发布任务及数据源状态映射
     └── actions.sh        release_action_<id> 业务动作
 ```
 
@@ -50,12 +50,13 @@ RELEASE_LANG=zh ./release.sh
 发布任务是一条可恢复的链：
 
 ```text
-Tag → Tag Push → Changelog Create → Changelog Commit → Changelog Push → Release → Build → Deploy
+Tag → Tag Push → Changelog Create → Changelog Commit → Changelog Push → Release → Build → Deploy Dev → Deploy Main
 ```
 
 调度器不按任务名写分支；入口统一调用 `release_action_<id>`。数据源已有
 结果的步骤会直接标记 done，因此中断后重跑会从第一个未完成步骤继续。
-Build 会清理 `out/` 并执行 `pnpm run build`；Deploy 在调用 Wrangler 前先用
+Build 会清理 `out/` 并执行 `pnpm run build`；Deploy Dev 和 Deploy Main 分别
+部署到 `dev` 与 `main` 分支，在调用 Wrangler 前先用
 `pnpm exec wrangler whoami` 检查登录状态，未登录时提示先执行
 `pnpm exec wrangler login`。
 Tag 动作固定使用启动时确认的 `target_commit`；面板里的 `HEAD` 每轮重读，

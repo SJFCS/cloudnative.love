@@ -190,12 +190,13 @@ release_action_build() {
   task_finish_ok "$(msg release.build_complete)" "$BUILD_OUT_DIR/"
 }
 
-# release_action_deploy
-# 用途：确认 Wrangler 已登录后，将 out/ 部署到 Cloudflare Pages。
-# 参数：无，读取 ROOT_DIR、BUILD_OUT_DIR、PAGES_PROJECT_NAME 和 PAGES_BRANCH。
+# release_cloudflare_pages_deploy <branch>
+# 用途：确认 Wrangler 已登录后，将 out/ 部署到 Cloudflare Pages 的指定分支。
+# 参数：branch 部署分支名；读取 ROOT_DIR、BUILD_OUT_DIR 和 PAGES_PROJECT_NAME。
 # 返回：0 部署成功；1 pnpm 缺失、未登录、产物缺失或部署失败。
 # 副作用：未登录时把任务标记为失败并提示先执行 wrangler login。
-release_action_deploy() {
+release_cloudflare_pages_deploy() {
+  local branch="$1"
   release_action_require_command pnpm || return 1
   if ! task_exec "$(msg release.wrangler_auth_spinner)" /dev/null 1 \
     pnpm exec wrangler whoami; then
@@ -207,10 +208,26 @@ release_action_deploy() {
       task_finish_fail "$(msg release.build_output_missing "$BUILD_OUT_DIR/")"
       return 1
     }
-  task_exec "$(msg release.deploy_spinner)" /dev/null 0 \
+  task_exec "$(msg release.deploy_spinner "$branch")" /dev/null 0 \
     pnpm exec wrangler pages deploy "$BUILD_OUT_DIR" \
     --project-name "$PAGES_PROJECT_NAME" \
-    --branch "$PAGES_BRANCH" || return 1
-  task_finish_ok "$(msg release.deploy_complete)" \
-    "$PAGES_PROJECT_NAME · $PAGES_BRANCH"
+    --branch "$branch" || return 1
+  task_finish_ok "$(msg release.deploy_complete "$branch")" \
+    "$PAGES_PROJECT_NAME · $branch"
+}
+
+# release_action_deploy_dev
+# 用途：将 out/ 部署到 Cloudflare Pages 的 dev 分支。
+# 参数：无，读取 PAGES_DEV_BRANCH。
+# 返回：同 release_cloudflare_pages_deploy。
+release_action_deploy_dev() {
+  release_cloudflare_pages_deploy "$PAGES_DEV_BRANCH"
+}
+
+# release_action_deploy_main
+# 用途：将 out/ 部署到 Cloudflare Pages 的 main 分支。
+# 参数：无，读取 PAGES_MAIN_BRANCH。
+# 返回：同 release_cloudflare_pages_deploy。
+release_action_deploy_main() {
+  release_cloudflare_pages_deploy "$PAGES_MAIN_BRANCH"
 }
