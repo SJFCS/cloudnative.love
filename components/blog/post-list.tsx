@@ -39,12 +39,14 @@ import {
   BLOG_TO_POST_TRANSITION,
   type BlogNavigationPost,
   clearBlogPendingNavigation,
+  clearCurrentBlogList,
   getBlogPendingNavigation,
   markBlogPendingSlow,
   needsBlogNavigationAnimation,
   normalizeBlogPath,
   prepareBlogPostNavigation,
   setCurrentBlogDetail,
+  setCurrentBlogList,
   useBlogListRestore,
   useBlogPendingNavigation,
 } from "./layout-state";
@@ -76,6 +78,11 @@ export function BlogListExperience({
   children: ReactNode;
 }) {
   useBlogListRestore(listUrl);
+  useLayoutEffect(() => {
+    const current = { posts, listUrl };
+    setCurrentBlogList(current);
+    return () => clearCurrentBlogList(current);
+  }, [listUrl, posts]);
   const pending = useBlogPendingNavigation();
   const [showPending, setShowPending] = useState(false);
   const pendingForList =

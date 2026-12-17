@@ -1,10 +1,11 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { type ReactNode, useEffect, useLayoutEffect, useSyncExternalStore } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import type { BlogPost } from "@/lib/blog";
 import { readBlogReturnLocation, writeBlogReturnLocation } from "@/lib/blog-return-storage";
-import { getSiteScrollContainer } from "@/lib/site-scroll";
+import { getSiteScrollContainer, getSiteScrollTop } from "@/lib/site-scroll";
 
 export const BLOG_TO_POST_TRANSITION = "blog-to-post";
 export const BLOG_TO_LIST_TRANSITION = "blog-to-list";
@@ -48,6 +49,7 @@ const navigationFailsafeMs = 10_000;
 let nextPendingId = 0;
 let pendingNavigation: BlogPendingNavigation | null = null;
 let currentBlogDetail: { post: BlogNavigationPost; listUrl: string } | null = null;
+let currentBlogList: { posts: BlogNavigationPost[]; listUrl: string } | null = null;
 let pendingClearTimer: number | undefined;
 let browserListRestore: { path: string; scrollY: number } | null = null;
 
@@ -172,6 +174,14 @@ export function useCurrentBlogDetail() {
   );
 }
 
+export function setCurrentBlogList(next: { posts: BlogNavigationPost[]; listUrl: string }) {
+  currentBlogList = next;
+}
+
+export function clearCurrentBlogList(current: { posts: BlogNavigationPost[]; listUrl: string }) {
+  if (currentBlogList === current) currentBlogList = null;
+}
+
 export function prepareBlogPostNavigation({
   post,
   listUrl,
@@ -290,15 +300,79 @@ export function useBlogListRestore(listUrl: string) {
 
 export function BlogTransitionGuard() {
   const pathname = usePathname();
+  const router = useRouter();
+  const currentPathnameRef = useRef(pathname);
+  currentPathnameRef.current = pathname;
 
   useEffect(() => {
-    function handlePopState() {
+    function handlePopState(event: PopStateEvent) {
+      const detail = currentBlogDetail;
+      const list = currentBlogList;
+      const sourcePath = normalizeBlogPath(currentPathnameRef.current);
+      const targetPath = normalizeBlogPath(window.location.pathname);
+      const destination = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      const canAnimate = needsBlogNavigationAnimation();
+
+      if (
+        detail &&
+        sourcePath === normalizeBlogPath(detail.post.url) &&
+        targetPath === normalizeBlogPath(detail.listUrl) &&
+        canAnimate
+      ) {
+        event.stopImmediatePropagation();
+        const memory = readBlogReturnLocation();
+        const scrollY =
+          memory &&
+          normalizeBlogPath(memory.postUrl) === normalizeBlogPath(detail.post.url) &&
+          normalizeBlogPath(memory.listUrl) === targetPath
+            ? memory.scrollY
+            : 0;
+        browserListRestore = null;
+        flushSync(() => {
+          prepareBlogListNavigation({
+            post: detail.post,
+            listUrl: detail.listUrl,
+            scrollY,
+          });
+        });
+        try {
+          router.replace(destination, {
+            scroll: false,
+            transitionTypes: [BLOG_TO_LIST_TRANSITION],
+          });
+        } catch {
+          clearBlogPendingNavigation();
+          router.replace(destination, { scroll: false });
+        }
+        return;
+      }
+
+      const targetPost = list?.posts.find((post) => normalizeBlogPath(post.url) === targetPath);
+      if (list && targetPost && sourcePath === normalizeBlogPath(list.listUrl) && canAnimate) {
+        event.stopImmediatePropagation();
+        const scrollY = getSiteScrollTop();
+        browserListRestore = null;
+        flushSync(() => {
+          prepareBlogPostNavigation({
+            post: targetPost,
+            listUrl: list.listUrl,
+            scrollY,
+          });
+        });
+        try {
+          router.replace(destination, {
+            transitionTypes: [BLOG_TO_POST_TRANSITION],
+          });
+        } catch {
+          clearBlogPendingNavigation();
+          router.replace(destination);
+        }
+        return;
+      }
+
       clearBlogPendingNavigation();
       const location = readBlogReturnLocation();
-      if (
-        location &&
-        normalizeBlogPath(location.listUrl) === normalizeBlogPath(window.location.pathname)
-      ) {
+      if (location && normalizeBlogPath(location.listUrl) === targetPath) {
         browserListRestore = {
           path: location.listUrl,
           scrollY: location.scrollY,
@@ -314,15 +388,15 @@ export function BlogTransitionGuard() {
       if (event.persisted) clearBlogPendingNavigation();
     }
 
-    window.addEventListener("popstate", handlePopState);
+    window.addEventListener("popstate", handlePopState, true);
     window.addEventListener("offline", handleOffline);
     window.addEventListener("pageshow", handlePageShow);
     return () => {
-      window.removeEventListener("popstate", handlePopState);
+      window.removeEventListener("popstate", handlePopState, true);
       window.removeEventListener("offline", handleOffline);
       window.removeEventListener("pageshow", handlePageShow);
     };
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     const pending = getBlogPendingNavigation();
