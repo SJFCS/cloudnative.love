@@ -1,0 +1,547 @@
+---
+title: 组件示例
+description: 集中展示本站组件的写法与渲染效果
+---
+
+这个页面收集组件示例，后续会持续补充。
+
+## Callout
+
+`remark-directive` 让 Markdown 可以直接书写提示框，不需要导入 React 组件。渲染时仍然使用 `components/callout.tsx`，因此样式和 `<Callout>` 完全一致。
+
+### 基础用法
+
+在 `:::type[标题]` 和结束标记 `:::` 之间写入内容：
+
+```md
+:::info[Info Callout]
+Callout 支持 `info`、`warn`、`warning`、`error`、`success` 和 `idea`。
+:::
+```
+
+渲染结果如下：
+
+:::info[Info Callout]
+Callout 支持 `info`、`warn`、`warning`、`error`、`success` 和 `idea`。
+:::
+
+### 支持的简写
+
+| 简写      | Callout 类型 | 用途               |
+| --------- | ------------ | ------------------ |
+| `info`    | `info`       | 一般信息           |
+| `warn`    | `warning`    | 需要留意的风险     |
+| `warning` | `warning`    | `warn` 的完整写法  |
+| `error`   | `error`      | 错误状态           |
+| `success` | `success`    | 验证通过或完成状态 |
+| `idea`    | `idea`       | 灵感或可选方案     |
+
+标题可以省略，此时只显示图标和正文：
+
+```md
+:::info
+没有标题的提示框同样有效。
+:::
+```
+
+:::info
+没有标题的提示框同样有效。
+:::
+
+### 完整示例
+
+:::info
+`info` 用于一般说明。
+:::
+
+:::warn
+`warn` 提醒读者在继续之前检查前置条件。
+:::
+
+:::error
+`error` 用于错误状态。
+:::
+
+:::success
+`success` 表示验证通过或任务完成。
+:::
+
+:::idea
+`idea` 用于灵感或可选方案。
+:::
+
+## Accordion
+
+连续写多个 `:::details` 会自动合并为一个 `Accordions`。面板默认支持多开，正文继续支持普通 Markdown、代码块、Callout 和嵌套 Accordion。
+
+标题直接写在 `[]` 中，也兼容 `{title="..."}` 写法。
+
+`value` 是面板内部 key，默认等于标题，一般不需要手动配置，例如标题是 `rebuild` 时不用再写 `value=rebuild`。只有标题重复或需要稳定 key 时才需要显式设置。
+
+### 基础用法
+
+```md
+:::details[安装后为什么看不到？]{defaultOpen}
+因为 CLI 只复制源码，还需要注册或导入组件。
+:::
+
+:::details[需要重新构建吗？]
+需要，MDX 会在构建时编译。
+:::
+```
+
+### 连续合并
+
+没有 `id` 时，连续的 `details` 属于同一组：
+
+:::details[安装后为什么看不到？]{defaultOpen}
+因为 CLI 只复制源码，还需要注册或导入组件。
+:::
+
+:::details[需要重新构建吗？]
+需要，MDX 会在构建时编译。
+:::
+
+### 用 id 分组
+
+同一段连续内容需要拆成多组时，给面板设置 `id`。相邻且 `id` 相同的面板会合并，`id` 变化时开启新的 `Accordions`：
+
+不同 `id` 拆出的相邻分组之间会自动留出空行。
+
+:::details[安装后为什么看不到？]{id=install defaultOpen}
+因为 CLI 只复制源码，还需要注册或导入组件。
+:::
+
+:::details[需要重新构建吗？]{id=install}
+需要，MDX 会在构建时编译。
+:::
+
+:::details[如何排查缓存问题？]{id=cache}
+清理构建缓存后重新运行开发服务器。
+:::
+
+### 富文本正文
+
+::::details[正文支持什么？]
+正文支持普通 Markdown。
+
+```ts
+const answer = 42;
+```
+
+:::info[Callout]
+提示框也可以放在 Accordion 正文里。
+:::
+
+:::details[嵌套 Accordion]{id=nested}
+内层面板同样支持 Markdown。
+:::
+::::
+
+## Tabs
+
+连续写多个 `:::tab` 会自动合并为一个 `Tabs`。`group` 相同的 Tabs 会同步选中项；不同 `group` 会拆成独立组件。
+
+`[]` 是标签，也默认作为内部 `value`。只有标签文字和 value 不一致，或同一组里标签重复时才需要显式写 `value`。`default` 标记默认项，每组最多一个；不写时选择第一个。
+
+不写 `group` 时，连续的 tab 仍会合并，但不会与其他 Tabs 同步。
+
+### 基础用法
+
+```md
+:::tab[pnpm]{group=install default}
+pnpm install
+:::
+
+:::tab[npm]{group=install}
+npm install
+:::
+```
+
+渲染结果：
+
+:::tab[pnpm]{group=install default}
+
+```bash
+pnpm install
+```
+
+:::
+
+:::tab[npm]{group=install}
+
+```bash
+npm install
+```
+
+:::
+
+标签和内部值需要分离时，写成 `:::tab[使用 pnpm]{group=install value=pnpm}`。
+
+### 分组同步
+
+相同 `group` 的其他 Tabs 即使被正文隔开，也会共享当前选项：
+
+:::tab[pnpm]{group=install}
+切换到 npm 后，这一组也会跟随变化。
+:::
+
+:::tab[npm]{group=install}
+两组 Tabs 共用 `group=install`。
+:::
+
+### 富文本正文
+
+正文包含其他指令时，外层 `tab` 使用四个冒号：
+
+::::tab[Markdown]{group=content default}
+正文支持普通 Markdown，也可以嵌入 Callout。
+
+:::info
+Callout 会继续使用本地样式。
+:::
+::::
+
+:::tab[代码]{group=content}
+
+```ts
+const answer = 42;
+```
+
+:::
+
+## Cards
+
+`remark-directive` 提供两种卡片写法，不需要导入 React 组件。
+
+### 自动卡片
+
+在当前文档所在目录的一级页面和目录生成卡片：
+
+```md
+::cards
+```
+
+自动卡片不接受参数，只列出当前目录的一级条目，不递归展开子目录。顺序和可见性与侧边栏一致，会自动跳过当前页和 `metaOnly` 页面，并使用页面的 `title`、`description` 和 `icon`。目录优先链接到自己的索引页，没有索引页时链接到第一个可访问的子页面。`content/docs/guide/readme.mdx` 和 `content/docs/readme.mdx` 都是自动卡片的实际示例。
+
+### 自定义卡片
+
+单张自定义卡片使用 `::card[标题]{...}`，连续写多个会自动合并成一组 Cards：
+
+```md
+::card[Markdown 演示]{description="常用 Markdown 语法的渲染效果" href="#"}
+::card[Fumadocs 文档]{description="查看上游组件与布局说明" href="https://fumadocs.dev" icon="catppuccin:rocket"}
+```
+
+| 参数          | 位置 | 说明                           |
+| ------------- | ---- | ------------------------------ |
+| 标题          | `[]` | 必填，也可以写 `{title="..."}` |
+| `description` | `{}` | 卡片描述                       |
+| `href`        | `{}` | 相对内容路径或外部链接         |
+| `icon`        | `{}` | Iconify 图标 ID                |
+
+渲染结果：
+
+::card[Markdown 演示]{description="常用 Markdown 语法的渲染效果" href="#"}
+::card[Fumadocs 文档]{description="查看上游组件与布局说明" href="https://fumadocs.dev" icon="catppuccin:rocket"}
+
+需要正文或子元素时，可以改用 `:::card[标题]{...}` 包住正文，并以 `:::` 结束。
+
+## CodeBlock
+
+### 全局配置
+
+代码块的全局默认值在 `content/config.yaml` 中控制：
+
+```yaml
+components:
+  codeBlock:
+    lineNumbers: false
+    showLanguage: true
+    noHeader: false
+```
+
+- `lineNumbers`：行号默认开关。
+- `showLanguage`：没有标题时是否显示语言栏。
+- `noHeader`：是否全局关闭代码块标题栏。
+
+### 行号
+
+`lineNumbers` 是全局默认值。单个代码块写 `lineNumbers` 开启，写 `lineNumbers=false` 关闭：
+
+````md
+```bash title="安装依赖" lineNumbers
+pnpm add fumadocs-core fumadocs-ui
+```
+
+```bash title="安装依赖" lineNumbers=false
+pnpm add fumadocs-core fumadocs-ui
+```
+````
+
+渲染结果：
+
+```bash title="安装依赖" lineNumbers
+pnpm add fumadocs-core fumadocs-ui
+```
+
+```bash title="安装依赖" lineNumbers=false
+pnpm add fumadocs-core fumadocs-ui
+```
+
+### 标题与语言栏
+
+没有 `title` 时，`showLanguage: true` 会显示语言图标和名称：
+
+```bash
+pnpm dev
+```
+
+### 高亮行
+
+使用代码注释中的 `[!code highlight]` 标记。独立一行的高亮标记会作用于下一行，`:3` 会作用于接下来 3 行。标记行本身不会显示。
+
+```ts title="example.ts"
+// [!code highlight]
+const answer = 42;
+
+// [!code highlight:3]
+const first = 1;
+const second = 2;
+const third = 3;
+```
+
+Go 使用 `//` 注释：
+
+```go title="main.go"
+// [!code highlight]
+fmt.Println("Hello")
+
+// [!code highlight:3]
+fmt.Println("one")
+fmt.Println("two")
+fmt.Println("three")
+```
+
+YAML、Python、Bash 等使用 `#` 注释：
+
+```yaml title="config.yaml"
+# [!code highlight]
+site:
+  name: cloudnative.love
+
+# [!code highlight:2]
+features:
+  docs: true
+  blog: true
+```
+
+### 在 Tabs 中关闭标题栏
+
+放在 Tabs 里时，用 `noHeader` 关闭整个标题栏。JSX 写法使用 `showHeader={false}`：
+
+````md
+:::tab[pnpm]{group=codeblock-demo default}
+
+```bash noHeader
+pnpm install
+```
+
+:::
+
+:::tab[npm]{group=codeblock-demo}
+
+```bash noHeader
+npm install
+```
+
+:::
+````
+
+渲染结果：
+
+:::tab[pnpm]{group=codeblock-demo default}
+
+```bash noHeader
+pnpm install
+```
+
+:::
+
+:::tab[npm]{group=codeblock-demo}
+
+```bash noHeader
+npm install
+```
+
+:::
+
+## File Explorer
+
+连续、紧邻且带 `file` 属性的代码块会自动组成一个左侧文件树、右侧代码预览的组件。代码块仍然使用普通 Markdown 围栏，因此 IDE 和语法高亮都能正常工作。
+
+左侧文件树可以整体收起；收起后会变成单行文件切换器。过长的路径会保留文件名并在中间省略。
+
+### 全局配置
+
+全局默认状态在 `content/config.yaml` 中控制：
+
+```yaml
+components:
+  fileExplorer:
+    sidebarOpen: true
+```
+
+修改 `content/config.yaml` 后，dev 会重新编译相关 MDX，无需重启服务。
+
+单个 explorer 可以用 `sidebarOpen=true` 或 `sidebarOpen=false` 覆盖。该属性可以写在同组任意代码块上，但同一组内不能出现冲突值。
+
+### 属性
+
+| 属性          | 说明                                                   |
+| ------------- | ------------------------------------------------------ |
+| `file`        | 文件路径，同时也是文件树节点和预览选择项               |
+| `ref`         | 引用仓库中的真实文件或目录；省略 `file` 时使用引用路径 |
+| `group`       | 分组名。连续代码块中相同 `group` 合并，不同值拆成多组  |
+| `default`     | 默认选中的文件，每组最多一个                           |
+| `title`       | 预览标题，显示为 `路径 · 标题`                         |
+| `noHeader`    | 隐藏整个预览标题栏，复制按钮改为悬浮显示               |
+| `sidebarOpen` | 侧栏默认展开或折叠，可写 `true` / `false`              |
+
+同一组内路径不能重复，也不能出现多个 `default`，这些情况会在编译时直接报错。
+
+### 引用真实文件
+
+`ref` 相对于当前 MDX 文件解析，可以引用单个文件，也可以引用目录。引用目录时会递归展开其中的文本文件，并按相对路径组成文件树。没有写 `file` 时，展示路径使用项目相对路径。
+
+示例目录位于 `content/assets/examples/file-explorer`，不会成为文档路由。
+
+引用文件的语言优先根据扩展名推断；无法从扩展名识别时，才使用代码围栏的语言（例如 `tsx`）作为默认值。
+
+````md
+```tsx ref="../../../assets/examples/file-explorer/main.go"
+
+```
+````
+
+渲染结果：
+
+```tsx ref="../../../assets/examples/file-explorer/main.go"
+
+```
+
+引用目录时会自动识别 `.yaml`、`.go`、`.ts` 等扩展名。没有扩展名的 `run` 文件会使用围栏中的 `bash` 作为默认语言：
+
+````md
+```bash ref="../../../assets/examples/file-explorer"
+
+```
+````
+
+渲染结果：
+
+```bash ref="../../../assets/examples/file-explorer"
+
+```
+
+### 手动编写文件
+
+上面的示例读取真实文件；也可以直接把内容写在围栏里。`file` 决定树中的路径，`title` 提供预览标题。
+
+````md
+```ts file="src/index.ts" group=demo default title="入口文件"
+import { add } from "./utils/math";
+
+console.log(add(1, 2));
+```
+
+```ts file="src/utils/math.ts" group=demo title="数学工具"
+export function add(a: number, b: number) {
+  return a + b;
+}
+```
+````
+
+渲染结果：
+
+```ts file="src/index.ts" group=demo default title="入口文件"
+import { add } from "./utils/math";
+
+console.log(add(1, 2));
+```
+
+```ts file="src/utils/math.ts" group=demo title="数学工具"
+export function add(a: number, b: number) {
+  return a + b;
+}
+```
+
+### 更多引用示例
+
+单个源码文件和整个目录也可以放在同一个 explorer 中：
+
+````md
+```tsx file="components/file-explorer/context.ts" group=more default title="上下文" ref="../../../../components/file-explorer/context.ts"
+
+```
+
+```tsx group=more ref="../../../../lib/frontmatter"
+
+```
+````
+
+渲染结果：
+
+```tsx file="components/file-explorer/context.ts" group=more default title="上下文" ref="../../../../components/file-explorer/context.ts"
+
+```
+
+```tsx group=more ref="../../../../lib/frontmatter"
+
+```
+
+### 分组与标题
+
+不同 `group` 的连续代码块会拆成多个 explorer，并用间距隔开：
+
+```ts file="src/server.ts" group=server default title="服务端入口"
+export const runtime = "nodejs";
+```
+
+```ts file="src/client.ts" group=client default title="客户端入口"
+export const runtime = "browser";
+```
+
+### 侧栏状态
+
+行内关闭侧栏：
+
+````md
+```ts file="src/settings.ts" group=settings default title="设置" sidebarOpen=false
+export const collapsedByDefault = true;
+```
+````
+
+渲染结果：
+
+```ts file="src/settings.ts" group=settings default title="设置" sidebarOpen=false
+export const collapsedByDefault = true;
+```
+
+放在 File Explorer 里的代码块不再继承全局 `codeBlock.*` 配置，避免和外层标题栏重复。单独代码块上的 `lineNumbers`、`lineNumbers=false` 仍然有效。
+
+### 隐藏预览标题
+
+使用 `noHeader` 时，文件预览不显示路径和标题，复制按钮会悬浮在右上角：
+
+````md
+```ts file="src/config.ts" group=config default noHeader lineNumbers
+export const enabled = true;
+```
+````
+
+渲染结果：
+
+```ts file="src/config.ts" group=config default noHeader lineNumbers
+export const enabled = true;
+```

@@ -13,7 +13,7 @@ authors:
 
 This is a copyable blog frontmatter example. It does not use `meta.json`; the date, tags, author, and summary all live at the top of the file.
 
-See [Frontmatter fields and scopes](../docs/guide/docusaurus-frontmatter.mdx) for the complete field and scope reference.
+See [Frontmatter fields and scopes](../docs/guide/frontmatter/docusaurus-frontmatter.mdx) for the complete field and scope reference.
 
 ## Frontmatter
 

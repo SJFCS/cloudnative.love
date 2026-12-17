@@ -1,0 +1,58 @@
+---
+title: CHECK
+description: 对比 readme 与 index 作为目录索引页
+icon: "catppuccin:rocket"
+root: true
+defaultOpen: true
+folder:
+  defaultOpen: true
+  collapsible: true
+---
+
+```yaml
+---
+# sidebar_label: 02 · index
+sidebar_position: 1
+folder:
+  metaOnly: true
+  # root: true
+  defaultOpen: true
+  collapsible: true
+  pages:
+    - "..."
+  pagesIndex: "readme" # 默认 index要手动改index，readme可省略
+---
+```
+
+这个目录用于对比两种目录索引写法。两个子目录的页面结构相同，唯一的区别是索引文件名。
+
+| 项目         | 01-nextjs                                              | 02-react-router                                        |
+| ------------ | ------------------------------------------------------ | ------------------------------------------------------ |
+| 索引文件     | `readme.mdx`                                           | `index.mdx`                                            |
+| 索引来源     | 由插件提升为目录索引                                   | Fumadocs 原生索引                                      |
+| `pagesIndex` | 自动推导为 `readme`                                    | 默认使用 `index`                                       |
+| 目录配置     | `readme.mdx` frontmatter                               | `index.mdx` frontmatter                                |
+| 子页面       | `getting-started.mdx`、`reference.mdx`、`advanced.mdx` | `getting-started.mdx`、`reference.mdx`、`advanced.mdx` |
+
+两个目录都没有 `meta.json`。当前 CHECK 目录没有配置 `pages`，所以两个子目录按照各自索引页的 `sidebar_position` 排序：`02-react-router` 为 1，`01-nextjs` 为 2。
+
+目录级配置写在索引页的 `folder` 字段中：
+
+```yaml
+folder:
+  root: false
+  defaultOpen: true
+  collapsible: true
+  pages:
+    - getting-started
+    - "..."
+```
+
+`pagesIndex` 通常可以省略：`readme.mdx` 会自动成为索引，`index.mdx` 则保持 Fumadocs 的原生行为。
+
+## 排序规则
+
+1. `pages` 中显式列出的项目保持声明顺序。
+2. `"..."` 自动加入剩余同级项目，并按 `sidebar_position` 升序排列。
+3. 没有 `sidebar_position` 的项目排在最后，再按路径排序。
+4. 完全不写 `pages` 时，所有同级项目都按 `sidebar_position` 排序。

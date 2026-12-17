@@ -1,7 +1,0 @@
-{
-  "title": "Headless",
-  "description": "不依赖内置文档 UI 的数据与路由接入方式",
-  "root": true,
-  "defaultOpen": true,
-  "pages": ["nextjs", "react-router"]
-}

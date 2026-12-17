@@ -13,7 +13,7 @@ pin: 1
 
 这是一篇可以直接复制的博客 frontmatter 示例。它没有使用 `meta.json`，日期、标签、作者和摘要都写在文件顶部。
 
-完整字段表和作用域见 [Frontmatter 字段与作用域](../docs/guide/docusaurus-frontmatter.mdx)。
+完整字段表和作用域见 [Frontmatter 字段与作用域](../docs/guide/frontmatter/docusaurus-frontmatter.mdx)。
 
 ## Frontmatter
 

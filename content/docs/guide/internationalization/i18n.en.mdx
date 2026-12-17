@@ -1,0 +1,96 @@
+---
+title: i18n suffix mode
+description: Maintain Chinese and English content with dot suffixes
+---
+
+import { File, Files, Folder } from "fumadocs-ui/components/files";
+
+Chinese is the default language on this site. English translations use the `.en` suffix and live
+next to the Chinese source files.
+
+## Content layout
+
+<Files>
+  <Folder name="content/docs" defaultOpen>
+    <Folder name="guide" defaultOpen>
+      <File name="readme.mdx" />
+      <File name="readme.en.mdx" />
+      <File name="markdown.mdx" />
+      <File name="markdown.en.mdx" />
+      <File name="meta.json" />
+      <File name="meta.en.json" />
+    </Folder>
+  </Folder>
+</Files>
+
+All documentation content belongs under `content/docs`. Add sections such as note, notes, or
+tutorials as subdirectories, for example `content/docs/note`; do not create sibling
+top-level directories such as `content/note`. Blog content remains under `content/blog`.
+
+File mapping:
+
+- `readme.mdx` is the Chinese page and `readme.en.mdx` is its English translation.
+- Files without a language suffix use the default language, `zh`.
+- `meta.json` controls Chinese navigation and `meta.en.json` controls English navigation.
+
+## Parser configuration
+
+```ts title="lib/i18n.ts"
+export const i18n = defineI18n({
+  defaultLanguage: "zh",
+  languages: ["zh", "en"],
+  hideLocale: "default-locale",
+  parser: "dot",
+});
+```
+
+Because Chinese is the default language, the public routes are:
+
+This site treats `readme` as the folder index page. The custom `slugs` function in
+`lib/source.ts` removes a trailing `readme`, and each folder declares its index with
+`pagesIndex` in `meta.json`.
+
+| Content file            | Public URL                |
+| ----------------------- | ------------------------- |
+| `readme.mdx`            | `/docs`                   |
+| `guide/markdown.mdx`    | `/docs/guide/markdown`    |
+| `readme.en.mdx`         | `/en/docs`                |
+| `guide/markdown.en.mdx` | `/en/docs/guide/markdown` |
+
+## Adding a translation
+
+1. Create the Chinese page in `content/docs/guide`.
+2. Add an English file with the same base name and an `.en` suffix before the extension.
+3. Update both `meta.json` and `meta.en.json`.
+4. Run the type check and build.
+
+## Relative links in translations
+
+Markdown links can point directly to source files. The resolver finds the target page's logical
+path first, then selects the version for the current page locale. Translators can therefore copy
+links without editing them:
+
+```md
+[Frontmatter fields and scopes](./docusaurus-frontmatter.mdx)
+```
+
+The Chinese page resolves to `/docs/guide/docusaurus-frontmatter/`, while the English page
+resolves to `/en/docs/guide/docusaurus-frontmatter/`. Writing
+`docusaurus-frontmatter.en.mdx` also works, so language-specific filenames do not need to be
+edited for every translation.
+
+Resolution does not depend on the `dot` suffix itself; it uses the locale-neutral page path
+provided by Fumadocs. The `parser` still controls how translations are organized, so adding a
+language later does not require link-resolution changes.
+
+Assets under `public` use the same relative-path handling. For example,
+`../../../public/icon.svg` becomes
+`/icon.svg`.
+
+Public assets can also be linked directly from Markdown:
+[site icon](../../../../public/icon.svg).
+
+## Fallback behavior
+
+Fumadocs falls back to the default Chinese content when an English page is missing. Set
+`fallbackLanguage: null` in `defineI18n` if a missing translation should return 404 instead.

@@ -1,0 +1,165 @@
+---
+title: Frontmatter fields and scopes
+description: auto
+icon: "streamline-ultimate-color:space-rocket-earth"
+sidebar_label: Frontmatter reference
+sidebar_position: 2
+---
+
+This page lists the frontmatter fields the project currently parses and where each field takes effect. Fields that are not declared in the active schema are stripped silently.
+
+## Shared fields
+
+These fields work on both documentation and blog pages.
+
+| Field                    | Type                       | Docs   | Blog   | Effect                                                             |
+| ------------------------ | -------------------------- | ------ | ------ | ------------------------------------------------------------------ |
+| `title`                  | string, required           | Active | Active | Page, blog card, and metadata title                                |
+| `description`            | string or `auto`           | Active | Active | Summary; `auto` derives it from prose before the first `##`        |
+| `image`                  | string, image URL/path     | Active | Active | Top-level image: docs OpenGraph fallback; blog cover and OpenGraph |
+| `hide_table_of_contents` | boolean                    | Active | Active | Hides the TOC; docs also hides the mobile TOC popover              |
+| `slug`                   | string                     | Active | Active | Custom language-neutral URL; derived from the file path when unset |
+| `staticParams`           | `Record<string, string>[]` | Active | Active | Native Fumadocs dynamic-route parameters                           |
+
+`description` has three modes:
+
+| Value               | Behavior                                                 |
+| ------------------- | -------------------------------------------------------- |
+| `description: auto` | Uses prose before the first `##`, up to 160 characters   |
+| Unset               | Produces no summary or description metadata              |
+| Any other string    | Used as written for the summary and metadata description |
+
+`auto` skips frontmatter, code fences, imports, JSX/HTML, and other non-prose blocks. `<!-- truncate -->` is a Docusaurus-only marker and is not recognized here.
+
+## OG images
+
+When `image` is not set, documentation pages and blog posts both generate an Open Graph image at build time:
+
+| Page type | Chinese URL                 | English URL                    |
+| --------- | --------------------------- | ------------------------------ |
+| Docs      | `/og/docs/<slug>/image.png` | `/en/og/docs/<slug>/image.png` |
+| Blog post | `/og/blog/<slug>/image.png` | `/en/og/blog/<slug>/image.png` |
+
+The `image` frontmatter field takes precedence over the generated image, so it can still be used for a blog cover or a custom social image.
+
+## slug field
+
+`slug` overrides the URL derived from the file path. It describes a language-neutral page path and must not contain locale markers such as `/en` or `.en`; the language prefix is added automatically from the page locale.
+
+| File and configuration                    | Chinese URL                | English URL                   |
+| ----------------------------------------- | -------------------------- | ----------------------------- |
+| `guide/custom.mdx`                        | `/docs/guide/custom/`      | `/en/docs/guide/custom/`      |
+| Both files use `slug: custom-path`        | `/docs/custom-path/`       | `/en/docs/custom-path/`       |
+| Both files use `slug: /guide/custom-path` | `/docs/guide/custom-path/` | `/en/docs/guide/custom-path/` |
+
+Rules:
+
+- When omitted, the slug is derived from the file path relative to the content root, without `.md`/`.mdx`.
+- `readme.mdx` remains a folder index page; `index.mdx` uses Fumadocs' native index behavior.
+- A leading `/` is optional and stripped.
+- A slug cannot contain a `.md`/`.mdx` extension or a `.`, `..`, `?`, or `#` path segment.
+- Docs slugs can contain multiple path segments. Blog uses a single-segment route, so blog slugs must contain exactly one segment.
+- Use the same slug for the Chinese and English versions; otherwise language switching cannot find the matching page.
+
+## Docs fields
+
+These fields belong to documentation pages only.
+
+| Field               | Type    | Effect                                                              |
+| ------------------- | ------- | ------------------------------------------------------------------- |
+| `icon`              | string  | Docs sidebar icon, using an Iconify ID                              |
+| `full`              | boolean | Uses the wide docs layout                                           |
+| `sidebar_label`     | string  | Overrides the page name shown in the sidebar                        |
+| `sidebar_position`  | number  | Orders auto-expanded items; explicit `pages` order takes precedence |
+| `displayed_sidebar` | string  | Parsed only; it does not switch between multiple sidebars           |
+| `folder`            | object  | Folder metadata; place it only on an `index` or `readme` page       |
+
+Do not use `date`, `tags`, `authors`, or `pin` on documentation pages. They belong to the blog schema and are stripped from docs.
+
+## Blog fields
+
+These fields belong only to pages under `content/blog`.
+
+| Field         | Type                        | Effect                                                                         |
+| ------------- | --------------------------- | ------------------------------------------------------------------------------ |
+| `date`        | date/time string            | Publish date used for sorting, article metadata, and post navigation           |
+| `tags`        | string[]                    | Tag list; each tag gets its own tag page                                       |
+| `authors`     | Author[]                    | Author objects; omit it to use the default authors from `content/authors.yaml` |
+| `pin`         | number                      | Pin priority; lower values come first, followed by unpinned posts              |
+| `article_nav` | `right` \| `left` \| `none` | Overrides `blog.articleNav.placement` for this post                            |
+
+`authors` currently accepts object arrays only, not Docusaurus string author references. Do not use `sidebar_label`, `sidebar_position`, or `folder` on blog pages; those fields belong to docs.
+
+## Folder fields
+
+`folder` goes only on a folder index page: `index.mdx` when present, otherwise `readme.mdx`. It has no effect on regular docs pages.
+
+| Field         | Type              | Effect                                                           |
+| ------------- | ----------------- | ---------------------------------------------------------------- |
+| `root`        | boolean or string | Marks a root folder; a string selects its root type              |
+| `defaultOpen` | boolean           | Opens the sidebar folder by default                              |
+| `collapsible` | boolean           | Controls whether the folder can collapse                         |
+| `pages`       | string[]          | Child ordering and automatic expansion; omitted means `["..."]`  |
+| `pagesIndex`  | string            | Explicit index page; `readme` is inferred when no `index` exists |
+| `metaOnly`    | boolean           | Uses the page only as folder metadata without generating a doc   |
+
+`metaOnly: true` extracts folder metadata from an `index` or `readme` page and removes that page from the docs collection: it gets no route and does not appear in the sidebar, search, previous/next navigation, or `llms.txt`. Top-level `title` (`sidebar_label` takes precedence), `description`, and `icon` are copied into the folder metadata. `readme` is not automatically used as `pagesIndex`; point `pagesIndex` to another page when the folder needs an index.
+
+Current `pages` behavior:
+
+- Explicit entries keep their declared order, and that order wins over `sidebar_position`.
+- `"..."` appends the remaining siblings at that position, sorted by `sidebar_position`; items without a position come last.
+- `"z...a"` appends the remaining siblings in reverse order.
+- `"!page"` excludes a page from an automatic range. It must be used with `"..."` or `"z...a"`; otherwise the rest of the folder is not expanded.
+- Omitting `pages` is equivalent to `["..."]`.
+
+`folder` does not accept `staticParams`. Put dynamic parameters in top-level `staticParams` or `meta.json`. It also does not accept `title`, `description`, or `icon`; the folder name comes from the index page's `sidebar_label` or title.
+
+## Author objects
+
+Blog frontmatter `authors` and `content/authors.yaml` use the same author fields.
+
+| Field   | Type   | Required | Effect                              |
+| ------- | ------ | -------- | ----------------------------------- |
+| `name`  | string | Yes      | Author name and registry lookup key |
+| `title` | string | No       | Job title, role, or description     |
+| `url`   | string | No       | Author profile or website URL       |
+| `image` | string | No       | Author avatar URL or path           |
+| `icon`  | string | No       | Iconify ID used as the avatar       |
+
+`image_url` has been removed; author avatars use `image`, falling back to `icon` when no image is set. `icon` accepts an Iconify ID such as `devicon:deepseek`. Inline author fields override matching fields from `content/authors.yaml`.
+
+## Author registry
+
+`content/authors.yaml` is the global blog author configuration.
+
+| Field            | Type     | Required | Effect                                                |
+| ---------------- | -------- | -------- | ----------------------------------------------------- |
+| `defaultAuthors` | Author[] | No       | Authors used when a post has no `authors` field       |
+| `authors`        | Author[] | Yes      | Author registry; names are matched case-insensitively |
+
+## meta.json fields
+
+The project still supports Fumadocs-native folder-level `meta.json`. It and `folder` frontmatter are two entry points for the same kind of configuration; normally use one.
+
+| Field          | Type                       | Effect                  |
+| -------------- | -------------------------- | ----------------------- |
+| `title`        | string                     | Folder name             |
+| `description`  | string                     | Folder description      |
+| `icon`         | string                     | Folder icon             |
+| `pages`        | string[]                   | Page order              |
+| `pagesIndex`   | string                     | Folder index page       |
+| `root`         | boolean or string          | Root folder type        |
+| `defaultOpen`  | boolean                    | Default open state      |
+| `collapsible`  | boolean                    | Whether it can collapse |
+| `staticParams` | `Record<string, string>[]` | Dynamic folder params   |
+
+`meta.json` applies to documentation folders only, not blog folders.
+
+## Unsupported fields
+
+The following common Docusaurus fields are not implemented and are stripped by the current schema:
+
+`draft`, `unlisted`, `image_alt`, `keywords`, `toc_min_heading_level`, `toc_max_heading_level`, `hide_title`, `pagination_label`, `pagination_next`, `pagination_prev`, `sidebar_class_name`, `sidebar_custom_props`, `last_update`, and `custom_edit_url`.
+
+Supporting `draft` or `unlisted` would require schema changes, loader filtering, and routing behavior before those fields can be used in content.

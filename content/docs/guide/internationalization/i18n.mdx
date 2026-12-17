@@ -1,0 +1,134 @@
+---
+title: i18n 后缀模式
+description: 使用 dot 后缀维护中英文内容
+---
+
+import { File, Files, Folder } from "fumadocs-ui/components/files";
+
+本站默认语言为中文，英文译文使用 `.en` 后缀，并与中文文件放在同一目录。
+
+## 内容结构
+
+<Files>
+  <Folder name="content/docs" defaultOpen>
+    <Folder name="guide" defaultOpen>
+      <File name="readme.mdx" />
+      <File name="readme.en.mdx" />
+      <File name="markdown.mdx" />
+      <File name="markdown.en.mdx" />
+      <File name="meta.json" />
+      <File name="meta.en.json" />
+    </Folder>
+  </Folder>
+</Files>
+
+所有文档型内容统一放在 `content/docs` 下。需要新增 notes、tutorials 等分区时，作为
+`content/docs` 的子目录组织；不要创建 `content/notes` 这类平级目录。
+博客内容仍单独放在 `content/blog`。
+
+文件对应关系：
+
+- `readme.mdx` 是中文页面，`readme.en.mdx` 是对应的英文页面。
+- 没有语言后缀的文件使用默认语言 `zh`。
+- `meta.json` 控制中文导航，`meta.en.json` 控制英文导航。
+
+## Parser 配置
+
+```ts title="lib/i18n.ts"
+export const i18n = defineI18n({
+  defaultLanguage: "zh",
+  languages: ["zh", "en"],
+  hideLocale: "default-locale",
+  parser: "dot",
+});
+```
+
+默认语言为中文，因此公开路由如下：
+
+本站将 `readme` 作为目录索引页。`lib/source.ts` 中的自定义 `slugs` 会去掉路径末尾的
+`readme`，并在目录的 `meta.json` 中通过 `pagesIndex` 声明索引页。
+
+| 内容文件                | 公开地址                  |
+| ----------------------- | ------------------------- |
+| `readme.mdx`            | `/docs`                   |
+| `guide/markdown.mdx`    | `/docs/guide/markdown`    |
+| `readme.en.mdx`         | `/en/docs`                |
+| `guide/markdown.en.mdx` | `/en/docs/guide/markdown` |
+
+## 添加译文
+
+1. 在 `content/docs/guide` 中创建中文页面。
+2. 在同一目录创建同名英文文件，并在扩展名前加入 `.en`。
+3. 分别更新 `meta.json` 和 `meta.en.json`。
+4. 运行类型检查和构建。
+
+## 译文中的相对链接
+
+Markdown 链接可以直接写源文件的相对路径。解析器会先找到目标页面的逻辑路径，再按当前页面语言
+选择对应译文，因此翻译人员可以原样复制链接：
+
+```md
+[Frontmatter 字段与作用域](./docusaurus-frontmatter.mdx)
+```
+
+中文页面得到 `/docs/guide/docusaurus-frontmatter/`，英文页面得到
+`/en/docs/guide/docusaurus-frontmatter/`。链接写成 `docusaurus-frontmatter.en.mdx` 也可以，
+不需要为了语言切换逐条修改。
+
+解析不依赖 `dot` 后缀本身，而是使用 Fumadocs 提供的语言无关页面路径。`parser` 仍决定
+译文文件如何组织；以后新增语言时，链接解析规则不需要修改。
+
+`public` 下的资源使用同一套相对路径解析，例如
+`../../../public/icon.svg` 会转换为
+`/icon.svg`。
+
+公共资源也可以直接作为 Markdown 链接使用：
+[站点图标](../../../../public/icon.svg)。
+
+## 回退行为
+
+如果英文页面缺失，Fumadocs 会回退到中文默认内容。若希望缺少译文时返回 404，
+可以在 `defineI18n` 中设置 `fallbackLanguage: null`。
+
+```text
+配置层
+当前写在 lib/i18n.ts:3：
+
+export const i18n = defineI18n({
+  defaultLanguage: "zh",
+  languages: ["zh", "en"],
+  hideLocale: "default-locale",
+  parser: "dot", // 或 "dir"
+});
+
+
+dir 的结构
+dir 不是“每个子目录里再建 en/”，而是把语言目录放在集合根目录的第一层。Fumadocs 只会检查路径的第一段；如果第一段不是语言代码，就按默认语言处理。实际结构可以是默认语言在根目录：
+
+content/docs/
+├── meta.json              # 中文导航
+├── readme.mdx             # /docs
+├── guide/
+│   ├── meta.json
+│   ├── readme.mdx         # /docs/guide
+│   └── markdown.mdx       # /docs/guide/markdown
+└── en/
+    ├── meta.json          # 英文导航
+    ├── readme.mdx         # /en/docs
+    └── guide/
+        ├── meta.json
+        ├── readme.mdx     # /en/docs/guide
+        └── markdown.mdx   # /en/docs/guide/markdown
+
+也可以中英文都放进独立目录：
+
+content/docs/
+├── zh/
+│   ├── meta.json
+│   ├── readme.mdx
+│   └── guide/...
+└── en/
+    ├── meta.json
+    ├── readme.mdx
+    └── guide/...
+```

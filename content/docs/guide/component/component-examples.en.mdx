@@ -1,0 +1,547 @@
+---
+title: Component examples
+description: Component syntax and rendered output used on this site
+---
+
+This page collects component examples and will keep growing.
+
+## Callout
+
+`remark-directive` lets Markdown authors write callouts without importing a React component. Rendering still uses `components/callout.tsx`, so the result matches `<Callout>` exactly.
+
+### Basic usage
+
+Put content between a `:::type[title]` opening and a closing `:::`:
+
+```md
+:::info[Info Callout]
+Callouts support `info`, `warn`, `warning`, `error`, `success`, and `idea`.
+:::
+```
+
+Rendered result:
+
+:::info[Info Callout]
+Callouts support `info`, `warn`, `warning`, `error`, `success`, and `idea`.
+:::
+
+### Supported shorthands
+
+| Shorthand | Callout type | Purpose                            |
+| --------- | ------------ | ---------------------------------- |
+| `info`    | `info`       | General information                |
+| `warn`    | `warning`    | A risk worth noting                |
+| `warning` | `warning`    | Full spelling of `warn`            |
+| `error`   | `error`      | An error state                     |
+| `success` | `success`    | A passing check or completed state |
+| `idea`    | `idea`       | An idea or optional approach       |
+
+The title is optional. Omit it to show only the icon and body:
+
+```md
+:::info
+A callout without a title works too.
+:::
+```
+
+:::info
+A callout without a title works too.
+:::
+
+### Full example
+
+:::info
+Use `info` for general explanations.
+:::
+
+:::warn
+Use `warn` to check prerequisites before continuing.
+:::
+
+:::error
+Use `error` for an error state.
+:::
+
+:::success
+Use `success` when a check passes or a task is complete.
+:::
+
+:::idea
+Use `idea` for inspiration or an optional approach.
+:::
+
+## Accordion
+
+Consecutive `:::details` directives are grouped into one `Accordions` component. Panels allow multiple items open by default, and their body supports Markdown, code blocks, callouts, and nested accordions.
+
+Put the title in `[]`. The `{title="..."}` form is also supported.
+
+`value` is the panel's internal key and defaults to the title, so you generally don't need to set it manually. For example, if the title is `rebuild`, you don't also need `value=rebuild`. Set it explicitly only when titles are duplicated or you need a stable key.
+
+### Basic usage
+
+```md
+:::details[Why can't I see the component after installation?]{defaultOpen}
+The CLI only copies source files. You still need to register or import the component.
+:::
+
+:::details[Do I need to rebuild?]
+Yes. MDX is compiled during the build.
+:::
+```
+
+### Consecutive grouping
+
+Without `id`, consecutive `details` directives belong to the same group:
+
+:::details[Why can't I see the component after installation?]{defaultOpen}
+The CLI only copies source files. You still need to register or import the component.
+:::
+
+:::details[Do I need to rebuild?]
+Yes. MDX is compiled during the build.
+:::
+
+### Group with id
+
+Set `id` when consecutive content should be split into multiple groups. Adjacent panels with the same `id` merge, and a different `id` starts a new `Accordions`:
+
+Adjacent groups split by a different `id` get automatic vertical spacing.
+
+:::details[Why can't I see the component after installation?]{id=install defaultOpen}
+The CLI only copies source files. You still need to register or import the component.
+:::
+
+:::details[Do I need to rebuild?]{id=install}
+Yes. MDX is compiled during the build.
+:::
+
+:::details[How do I troubleshoot the cache?]{id=cache}
+Clear the build cache and restart the development server.
+:::
+
+### Rich content
+
+::::details[What can the body contain?]
+The body supports regular Markdown.
+
+```ts
+const answer = 42;
+```
+
+:::info[Callout]
+Callouts can also appear inside an accordion body.
+:::
+
+:::details[Nested accordion]{id=nested}
+Nested panels support Markdown too.
+:::
+::::
+
+## Tabs
+
+Consecutive `:::tab` directives are grouped into one `Tabs`. Tabs with the same `group` share the selected option; a different `group` starts a separate component.
+
+The `[]` label also serves as the internal `value` by default. Set `value` explicitly only when the label and value differ or labels are duplicated in one group. Mark one tab with `default`; each group allows at most one, and the first tab is selected when omitted.
+
+Without `group`, consecutive tabs are still grouped, but they do not sync with other Tabs.
+
+### Basic usage
+
+```md
+:::tab[pnpm]{group=install default}
+pnpm install
+:::
+
+:::tab[npm]{group=install}
+npm install
+:::
+```
+
+Rendered result:
+
+:::tab[pnpm]{group=install default}
+
+```bash
+pnpm install
+```
+
+:::
+
+:::tab[npm]{group=install}
+
+```bash
+npm install
+```
+
+:::
+
+When the label and internal value need to differ, use `:::tab[Use pnpm]{group=install value=pnpm}`.
+
+### Group sync
+
+Tabs with the same `group` share the selected option even when separated by other content:
+
+:::tab[pnpm]{group=install}
+This group follows when you switch to npm.
+:::
+
+:::tab[npm]{group=install}
+Both Tabs use `group=install`.
+:::
+
+### Rich content
+
+Use four colons for a `tab` that contains another directive:
+
+::::tab[Markdown]{group=content default}
+The body supports regular Markdown and can contain a callout.
+
+:::info
+Callouts keep the local styling.
+:::
+::::
+
+:::tab[Code]{group=content}
+
+```ts
+const answer = 42;
+```
+
+:::
+
+## Cards
+
+`remark-directive` provides two card syntaxes that do not require importing React components.
+
+### Automatic cards
+
+Generate cards from the first-level pages and folders in the current document folder:
+
+```md
+::cards
+```
+
+Automatic cards do not accept parameters and only list first-level entries in the current folder without recursively expanding subfolders. Ordering and visibility match the sidebar, excluding the current page and `metaOnly` pages, and use each page's `title`, `description`, and `icon`. Folders link to their index page when available, or to their first accessible child page otherwise. `content/docs/guide/readme.en.mdx` and `content/docs/readme.mdx` are live examples.
+
+### Custom cards
+
+Use `::card[Title]{...}` for a custom card. Consecutive directives are grouped into one Cards grid:
+
+```md
+::card[Markdown showcase]{description="Common Markdown syntax and its rendered output" href="./markdown.mdx"}
+::card[Fumadocs documentation]{description="Read the upstream component and layout reference" href="https://fumadocs.dev" icon="catppuccin:rocket"}
+```
+
+| Parameter     | Position | Description                                 |
+| ------------- | -------- | ------------------------------------------- |
+| Title         | `[]`     | Required; `{title="..."}` is also supported |
+| `description` | `{}`     | Card description                            |
+| `href`        | `{}`     | Relative content path or external URL       |
+| `icon`        | `{}`     | Iconify icon ID                             |
+
+Rendered result:
+
+::card[Markdown showcase]{description="Common Markdown syntax and its rendered output" href="./markdown.mdx"}
+::card[Fumadocs documentation]{description="Read the upstream component and layout reference" href="https://fumadocs.dev" icon="catppuccin:rocket"}
+
+When a card needs body content or child elements, wrap it with `:::card[Title]{...}` and close it with `:::`.
+
+## CodeBlock
+
+### Global defaults
+
+Global code block defaults live in `content/config.yaml`:
+
+```yaml
+components:
+  codeBlock:
+    lineNumbers: false
+    showLanguage: true
+    noHeader: false
+```
+
+- `lineNumbers`: default state for line numbers.
+- `showLanguage`: whether to show the language bar when there is no title.
+- `noHeader`: whether to hide all code block headers.
+
+### Line numbers
+
+`lineNumbers` is the global default. Add `lineNumbers` to enable it for one block, or `lineNumbers=false` to disable it:
+
+````md
+```bash title="Install dependencies" lineNumbers
+pnpm add fumadocs-core fumadocs-ui
+```
+
+```bash title="Install dependencies" lineNumbers=false
+pnpm add fumadocs-core fumadocs-ui
+```
+````
+
+Rendered result:
+
+```bash title="Install dependencies" lineNumbers
+pnpm add fumadocs-core fumadocs-ui
+```
+
+```bash title="Install dependencies" lineNumbers=false
+pnpm add fumadocs-core fumadocs-ui
+```
+
+### Title and language bar
+
+When there is no `title`, `showLanguage: true` shows the language icon and name:
+
+```bash
+pnpm dev
+```
+
+### Highlight lines
+
+Use `[!code highlight]` inside a code comment. A standalone marker highlights the next line, while `:3` highlights the next three lines. The marker line itself is hidden.
+
+```ts title="example.ts"
+// [!code highlight]
+const answer = 42;
+
+// [!code highlight:3]
+const first = 1;
+const second = 2;
+const third = 3;
+```
+
+Go uses `//` comments:
+
+```go title="main.go"
+// [!code highlight]
+fmt.Println("Hello")
+
+// [!code highlight:3]
+fmt.Println("one")
+fmt.Println("two")
+fmt.Println("three")
+```
+
+YAML, Python, and Bash use `#` comments:
+
+```yaml title="config.yaml"
+# [!code highlight]
+site:
+  name: cloudnative.love
+
+# [!code highlight:2]
+features:
+  docs: true
+  blog: true
+```
+
+### Hide the header inside Tabs
+
+Use `noHeader` to hide the entire code block header inside Tabs. The JSX form is `showHeader={false}`:
+
+````md
+:::tab[pnpm]{group=codeblock-demo default}
+
+```bash noHeader
+pnpm install
+```
+
+:::
+
+:::tab[npm]{group=codeblock-demo}
+
+```bash noHeader
+npm install
+```
+
+:::
+````
+
+Rendered result:
+
+:::tab[pnpm]{group=codeblock-demo default}
+
+```bash noHeader
+pnpm install
+```
+
+:::
+
+:::tab[npm]{group=codeblock-demo}
+
+```bash noHeader
+npm install
+```
+
+:::
+
+## File Explorer
+
+Adjacent code blocks with a `file` attribute automatically form a file explorer with a tree on the left and code preview on the right. The blocks remain standard Markdown fences, so IDE support and syntax highlighting keep working.
+
+The entire file tree can be collapsed. When collapsed, it becomes a single-line file switcher, and long paths keep the filename while compressing the middle.
+
+### Global configuration
+
+The global default lives in `content/config.yaml`:
+
+```yaml
+components:
+  fileExplorer:
+    sidebarOpen: true
+```
+
+Editing `content/config.yaml` recompiles the affected MDX in dev, with no server restart required.
+
+Override one explorer with `sidebarOpen=true` or `sidebarOpen=false`. The attribute can appear on any block in the group, but conflicting values fail at compile time.
+
+### Attributes
+
+| Attribute     | Description                                                                      |
+| ------------- | -------------------------------------------------------------------------------- |
+| `file`        | File path, used as the tree node and preview selection key                       |
+| `ref`         | References a real file or folder; uses the reference path when `file` is omitted |
+| `group`       | Group name. Adjacent blocks with the same value merge; a different value splits  |
+| `default`     | File selected initially; at most one per group                                   |
+| `title`       | Preview title, rendered as `path · title`                                        |
+| `noHeader`    | Hides the entire preview header and floats the copy button                       |
+| `sidebarOpen` | Whether the sidebar starts expanded or collapsed; accepts `true` / `false`       |
+
+Paths must be unique within a group, and a group can have only one `default`. These errors fail at compile time.
+
+### Reference real files
+
+`ref` is resolved relative to the current MDX file and can point to a single file or a folder. Folder references expand recursively into text files and build the tree from their relative paths. When `file` is omitted, the project-relative reference path is used for display.
+
+The examples live in `content/assets/examples/file-explorer` and do not become documentation routes.
+
+The language of a referenced file is inferred from its extension. When the extension is unknown, the fence language (such as `tsx`) is used as the default.
+
+````md
+```tsx ref="../../../assets/examples/file-explorer/main.go"
+
+```
+````
+
+Rendered result:
+
+```tsx ref="../../../assets/examples/file-explorer/main.go"
+
+```
+
+Folder references infer `.yaml`, `.go`, `.ts`, and other known extensions. A file without an extension, such as `run`, falls back to the `bash` fence language:
+
+````md
+```bash ref="../../../assets/examples/file-explorer"
+
+```
+````
+
+Rendered result:
+
+```bash ref="../../../assets/examples/file-explorer"
+
+```
+
+### Manual files
+
+The examples above read real files. You can also author the contents directly in the fence. `file` sets the tree path, while `title` adds a preview title.
+
+````md
+```ts file="src/index.ts" group=demo default title="Entry file"
+import { add } from "./utils/math";
+
+console.log(add(1, 2));
+```
+
+```ts file="src/utils/math.ts" group=demo title="Math helpers"
+export function add(a: number, b: number) {
+  return a + b;
+}
+```
+````
+
+Rendered result:
+
+```ts file="src/index.ts" group=demo default title="Entry file"
+import { add } from "./utils/math";
+
+console.log(add(1, 2));
+```
+
+```ts file="src/utils/math.ts" group=demo title="Math helpers"
+export function add(a: number, b: number) {
+  return a + b;
+}
+```
+
+### More references
+
+A single source file and a folder can also live in the same explorer:
+
+````md
+```tsx file="components/file-explorer/context.ts" group=more default title="Context" ref="../../../../components/file-explorer/context.ts"
+
+```
+
+```tsx group=more ref="../../../../lib/frontmatter"
+
+```
+````
+
+Rendered result:
+
+```tsx file="components/file-explorer/context.ts" group=more default title="Context" ref="../../../../components/file-explorer/context.ts"
+
+```
+
+```tsx group=more ref="../../../../lib/frontmatter"
+
+```
+
+### Groups and titles
+
+Adjacent code blocks with different `group` values split into separate explorers with vertical spacing:
+
+```ts file="src/server.ts" group=server default title="Server entry"
+export const runtime = "nodejs";
+```
+
+```ts file="src/client.ts" group=client default title="Client entry"
+export const runtime = "browser";
+```
+
+### Sidebar state
+
+Collapse the sidebar inline:
+
+````md
+```ts file="src/settings.ts" group=settings default title="Settings" sidebarOpen=false
+export const collapsedByDefault = true;
+```
+````
+
+Rendered result:
+
+```ts file="src/settings.ts" group=settings default title="Settings" sidebarOpen=false
+export const collapsedByDefault = true;
+```
+
+Code blocks inside a File Explorer ignore the global `codeBlock.*` settings so their headers do not duplicate the preview header. Per-block `lineNumbers` and `lineNumbers=false` still apply.
+
+### Hidden preview header
+
+With `noHeader`, the preview hides the path and title, and the copy button floats in the top-right corner:
+
+````md
+```ts file="src/config.ts" group=config default noHeader lineNumbers
+export const enabled = true;
+```
+````
+
+Rendered result:
+
+```ts file="src/config.ts" group=config default noHeader lineNumbers
+export const enabled = true;
+```
