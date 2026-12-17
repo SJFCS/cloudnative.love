@@ -119,32 +119,16 @@ neither a keyring nor Chrome for it.
 `next build` and keeps route artifacts in `.next/cache/cloudnative-build` and
 generated OG PNGs in `.next/cache/cloudnative-og`. Unchanged docs, blog posts,
 tags, `llms.mdx` files, and OG images are reused instead of being rendered again.
-The cache lives under `.next/cache`, so CI needs to preserve that directory to
-reuse it across runs; both GitHub Actions workflows persist
-`.next/cache/cloudnative-build` and `.next/cache/cloudnative-og` with
-`actions/cache`. Run `pnpm build:site -- --force` (or set
+The cache lives under `.next/cache`; preserve that directory between builds to
+reuse it across runs. Run `pnpm build:site -- --force` (or set
 `CLOUDNATIVE_FORCE_BUILD=1`) to ignore the cache. Override the cache locations
 with `CLOUDNATIVE_BUILD_CACHE_DIR` and `CLOUDNATIVE_OG_CACHE_DIR` when needed.
 
 ### Cloudflare Pages
 
-This repository includes `.github/workflows/deploy-cloudflare-pages.yml`, which
-builds on GitHub Actions with Chrome and deploys `out/` to Cloudflare Pages by
-Direct Upload. Configure the repository before pushing to `main`:
-
-- Secret `SEALED_PAGES_KEYRING_B64`: base64-encoded contents of the persisted
-  `.sealed/keys.json`.
-- Secret `CLOUDFLARE_API_TOKEN`: a Cloudflare API token with Cloudflare Pages
-  edit permission.
-- Secret `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
-- Optional variable `CLOUDFLARE_PAGES_PROJECT`: the Pages project name; defaults
-  to `cloudnative-love`.
-
-Create the keyring secret on macOS with:
-
-```bash
-base64 < .sealed/keys.json | tr -d '\n'
-```
+GitHub Actions only runs lint and type checks and does not deploy the site.
+The local release workflow in `.report-foundry/release/release.sh` deploys
+`out/` to Cloudflare Pages' `dev` branch only; it does not publish production.
 
 Use a Cloudflare Pages project configured for Direct Upload so Cloudflare does
 not run a second, conflicting Git build.
@@ -152,10 +136,8 @@ not run a second, conflicting Git build.
 If the site does not use encrypted pages or resume PDF generation, Cloudflare
 Pages Git integration is enough: use `pnpm build:site` as the build command and
 `out` as the output directory. No keyring or Chrome is needed in that mode.
-Encrypted pages without PDFs can also build directly on Cloudflare Pages if the
-keyring is provided through an encrypted environment variable and restored
-before running `pnpm build:site`. Resume PDF generation requires Chrome, so the
-GitHub Actions workflow is the simpler production path for the full site.
+For encrypted pages or resume PDFs, build locally with `.sealed/keys.json` and
+publish only when intended; never commit the keyring.
 
 Use `pnpm sealed:list` to print `#key=` share URLs for the current environment, or
 `pnpm sealed:list --current` to inspect the existing `out/` export. Add `--ciphertext` to include
@@ -227,14 +209,19 @@ Run the same checks as CI:
 ```bash
 pnpm lint
 pnpm types:check
+```
+
+CI runs only these checks and does not build or publish the site. To verify a
+local build, run:
+
+```bash
 pnpm build
 pnpm verify:static
 ```
 
 `pnpm verify:static` checks required route files, the absence of `out/zh` and the
 development API, sitemap/canonical/hreflang metadata, `404.html` noindex, both
-search locales and tag data, and internal `href`/`src` targets. The workflow is in
-`.github/workflows/static-export.yml`.
+search locales and tag data, and internal `href`/`src` targets.
 
 ## URLs and static data
 

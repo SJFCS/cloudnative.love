@@ -223,11 +223,3 @@ release_cloudflare_pages_deploy() {
 release_action_deploy_dev() {
   release_cloudflare_pages_deploy "$PAGES_DEV_BRANCH"
 }
-
-# release_action_deploy_main
-# 用途：将 out/ 部署到 Cloudflare Pages 的 main 分支。
-# 参数：无，读取 PAGES_MAIN_BRANCH。
-# 返回：同 release_cloudflare_pages_deploy。
-release_action_deploy_main() {
-  release_cloudflare_pages_deploy "$PAGES_MAIN_BRANCH"
-}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # release/tasks.sh
-# 发布任务视图：定义 9 个任务，并把 Git/GitHub/changelog 数据映射为任务状态。
+# 发布任务视图：定义 8 个任务，并把 Git/GitHub/changelog 数据映射为任务状态。
 # 该层只维护“数据源 → 任务状态”；动作副作用在 actions.sh，调度与输入在入口。
 # shellcheck disable=SC2034,SC2154
 
@@ -29,7 +29,7 @@ repository_label() {
 }
 
 # release_tasks_init
-# 用途：定义 Tag、Tag Push、Changelog Create/Commit/Push、Release、Build、Deploy Dev、Deploy Main 九个任务。
+# 用途：定义 Tag、Tag Push、Changelog Create/Commit/Push、Release、Build、Deploy Dev 八个任务。
 # 参数：无，读取 target_tag 和 target_commit 生成动作描述。
 # 返回：0 定义成功；1 任一 task_define 失败。
 # 依赖关系：
@@ -40,7 +40,6 @@ repository_label() {
 #   release → changelog_push（其前序已保证 Tag 已推送、changelog 已提交）
 #   build → release
 #   deploy_dev → build
-#   deploy_main → deploy_dev
 release_tasks_init() {
   task_define tag "Tag" \
     "$(msg release.tasks.action_tag "$target_commit" "$target_tag")" || return 1
@@ -58,8 +57,6 @@ release_tasks_init() {
     "$(msg release.tasks.action_build)" release || return 1
   task_define deploy_dev "Deploy Dev" \
     "$(msg release.tasks.action_deploy "$PAGES_PROJECT_NAME" "$PAGES_DEV_BRANCH")" build || return 1
-  task_define deploy_main "Deploy Main" \
-    "$(msg release.tasks.action_deploy "$PAGES_PROJECT_NAME" "$PAGES_MAIN_BRANCH")" deploy_dev || return 1
   TASK_CANCEL_HINT="$(msg release.tasks.cancel_hint)"
 }
 
@@ -224,16 +221,6 @@ release_refresh_deploy_dev() {
     "$PAGES_PROJECT_NAME · $PAGES_DEV_BRANCH"
 }
 
-# release_refresh_deploy_main
-# 用途：保留本次部署结果；未完成时根据依赖显示待处理或等待状态。
-# 参数：无。
-# 返回：0 更新完成；2 依赖定义错误。
-release_refresh_deploy_main() {
-  task_is_done deploy_main && return 0
-  task_pending_or_wait deploy_main "$(msg release.tasks.to_deploy)" \
-    "$PAGES_PROJECT_NAME · $PAGES_MAIN_BRANCH"
-}
-
 # release_tasks_refresh
 # 用途：按依赖顺序从数据源重建全部发布任务状态。
 # 参数：无。
@@ -246,7 +233,6 @@ release_tasks_refresh() {
   release_refresh_release || return 1
   release_refresh_build || return 1
   release_refresh_deploy_dev || return 1
-  release_refresh_deploy_main || return 1
 }
 
 # release_tasks_show

@@ -12,6 +12,10 @@ authors:
   - name: CloudNative Love
 ---
 
+> **说明**：本文记录的是此前由 GitHub Actions 自动构建并发布到 Cloudflare Pages
+> 的完整方案。当前 CI 只执行 lint 和类型检查；本地发布脚本只部署 `dev`
+> 分支，不发布生产环境。
+
 本站最终发布的是纯静态文件，但构建过程并不只是执行一次 `next build`。加密正文需要构建脚本读取 keyring，接着加密并生成静态密文；加密简历还需要无头 Chrome 把解锁后的页面打印成三份 PDF。
 
 因此当前项目采用这条生产链路：

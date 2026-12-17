@@ -12,6 +12,11 @@ authors:
   - name: CloudNative Love
 ---
 
+> **Note**: This article documents the earlier setup that built and deployed to
+> Cloudflare Pages from GitHub Actions. Current CI only runs lint and type
+> checks; the local release script deploys only to the `dev` branch and does not
+> publish production.
+
 This site publishes plain static files, but building it is more than running `next build`. Encrypted content needs the preparer to read a keyring and generate static ciphertext files; the encrypted resume also needs headless Chrome to print three PDFs from the unlocked page.
 
 The production path currently looks like this:
