@@ -377,33 +377,33 @@ Paths must be unique within a group, and a group can have only one `default`. Th
 
 `ref` is resolved relative to the current MDX file and can point to a single file or a folder. Folder references expand recursively into text files and build the tree from their relative paths. When `file` is omitted, the project-relative reference path is used for display.
 
-The examples live in `content/examples/file-explorer` and do not become documentation routes.
+The examples live in `content/assets/examples/file-explorer` and do not become documentation routes.
 
 The language of a referenced file is inferred from its extension. When the extension is unknown, the fence language (such as `tsx`) is used as the default.
 
 ````md
-```tsx ref="../../examples/file-explorer/main.go"
+```tsx ref="../../assets/examples/file-explorer/main.go"
 
 ```
 ````
 
 Rendered result:
 
-```tsx ref="../../examples/file-explorer/main.go"
+```tsx ref="../../assets/examples/file-explorer/main.go"
 
 ```
 
 Folder references infer `.yaml`, `.go`, `.ts`, and other known extensions. A file without an extension, such as `run`, falls back to the `bash` fence language:
 
 ````md
-```bash ref="../../examples/file-explorer"
+```bash ref="../../assets/examples/file-explorer"
 
 ```
 ````
 
 Rendered result:
 
-```bash ref="../../examples/file-explorer"
+```bash ref="../../assets/examples/file-explorer"
 
 ```
 

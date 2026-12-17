@@ -10,7 +10,7 @@ icon: "catppuccin:folder-kubernetes"
 icon: "catppuccin:folder-kubernetes"
 ```
 
-::terminal[neofetch 终端录屏]{src=/casts/neofetch.cast}
+::terminal[neofetch 终端录屏]{src=../../assets/casts/neofetch.cast}
 
 Iconify 的 ID 格式是 `图标集:图标名`。不同图标集的命名不同，必须使用完整 ID：
 

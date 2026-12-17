@@ -227,7 +227,7 @@ Use `<ImageZoom>` when you need a lightbox with zoom controls and multi-image na
 
 `::terminal` is the shorthand for `AsciinemaPlayer`: the label becomes `aria-label`, and the attributes map directly to player options. At build time it extracts commands from asciicast v2/v3 files and lists their timestamps below the player; click a row to seek to that moment:
 
-::terminal[neofetch terminal recording]{src=/casts/neofetch.cast}
+::terminal[neofetch terminal recording]{src=../../assets/casts/neofetch.cast}
 
 Global defaults live in `components.terminal` in `content/config.yaml`:
 
@@ -253,9 +253,9 @@ components:
 
 These defaults apply to both the `::terminal` directive and direct `<AsciinemaPlayer>` usage.
 
-Per-recording attributes override the global values, for example `::terminal[Demo]{src=/casts/demo.cast collapsed maxLines=3 theme=asciinema}`. Boolean options such as `autoPlay` and `loop`, and numeric options such as `speed`, are converted to the types expected by the player.
+Per-recording attributes override the global values, for example `::terminal[Demo]{src=../../assets/casts/demo.cast collapsed maxLines=3 theme=asciinema}`. Boolean options such as `autoPlay` and `loop`, and numeric options such as `speed`, are converted to the types expected by the player.
 
-Place `.cast` files in `public/casts/` and reference them as `/casts/<filename>.cast`. Static exports copy `public/` into the output directory unchanged. The component also accepts `autoPlay`, `loop`, `speed`, `poster`, `startAt`, `terminalFontSize`, and other `asciinema-player` options.
+Place `.cast` files in `content/assets/casts/` and reference them with a path relative to the current MDX file, such as `../../assets/casts/demo.cast`. Root-relative paths under `public/` and absolute URLs also work. The component also accepts `autoPlay`, `loop`, `speed`, `poster`, `startAt`, `terminalFontSize`, and other `asciinema-player` options.
 
 ## Changelog
 

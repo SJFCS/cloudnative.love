@@ -172,7 +172,7 @@ const homeHeroActionSchema = z
 
 const homeTerminalConfigSchema = z
   .object({
-    cast: siteAssetSchema.default("/casts/home.cast"),
+    cast: siteAssetSchema.default("/home.cast"),
   })
   .strict();
 

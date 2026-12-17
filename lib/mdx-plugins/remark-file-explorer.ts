@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { parseCodeBlockAttributes } from "fumadocs-core/mdx-plugins";
@@ -239,10 +240,18 @@ function codeNode(value: string, language: string | undefined, meta: string): Md
 
 function referencedDisplayPath(target: string, ref: string, mdxFile: MdxFile) {
   const root = mdxFile.cwd ?? process.cwd();
-  const relative = normalizePath(path.relative(root, target));
+  const relative = normalizePath(path.relative(safeRealpath(root), safeRealpath(target)));
 
   if (relative && !relative.startsWith("../") && !path.isAbsolute(relative)) return relative;
   return normalizePath(ref);
+}
+
+function safeRealpath(target: string) {
+  try {
+    return realpathSync(target);
+  } catch {
+    return target;
+  }
 }
 
 function joinDisplayPath(root: string, relativePath: string) {

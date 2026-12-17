@@ -200,7 +200,7 @@ profile:
   name: 示例用户
   latin: Demo User
   role: DevOps Engineer
-  avatar: images/avatar.png
+  avatar: assets/resume/images/avatar.png
   links:
     - icon: lucide:mail
       label: demo@example.com
@@ -208,7 +208,7 @@ profile:
 
 certificates:
   - title: Example certificate
-    image: images/example.webp
+    image: assets/resume/images/example.webp
     url: https://example.com/credential
 
 footer:
@@ -234,7 +234,7 @@ metadata:
   age: 27
   phone: ${PHONE}
   email: demo@example.com
-  # photo: images/avatar.png
+  # photo: assets/resume/images/avatar.png
   github: example
   blog: example.com
 
@@ -265,7 +265,7 @@ sections:
               - 构建交付自动化流水线
               - text: 子项也可以显式写作 mapping
         url: https://example.com
-        image: images/example.webp
+        image: assets/resume/images/example.webp
 
 closing:
   text: 感谢阅读。
@@ -387,7 +387,8 @@ Schema rules:
   keep missing placeholders visible for preview. `pnpm build` and `pnpm sealed:prepare` fail when
   a referenced variable is missing; pass values through the environment, for example
   `PHONE=+86-... pnpm build`.
-- Images in either YAML file must live under `content/resume/images/` and use `images/...` paths.
+- Images in either YAML file must live under `content/assets/resume/images/` and use
+  `assets/resume/images/...` paths, relative to `content/`.
   PNG, JPEG, GIF, WebP, and AVIF are validated by file signature and embedded as data URLs inside
   the encrypted payload (4 MiB per image, 24 MiB total). Remote images and paths outside the image
   directory are rejected.

@@ -23,7 +23,7 @@ import {
 
 export const RESUME_SOURCE_RELATIVE = "content/resume.yaml";
 export const RESUME_CERTIFICATES_SOURCE_RELATIVE = "content/certificates.yaml";
-export const RESUME_IMAGES_RELATIVE = "content/resume/images";
+export const RESUME_IMAGES_RELATIVE = "content/assets/resume/images";
 
 const RESUME_ARTIFACT_RELATIVE = ".sealed/resume-artifact.json";
 const MAX_YAML_BYTES = 1024 * 1024;
@@ -89,8 +89,9 @@ export async function readResumeAsset(requestedPath: string) {
   if (!isResumeImagePath(requestedPath)) return null;
 
   const projectRoot = resolve(process.cwd());
+  const contentRoot = resolve(projectRoot, "content");
   const imageRoot = resolve(projectRoot, RESUME_IMAGES_RELATIVE);
-  const imagePath = resolve(projectRoot, "content/resume", requestedPath);
+  const imagePath = resolve(contentRoot, requestedPath);
   if (imagePath === imageRoot || !isInside(imageRoot, imagePath)) return null;
 
   try {
@@ -182,6 +183,7 @@ async function writeResumeSource(input: {
 
 async function validateResumeImages(imagePaths: string[]) {
   const errors: string[] = [];
+  const contentRoot = resolve(process.cwd(), "content");
   const imageRoot = resolve(process.cwd(), RESUME_IMAGES_RELATIVE);
   const seen = new Set<string>();
   let totalBytes = 0;
@@ -194,9 +196,9 @@ async function validateResumeImages(imagePaths: string[]) {
       errors.push(`图片路径无效：${imagePath}`);
       continue;
     }
-    const absolutePath = resolve(process.cwd(), "content/resume", imagePath);
+    const absolutePath = resolve(contentRoot, imagePath);
     if (absolutePath === imageRoot || !isInside(imageRoot, absolutePath)) {
-      errors.push(`图片必须位于 content/resume/images/：${imagePath}`);
+      errors.push(`图片必须位于 content/assets/resume/images/：${imagePath}`);
       continue;
     }
 

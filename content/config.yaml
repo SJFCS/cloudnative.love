@@ -146,7 +146,7 @@ home:
       - { zh: Built in public, en: Built in public }
     # Terminal recording shown in the hero. Use a public/ path or absolute URL.
     terminal:
-      cast: /casts/home.cast
+      cast: /home.cast
     footer:
       left: CN / LOVE
       right: Ideas → Systems → Notes

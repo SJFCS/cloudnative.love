@@ -217,7 +217,7 @@ export function HomePageView({ lang }: { lang: string }) {
           arrow: action.arrow,
         }))
     : defaultActions;
-  const terminalCast = home?.hero?.terminal?.cast ?? "/casts/home.cast";
+  const terminalCast = home?.hero?.terminal?.cast ?? "/home.cast";
 
   return (
     <SitePage contentWidth="full">

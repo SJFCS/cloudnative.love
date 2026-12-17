@@ -4,7 +4,7 @@ metadata:
   github: example
   blog: example.com
   # phone: ${PHONE}
-  # photo: images/avatar.png
+  # photo: assets/resume/images/avatar.png
 
 sections:
   - title: 教育背景

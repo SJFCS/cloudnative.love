@@ -35,7 +35,7 @@ export const SEALED_MANIFEST_FILE = ".sealed/manifest.json";
 export const DEFAULT_KEYRING_FILE = ".sealed/keys.json";
 export const RESUME_SOURCE_FILE = "content/resume.yaml";
 export const RESUME_CERTIFICATES_SOURCE_FILE = "content/certificates.yaml";
-export const RESUME_IMAGES_DIR = "content/resume/images";
+export const RESUME_IMAGES_DIR = "content/assets/resume/images";
 export const RESUME_ROUTE = "/resume/";
 export const RESUME_ARTIFACT_FILE = ".sealed/resume-artifact.json";
 
@@ -694,7 +694,7 @@ function readImageAsDataUrl(rawUrl, entry, context) {
 
 function readResumeImageAsDataUrl(relativePath, { projectRoot, context }) {
   const imageRoot = resolve(projectRoot, RESUME_IMAGES_DIR);
-  const imagePath = resolve(projectRoot, "content/resume", relativePath);
+  const imagePath = resolve(projectRoot, "content", relativePath);
   if (imagePath === imageRoot || !isInside(imageRoot, imagePath)) {
     throw new Error(`Resume image "${relativePath}" must be inside ${RESUME_IMAGES_DIR}.`);
   }

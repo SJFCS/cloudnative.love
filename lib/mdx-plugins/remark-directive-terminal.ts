@@ -109,7 +109,7 @@ async function toPlayer(
   const src = options.src;
   if (!src) {
     throw new Error(
-      'The "terminal" directive requires src, for example: ::terminal[Label]{src=/casts/demo.cast}',
+      'The "terminal" directive requires src, for example: ::terminal[Label]{src=../../assets/casts/demo.cast}',
     );
   }
 

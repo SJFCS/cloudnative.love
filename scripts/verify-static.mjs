@@ -153,7 +153,7 @@ if (existsSync(sealedContentManifestPath)) {
       parsedResume.data.profile.name,
       parsedResume.data.profile.latin,
       parsedResume.data.footer.email,
-      "images/",
+      "assets/resume/images/",
     );
     const resumeBodyPath = join(process.cwd(), "content", "resume.yaml");
     if (existsSync(resumeBodyPath)) {
@@ -166,7 +166,7 @@ if (existsSync(sealedContentManifestPath)) {
       if (parsedNext.metadata.phone && !parsedNext.metadata.phone.includes("${")) {
         resumePrivacyMarkers.push(parsedNext.metadata.phone);
       }
-      resumePrivacyMarkers.push("images/");
+      resumePrivacyMarkers.push("assets/resume/images/");
     }
   }
 

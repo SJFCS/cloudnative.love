@@ -377,33 +377,33 @@ components:
 
 `ref` 相对于当前 MDX 文件解析，可以引用单个文件，也可以引用目录。引用目录时会递归展开其中的文本文件，并按相对路径组成文件树。没有写 `file` 时，展示路径使用项目相对路径。
 
-示例目录位于 `content/examples/file-explorer`，不会成为文档路由。
+示例目录位于 `content/assets/examples/file-explorer`，不会成为文档路由。
 
 引用文件的语言优先根据扩展名推断；无法从扩展名识别时，才使用代码围栏的语言（例如 `tsx`）作为默认值。
 
 ````md
-```tsx ref="../../examples/file-explorer/main.go"
+```tsx ref="../../assets/examples/file-explorer/main.go"
 
 ```
 ````
 
 渲染结果：
 
-```tsx ref="../../examples/file-explorer/main.go"
+```tsx ref="../../assets/examples/file-explorer/main.go"
 
 ```
 
 引用目录时会自动识别 `.yaml`、`.go`、`.ts` 等扩展名。没有扩展名的 `run` 文件会使用围栏中的 `bash` 作为默认语言：
 
 ````md
-```bash ref="../../examples/file-explorer"
+```bash ref="../../assets/examples/file-explorer"
 
 ```
 ````
 
 渲染结果：
 
-```bash ref="../../examples/file-explorer"
+```bash ref="../../assets/examples/file-explorer"
 
 ```
 

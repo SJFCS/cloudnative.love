@@ -918,7 +918,7 @@ profile:
   latin: Zhang San
   role: DevOps Engineer
   intro: ${secretCanary}
-  avatar: images/avatar.png
+  avatar: assets/resume/images/avatar.png
   avatarAlt: 头像
   focus:
     - Cloud Native
@@ -930,7 +930,7 @@ certificates:
   - title: Secret Certificate
     subtitle: 认证
     date: "2025.01"
-    image: images/certificate.png
+    image: assets/resume/images/certificate.png
     url: https://example.test/credential
 
 footer:
@@ -943,7 +943,7 @@ footer:
   age: 28
   phone: "+86 100 0000 0000"
   email: private@example.test
-  photo: images/avatar.png
+  photo: assets/resume/images/avatar.png
   github: example-user
   blog: private.example.test
 
@@ -963,7 +963,7 @@ sections:
               - Nested detail.
               - text: Deeper detail.
         url: https://example.test/project
-        image: images/avatar.png
+        image: assets/resume/images/avatar.png
   - title: 专业技能
     icon: lucide:terminal
     items:
@@ -986,8 +986,8 @@ style:
 
   await writeProjectFile(projectRoot, RESUME_CERTIFICATES_SOURCE_FILE, resumeYaml);
   await writeProjectFile(projectRoot, RESUME_SOURCE_FILE, nextYaml);
-  await writeProjectFile(projectRoot, "content/resume/images/avatar.png", image);
-  await writeProjectFile(projectRoot, "content/resume/images/certificate.png", image);
+  await writeProjectFile(projectRoot, "content/assets/resume/images/avatar.png", image);
+  await writeProjectFile(projectRoot, "content/assets/resume/images/certificate.png", image);
 
   const result = await prepareSealedContent({
     projectRoot,
@@ -1472,7 +1472,7 @@ test("resume-next supports metadata, entries/items, recursive bullets, icons, an
   const source = `metadata:
   name: Test
   phone: \${PHONE}
-  photo: images/photo.png
+  photo: assets/resume/images/photo.png
   github: https://github.com/example-user
   blog: https://example.test/notes
 
@@ -1512,7 +1512,7 @@ closing:
 
   assert.equal(parsed.ok, true, parsed.ok ? "" : parsed.errors.join("\n"));
   assert.equal(parsed.data.metadata.phone, "+86 123 4567 8900");
-  assert.equal(parsed.data.metadata.photo, "images/photo.png");
+  assert.equal(parsed.data.metadata.photo, "assets/resume/images/photo.png");
   assert.equal(parsed.data.metadata.github, "https://github.com/example-user");
   assert.equal(parsed.data.metadata.blog, "https://example.test/notes");
 
@@ -2701,23 +2701,23 @@ sections:
     ],
     [
       baseYaml.replace("  name: Test", "  name: Test\n  photo: https://example.test/a.png"),
-      /must use an images\/\.\.\. path/,
+      /must use an assets\/resume\/images\/\.\.\. path/,
     ],
     [
       baseYaml.replace("  name: Test", "  name: Test\n  photo: none"),
-      /must use an images\/\.\.\. path/,
+      /must use an assets\/resume\/images\/\.\.\. path/,
     ],
     [
-      baseYaml.replace("  name: Test", "  name: Test\n  photo: images/../escape.png"),
-      /must use an images\/\.\.\. path/,
+      baseYaml.replace("  name: Test", "  name: Test\n  photo: assets/resume/images/../escape.png"),
+      /must use an assets\/resume\/images\/\.\.\. path/,
     ],
     [
-      baseYaml.replace("  name: Test", "  name: Test\n  photo: /images/avatar.png"),
-      /must use an images\/\.\.\. path/,
+      baseYaml.replace("  name: Test", "  name: Test\n  photo: /assets/resume/images/avatar.png"),
+      /must use an assets\/resume\/images\/\.\.\. path/,
     ],
     [
-      baseYaml.replace("  name: Test", "  name: Test\n  photo: ./images/avatar.png"),
-      /must use an images\/\.\.\. path/,
+      baseYaml.replace("  name: Test", "  name: Test\n  photo: ./assets/resume/images/avatar.png"),
+      /must use an assets\/resume\/images\/\.\.\. path/,
     ],
     [
       baseYaml.replace("  name: Test", "  name: Test\n  github: javascript:alert(1)"),
@@ -2821,10 +2821,10 @@ test("resume preparation rejects images with invalid file signatures", async (co
 profile:
   name: Test
   role: Engineer
-  avatar: images/fake.png
+  avatar: assets/resume/images/fake.png
 `,
   );
-  await writeProjectFile(projectRoot, "content/resume/images/fake.png", "not an image");
+  await writeProjectFile(projectRoot, "content/assets/resume/images/fake.png", "not an image");
   await assert.rejects(
     () =>
       prepareSealedContent({

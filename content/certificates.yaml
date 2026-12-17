@@ -8,7 +8,7 @@ profile:
   intro: |
     面向演示的云原生运维与平台工程模板，内容均为虚构示例。
     A demo resume template for Cloud Native, Linux, networking, and platform engineering.
-  avatar: images/avatar.png
+  avatar: assets/resume/images/avatar.png
   avatarAlt: 示例用户的头像
   focus:
     - Cloud Native
@@ -33,28 +33,28 @@ profile:
 certificates:
   - title: 示例证书 01
     subtitle: 演示证书占位
-    image: images/cert-placeholder.jpg
+    image: assets/resume/images/cert-placeholder.jpg
   - title: 示例证书 02
     subtitle: 演示证书占位
-    image: images/cert-placeholder.jpg
+    image: assets/resume/images/cert-placeholder.jpg
   - title: 示例证书 03
     subtitle: 演示证书占位
-    image: images/cert-placeholder.jpg
+    image: assets/resume/images/cert-placeholder.jpg
   - title: 示例证书 04
     subtitle: 演示证书占位
-    image: images/cert-placeholder.jpg
+    image: assets/resume/images/cert-placeholder.jpg
   - title: 示例证书 05
     subtitle: 演示证书占位
-    image: images/cert-placeholder.jpg
+    image: assets/resume/images/cert-placeholder.jpg
   - title: 示例证书 06
     subtitle: 演示证书占位
-    image: images/cert-placeholder.jpg
+    image: assets/resume/images/cert-placeholder.jpg
   - title: 示例证书 07
     subtitle: 演示证书占位
-    image: images/cert-placeholder.jpg
+    image: assets/resume/images/cert-placeholder.jpg
   - title: 示例证书 08
     subtitle: 演示证书占位
-    image: images/cert-placeholder.jpg
+    image: assets/resume/images/cert-placeholder.jpg
 
 footer:
   label: Let's Chat.
