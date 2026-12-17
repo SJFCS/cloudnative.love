@@ -104,18 +104,22 @@ function ActiveHeading({
   fallback: string;
   className?: string;
 }) {
-  const [shown, setShown] = useState({ item: active, roll: 1 });
+  const [shown, setShown] = useState({ item: active, roll: 1, animate: false });
   if (shown.item !== active) {
     const activeIndex = active ? items.indexOf(active) : -1;
     const shownIndex = shown.item ? items.indexOf(shown.item) : -1;
-    setShown({ item: active, roll: activeIndex >= shownIndex ? 1 : -1 });
+    setShown({
+      item: active,
+      roll: activeIndex >= shownIndex ? 1 : -1,
+      animate: shown.item !== undefined,
+    });
   }
 
   return (
     <span className={cn("flex min-w-0 overflow-hidden", className)}>
       <span
-        key={active?.url}
-        className="truncate motion-safe:animate-fd-roll-in"
+        key={shown.animate ? (shown.item?.url ?? "fallback") : "initial"}
+        className={cn("truncate", shown.animate && "motion-safe:animate-fd-roll-in")}
         style={{ "--fd-roll": shown.roll } as CSSProperties}
       >
         {active?.title ?? fallback}
