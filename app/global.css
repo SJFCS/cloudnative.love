@@ -417,8 +417,8 @@ html[data-blog-layout="flat"] [data-blog-layout-header] {
 
 html[data-blog-layout] .blog-tags > a[data-blog-tag]:hover,
 html[data-blog-layout] .blog-tags > a[data-blog-tag]:focus-visible {
-  background-color: var(--color-fd-foreground);
-  color: var(--color-fd-background);
+  background-color: color-mix(in oklab, var(--color-fd-primary) 82%, var(--color-fd-foreground));
+  color: var(--color-fd-primary-foreground);
   transform: translateY(-1px) scale(1.045);
 }
 
