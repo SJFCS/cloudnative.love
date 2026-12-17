@@ -1,4 +1,4 @@
-import { Card, type CardProps } from "fumadocs-ui/components/card";
+import { Card, type CardProps, Cards } from "fumadocs-ui/components/card";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
 import type { ComponentProps, FC } from "react";
@@ -16,6 +16,7 @@ import { MarkdownPre } from "@/components/markdown-pre";
 import { Tab, Tabs, TabsList, TabsTrigger } from "@/components/tabs";
 import { TerminalPlayer } from "@/components/terminal-player";
 import { ZoomImage } from "@/components/zoom-image";
+import { cn } from "@/lib/cn";
 import { getContentConfig } from "@/lib/content-config";
 import { type ContentLinkPage, resolveContentHref } from "@/lib/content-links";
 import { resolveIconifyIcon } from "@/lib/iconify";
@@ -53,6 +54,10 @@ function ConfiguredEncryptedDocument(props: ComponentProps<typeof EncryptedDocum
   return <EncryptedDocument {...props} autoOpenDialog={autoOpenDialog} />;
 }
 
+function SpacedCards({ className, ...props }: ComponentProps<typeof Cards>) {
+  return <Cards {...props} className={cn("my-4", className)} />;
+}
+
 export function getMDXComponents(components?: MDXComponents) {
   const codeBlockConfig = getContentConfig().components.codeBlock;
 
@@ -65,6 +70,7 @@ export function getMDXComponents(components?: MDXComponents) {
     CalloutContainer,
     CalloutDescription,
     CalloutTitle,
+    Cards: SpacedCards,
     FileExplorer,
     FilePreview,
     CodeBlockTab,

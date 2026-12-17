@@ -1,4 +1,4 @@
-import type { Folder, Item, Root } from "fumadocs-core/page-tree";
+import type { Folder, Item, Node, Root } from "fumadocs-core/page-tree";
 import { Card, Cards } from "fumadocs-ui/components/card";
 import type { ReactNode } from "react";
 import type { ContentLinkPage } from "@/lib/content-links";
@@ -19,11 +19,11 @@ export function createAutoCards(page: Pick<ContentLinkPage, "url">, lang: string
     const folder = findContainingFolder(tree, page.url);
     if (!folder) return null;
 
-    const cards = directPages(folder, page.url, lang);
+    const cards = directCards(folder, page.url, lang);
     if (cards.length === 0) return null;
 
     return (
-      <Cards>
+      <Cards className="my-4">
         {cards.map((card) => (
           <Card
             key={card.key}
@@ -50,21 +50,31 @@ function findContainingFolder(node: Root | Folder, url: string): Root | Folder |
   }
 }
 
-function directPages(folder: Root | Folder, currentUrl: string, lang: string): AutoCard[] {
-  const nodes: Item[] = [];
+function directCards(folder: Root | Folder, currentUrl: string, lang: string): AutoCard[] {
+  const cards: AutoCard[] = [];
+  const seen = new Set<string>();
+  const add = (card: AutoCard | undefined) => {
+    if (!card || card.href === currentUrl || seen.has(card.href)) return;
+    seen.add(card.href);
+    cards.push(card);
+  };
 
-  if (folder.type === "folder" && folder.index && folder.index.url !== currentUrl) {
-    nodes.push(folder.index);
+  if (folder.type === "folder" && folder.index) {
+    add(pageCard(folder.index, lang));
   }
 
   for (const child of folder.children) {
-    if (child.type === "page" && child.url !== currentUrl) nodes.push(child);
+    if (child.type === "page") {
+      add(pageCard(child, lang));
+    } else if (child.type === "folder") {
+      add(folderCard(child, lang));
+    }
   }
 
-  return nodes.map((node) => toAutoCard(node, lang));
+  return cards;
 }
 
-function toAutoCard(node: Item, lang: string): AutoCard {
+function pageCard(node: Item, lang: string): AutoCard {
   const page = source.getNodePage(node, lang);
 
   return {
@@ -75,4 +85,31 @@ function toAutoCard(node: Item, lang: string): AutoCard {
     href: node.url,
     external: node.external,
   };
+}
+
+function folderCard(folder: Folder, lang: string): AutoCard | undefined {
+  const target = folder.index ?? firstPage(folder);
+  if (!target) return;
+
+  const page = folder.index ? source.getNodePage(target, lang) : undefined;
+
+  return {
+    key: folder.$id ?? target.url,
+    title: page?.data.title ?? folder.name,
+    description: page?.data.description ?? folder.description,
+    icon: folder.icon ?? target.icon,
+    href: target.url,
+    external: target.external,
+  };
+}
+
+function firstPage(node: Node): Item | undefined {
+  if (node.type === "page") return node;
+  if (node.type !== "folder") return;
+  if (node.index) return node.index;
+
+  for (const child of node.children) {
+    const page = firstPage(child);
+    if (page) return page;
+  }
 }
