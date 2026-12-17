@@ -120,7 +120,12 @@ export function BlogListExperience({
     return (
       <>
         {reserveToc && <BlogMobileTocPlaceholder title={pending.post.title} className="-mb-2" />}
-        <SitePage panel="blog" tocMask={hasToc}>
+        <SitePage panel="blog" tocMask={hasToc} data-blog-detail-card="">
+          <div
+            aria-hidden="true"
+            data-blog-detail-card-surface=""
+            className="pointer-events-none absolute inset-0 -z-10 rounded-2xl bg-fd-background"
+          />
           <BlogPendingDetail
             post={pending.post}
             posts={posts}
