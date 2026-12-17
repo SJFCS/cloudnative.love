@@ -18,6 +18,7 @@ import { TerminalPlayer } from "@/components/terminal-player";
 import { ZoomImage } from "@/components/zoom-image";
 import { getContentConfig } from "@/lib/content-config";
 import { type ContentLinkPage, resolveContentHref } from "@/lib/content-links";
+import { resolveIconifyIcon } from "@/lib/iconify";
 
 export function createRelativeLink(page: ContentLinkPage): FC<ComponentProps<"a">> {
   const LinkComponent = defaultMdxComponents.a;
@@ -38,8 +39,12 @@ export function createRelativeImage(page: ContentLinkPage): FC<ComponentProps<"i
 }
 
 export function createRelativeCard(page: ContentLinkPage): FC<CardProps> {
-  return ({ href, ...props }) => (
-    <Card {...props} href={href ? resolveContentHref(page, href) : href} />
+  return ({ href, icon, ...props }) => (
+    <Card
+      {...props}
+      icon={typeof icon === "string" ? resolveIconifyIcon(icon) : icon}
+      href={href ? resolveContentHref(page, href) : href}
+    />
   );
 }
 

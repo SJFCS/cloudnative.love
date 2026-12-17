@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { createAutoCards } from "@/components/auto-cards";
 import { DynamicTOCProvider } from "@/components/dynamic-toc";
 import {
   EncryptedDocumentChrome,
@@ -95,6 +96,7 @@ export async function DocsPageView({ lang, slug }: { lang: string; slug?: string
                 a: createRelativeLink(page),
                 img: createRelativeImage(page),
                 Card: createRelativeCard(page),
+                AutoCards: createAutoCards(page, lang),
               })}
             />
           </DocsBody>

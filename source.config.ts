@@ -4,6 +4,7 @@ import remarkDirective from "remark-directive";
 import { codeblockLanguageTransformer } from "./lib/codeblock-language-transformer";
 import { parseCodeBlockMeta } from "./lib/codeblock-meta";
 import { remarkDirectiveAccordion } from "./lib/mdx-plugins/remark-directive-accordion";
+import { remarkDirectiveCards } from "./lib/mdx-plugins/remark-directive-cards";
 import { remarkDirectiveTabs } from "./lib/mdx-plugins/remark-directive-tabs";
 import { remarkDirectiveTerminal } from "./lib/mdx-plugins/remark-directive-terminal";
 import { remarkFileExplorer } from "./lib/mdx-plugins/remark-file-explorer";
@@ -20,6 +21,7 @@ export default defineConfig({
     },
     remarkPlugins: [
       remarkDirective,
+      remarkDirectiveCards,
       remarkDirectiveTerminal,
       [
         remarkDirectiveAdmonition,
