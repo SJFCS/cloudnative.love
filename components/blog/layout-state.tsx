@@ -8,7 +8,6 @@ import { getSiteScrollContainer } from "@/lib/site-scroll";
 
 export const BLOG_TO_POST_TRANSITION = "blog-to-post";
 export const BLOG_TO_LIST_TRANSITION = "blog-to-list";
-export const BLOG_SHARED_TRANSITION_DURATION = 360;
 
 export interface BlogNavigationPost extends BlogPost {
   words: number;
@@ -83,6 +82,50 @@ function clearPendingTimer() {
 function schedulePendingClear(id: number, delay: number) {
   clearPendingTimer();
   pendingClearTimer = window.setTimeout(() => clearBlogPendingNavigation(id), delay);
+}
+
+function isViewTransitionActive() {
+  try {
+    if (document.documentElement.matches(":active-view-transition")) return true;
+  } catch {}
+
+  return document.documentElement.getAnimations({ subtree: true }).some((animation) => {
+    const effect = animation.effect;
+    if (!effect || !("pseudoElement" in effect)) return false;
+    const pseudoElement = (effect as AnimationEffect & { pseudoElement?: string | null })
+      .pseudoElement;
+    return (
+      animation.playState === "running" && Boolean(pseudoElement?.startsWith("::view-transition"))
+    );
+  });
+}
+
+function schedulePendingClearAfterTransition(id: number) {
+  clearPendingTimer();
+  const startedAt = pendingNavigation?.startedAt ?? Date.now();
+  const deadline = startedAt + navigationFailsafeMs;
+  const startedWaitingAt = Date.now();
+  let observedActive = false;
+
+  function check() {
+    if (!pendingNavigation || pendingNavigation.id !== id) return;
+
+    const active = isViewTransitionActive();
+    if (active) observedActive = true;
+
+    if (
+      Date.now() >= deadline ||
+      (observedActive && !active) ||
+      (!observedActive && Date.now() - startedWaitingAt >= 250)
+    ) {
+      clearBlogPendingNavigation(id);
+      return;
+    }
+
+    pendingClearTimer = window.setTimeout(check, 40);
+  }
+
+  pendingClearTimer = window.setTimeout(check, 40);
 }
 
 function setPendingNavigation(next: BlogPendingNavigation | null) {
@@ -287,8 +330,11 @@ export function BlogTransitionGuard() {
 
     const current = normalizeBlogPath(pathname);
     if (current === normalizeBlogPath(pending.targetUrl)) {
-      const delay = pending.animate && !pending.slow ? BLOG_SHARED_TRANSITION_DURATION + 40 : 60;
-      schedulePendingClear(pending.id, delay);
+      if (pending.animate && !pending.slow) {
+        schedulePendingClearAfterTransition(pending.id);
+      } else {
+        schedulePendingClear(pending.id, 60);
+      }
       return;
     }
 
