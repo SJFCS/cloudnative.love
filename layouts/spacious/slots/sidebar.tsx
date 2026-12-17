@@ -234,12 +234,17 @@ function TabsMenu({ options, className }: { options: LayoutTab[]; className?: st
     <Menu.Root>
       <Menu.Trigger
         className={cn(
-          "flex w-full h-10 items-center gap-3 ps-[calc(--spacing(2.5)-1px)] pe-2.5 text-start font-medium outline-hidden transition-colors hover:bg-fd-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring data-popup-open:bg-fd-accent [&_svg]:size-4 [&_svg]:shrink-0",
+          "relative flex w-full h-10 items-center gap-3 ps-[calc(--spacing(2.5)-1px)] pe-2.5 text-start font-medium outline-hidden transition-colors hover:bg-fd-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring data-popup-open:bg-fd-accent [&_svg]:size-4 [&_svg]:shrink-0",
           className,
         )}
       >
         {selected && <TabIcon tab={selected} />}
-        <span className={cn("flex-1 truncate", !selected && "text-fd-muted-foreground")}>
+        <span
+          className={cn(
+            "flex-1 truncate",
+            selected ? "text-fd-foreground" : "text-fd-muted-foreground",
+          )}
+        >
           {selected ? selected.title : t("Layout Tab", { note: "layout tab trigger" })}
         </span>
         <ChevronsUpDownIcon className="size-3.5! text-fd-muted-foreground" />
