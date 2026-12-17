@@ -20,10 +20,14 @@ export function BlogArticleCardMotion({ url }: { url: string }) {
       const previousUrl = previousArticleUrl;
       previousArticleUrl = url;
       const pending = getBlogPendingNavigation();
+      const pendingDetailOwnsMotion = pending?.direction === "to-post";
       const sharedTransitionActive = Boolean(pending?.animate && !pending.slow);
 
       shouldAnimateRef.current =
-        previousUrl !== null && previousUrl !== url && !sharedTransitionActive;
+        previousUrl !== null &&
+        previousUrl !== url &&
+        !sharedTransitionActive &&
+        !pendingDetailOwnsMotion;
       settledUrlRef.current = url;
     }
 

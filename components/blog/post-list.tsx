@@ -13,6 +13,7 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
+import { EncryptedDocumentChrome } from "@/components/encrypted-document-chrome";
 import { ReadingStatsBadge } from "@/components/reading-stats";
 import { SitePage } from "@/components/site-page";
 import {
@@ -705,10 +706,16 @@ function BlogPendingDetail({
             )}
             <div
               aria-hidden="true"
-              className="invisible flex flex-wrap items-center gap-2 sm:ms-auto"
+              className="pointer-events-none invisible flex flex-wrap items-center gap-2 sm:ms-auto"
             >
-              <span className="h-[30px] w-[134px]" />
-              <span className="h-[30px] w-[69px]" />
+              {post.encrypted ? (
+                <EncryptedDocumentChrome locale={locale} />
+              ) : (
+                <>
+                  <span className="h-[30px] w-[134px]" />
+                  <span className="h-[30px] w-[69px]" />
+                </>
+              )}
             </div>
           </div>
         </BlogDetailMeta>
