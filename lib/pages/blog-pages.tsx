@@ -228,7 +228,7 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
     withReadingStats(getPosts(pages, authorRegistry), posts, blog.articleNav.placement),
   );
   const markdownUrl = `/llms.mdx${page.url}.md`;
-  const githubUrl = getGitHubFileUrl(page.absolutePath, "blob");
+  const githubUrl = getGitHubFileUrl(page.absolutePath, "blob", "blog");
   const showGitInfo = site.pageFooter.gitInfo && (!encrypted || site.encryptedPages.gitInfo);
   const showGiscus =
     site.giscus.enabled &&
@@ -334,7 +334,9 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
                       })}
                     />
                   </BlogBody>
-                  {showGitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={lang} />}
+                  {showGitInfo && (
+                    <PageGitInfo absolutePath={page.absolutePath} locale={lang} source="blog" />
+                  )}
                   <BlogPostNav newer={newer} older={older} />
                   {showGiscus && (
                     <GiscusComments

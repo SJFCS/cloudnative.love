@@ -1,5 +1,6 @@
 import { Clock3Icon, GitCommitHorizontalIcon, SquarePenIcon } from "lucide-react";
 import { getGitFileInfo } from "@/lib/git-file-info";
+import type { GitHubContentSource } from "@/lib/github";
 
 const dateFormatters = {
   zh: new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeZone: "UTC" }),
@@ -9,11 +10,13 @@ const dateFormatters = {
 export function PageGitInfo({
   absolutePath,
   locale,
+  source,
 }: {
   absolutePath: string | undefined;
   locale: string;
+  source: GitHubContentSource;
 }) {
-  const info = getGitFileInfo(absolutePath);
+  const info = getGitFileInfo(absolutePath, source);
   if (!info) return null;
 
   const chinese = locale === "zh";

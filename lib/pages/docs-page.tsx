@@ -42,7 +42,7 @@ export async function DocsPageView({ lang, slug }: { lang: string; slug?: string
   const readingStats = encrypted ? null : readReadingStats(_exports.readingStats);
   const { site } = getContentConfig();
   const markdownUrl = `/llms.mdx${page.url}.md`;
-  const githubUrl = getGitHubFileUrl(page.absolutePath, "blob");
+  const githubUrl = getGitHubFileUrl(page.absolutePath, "blob", "docs");
   const hideToc = page.data.hide_table_of_contents === true;
   const showGitInfo = site.pageFooter.gitInfo && (!encrypted || site.encryptedPages.gitInfo);
   const showGiscus =
@@ -100,7 +100,9 @@ export async function DocsPageView({ lang, slug }: { lang: string; slug?: string
               })}
             />
           </DocsBody>
-          {showGitInfo && <PageGitInfo absolutePath={page.absolutePath} locale={lang} />}
+          {showGitInfo && (
+            <PageGitInfo absolutePath={page.absolutePath} locale={lang} source="docs" />
+          )}
         </DocsPage>
       </DynamicTOCProvider>
     </EncryptedDocumentProvider>

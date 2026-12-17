@@ -12,6 +12,24 @@ site:
   github:
     url: https://github.com/SJFCS/cloudnative.love
     branch: main
+  # Repositories used for "Open in GitHub", "Edit on GitHub", and commit links.
+  # Omit repo/branch to inherit site.github. repoPath defaults to content/docs or content/blog;
+  # set repoPath: "" when content is at the repository root.
+  # Full example:
+  # contentSources:
+  #   docs:
+  #     repo: https://github.com/your-org/docs-repo
+  #     branch: main
+  #     repoPath: "" # docs in repo root: ""; in docs/: docs; in content/docs/: content/docs
+  #   blog:
+  #     repo: https://github.com/SJFCS/cloudnative.love
+  #     branch: main
+  #     repoPath: content/blog
+  contentSources:
+    docs:
+      repoPath: content/docs
+    blog:
+      repoPath: content/blog
   # Active official theme. Change it from the dev theme panel and click save.
   theme: ocean
   # Default color mode for visitors without a saved choice: light | dark | system.

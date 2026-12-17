@@ -5,6 +5,7 @@ import { getBlogAuthorRegistry } from "@/lib/authors-config";
 import { getPosts, getTagPosts, getTags } from "@/lib/blog";
 import { getContentConfig } from "@/lib/content-config";
 import { getGitFileInfo } from "@/lib/git-file-info";
+import type { GitHubContentSource } from "@/lib/github";
 import { i18n } from "@/lib/i18n";
 import { getOgImageCacheKey } from "@/lib/og/cache";
 import { blogSource, getDocsPageTree, source } from "@/lib/source";
@@ -61,7 +62,10 @@ export function getSourceContentHash(absolutePath: string | undefined): string {
   return hash;
 }
 
-export function getGitFingerprint(absolutePath: string | undefined): string {
+export function getGitFingerprint(
+  absolutePath: string | undefined,
+  source?: GitHubContentSource,
+): string {
   const sourcePath = toSourceContentPath(absolutePath) ?? absolutePath;
   if (!sourcePath) return "";
 
@@ -69,7 +73,7 @@ export function getGitFingerprint(absolutePath: string | undefined): string {
   const cached = gitHashCache.get(target);
   if (cached !== undefined) return cached;
 
-  const info = getGitFileInfo(sourcePath);
+  const info = getGitFileInfo(sourcePath, source);
   const hash = info ? sha256String(JSON.stringify(info)) : "";
   gitHashCache.set(target, hash);
   return hash;
@@ -82,7 +86,7 @@ export function getDocsPageFingerprint(lang: string, page: SourcePageIdentity): 
       code: getBuildCodeHash(),
       url: page.url,
       source: getSourceContentHash(page.absolutePath),
-      git: getGitFingerprint(page.absolutePath),
+      git: getGitFingerprint(page.absolutePath, "docs"),
       sealed: getSealedRouteHash(page.url),
       tree: getDocsTreeHash(lang),
       routes: getDocsRouteMapHash(),
@@ -97,7 +101,7 @@ export function getBlogPostFingerprint(lang: string, page: SourcePageIdentity): 
       code: getBuildCodeHash(),
       url: page.url,
       source: getSourceContentHash(page.absolutePath),
-      git: getGitFingerprint(page.absolutePath),
+      git: getGitFingerprint(page.absolutePath, "blog"),
       sealed: getSealedRouteHash(page.url),
       corpus: getBlogCorpusHash(lang),
       routes: getBlogSlugRouteMapHash(),

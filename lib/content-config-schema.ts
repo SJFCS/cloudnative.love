@@ -42,6 +42,39 @@ const siteAssetSchema = z
     }
   }, "Expected a root-relative path or absolute URL");
 
+const githubRepositoryUrlSchema = z
+  .string()
+  .trim()
+  .url()
+  .refine((value) => {
+    const url = new URL(value);
+    return url.hostname === "github.com" && url.pathname.split("/").filter(Boolean).length >= 2;
+  }, "Expected a GitHub repository URL");
+
+const contentSourceConfigSchema = z
+  .object({
+    repo: githubRepositoryUrlSchema.optional(),
+    branch: z.string().trim().min(1).optional(),
+    repoPath: z
+      .string()
+      .trim()
+      .transform((value) => value.replace(/^\/+|\/+$/g, ""))
+      .refine((value) => {
+        if (!value) return true;
+        if (value.includes("\\")) return false;
+        return value.split("/").every((segment) => segment && segment !== "." && segment !== "..");
+      }, "Expected a repository-relative path without empty, . or .. segments")
+      .optional(),
+  })
+  .strict();
+
+const contentSourcesConfigSchema = z
+  .object({
+    docs: contentSourceConfigSchema.optional(),
+    blog: contentSourceConfigSchema.optional(),
+  })
+  .strict();
+
 const siteMenuLanguages = new Set<string>(i18n.languages);
 
 const localizedTextSchema = z.union([
@@ -264,17 +297,10 @@ const siteConfigSchema = z
     favicon: siteAssetSchema.default("/icon.svg"),
     titleIcon: z.union([siteAssetSchema, z.literal(false)]).optional(),
     github: z.object({
-      url: z
-        .string()
-        .url()
-        .refine((value) => {
-          const url = new URL(value);
-          return (
-            url.hostname === "github.com" && url.pathname.split("/").filter(Boolean).length >= 2
-          );
-        }, "Expected a GitHub repository URL"),
+      url: githubRepositoryUrlSchema,
       branch: z.string().trim().min(1).default("main"),
     }),
+    contentSources: contentSourcesConfigSchema.optional(),
     theme: z
       .custom<DevThemeId>((value) => typeof value === "string" && isDevThemeId(value), {
         message: "Expected a valid theme id",
