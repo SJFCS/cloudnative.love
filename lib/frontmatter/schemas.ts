@@ -4,13 +4,17 @@ import { authorSchema } from "../authors";
 import { articleNavPlacements } from "../blog-navigation-shared";
 
 /** The subset of folder metadata that can live on an index/readme page. */
-export const folderPageSchema = metaSchema.pick({
-  root: true,
-  defaultOpen: true,
-  collapsible: true,
-  pages: true,
-  pagesIndex: true,
-});
+export const folderPageSchema = metaSchema
+  .pick({
+    root: true,
+    defaultOpen: true,
+    collapsible: true,
+    pages: true,
+    pagesIndex: true,
+  })
+  .extend({
+    metaOnly: z.boolean().optional(),
+  });
 
 export type FolderPageData = z.output<typeof folderPageSchema>;
 

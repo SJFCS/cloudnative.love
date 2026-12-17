@@ -82,7 +82,37 @@ function folderData(file: ContentStoragePageFile | undefined): FolderPageData | 
 
   const parsed = folderPageSchema.safeParse(data);
   if (!parsed.success) return;
-  return Object.keys(parsed.data).length > 0 ? parsed.data : undefined;
+
+  const normalized = { ...parsed.data };
+  if (normalized.metaOnly === false) delete normalized.metaOnly;
+  return Object.keys(normalized).length > 0 ? normalized : undefined;
+}
+
+function implicitMetaData(
+  source: ContentStoragePageFile,
+  folder: FolderPageData | undefined,
+  metaOnly: boolean,
+): ContentStorageMetaFile["data"] {
+  const { metaOnly: _metaOnly, ...folderConfig } = folder ?? {};
+  const data: ContentStorageMetaFile["data"] = { ...folderConfig };
+  if (!metaOnly) return data;
+
+  const sidebarLabel = "sidebar_label" in source.data ? source.data.sidebar_label : undefined;
+  const title =
+    typeof sidebarLabel === "string" && sidebarLabel.trim()
+      ? sidebarLabel
+      : typeof source.data.title === "string" && source.data.title.trim()
+        ? source.data.title
+        : undefined;
+
+  if (title) data.title = title;
+  if (typeof source.data.description === "string" && source.data.description.trim()) {
+    data.description = source.data.description;
+  }
+  if (source.data.icon !== undefined) data.icon = source.data.icon;
+  if (data.pagesIndex?.toLowerCase() === pageName(source.path)) delete data.pagesIndex;
+
+  return data;
 }
 
 function indexName(meta: ContentStorageMetaFile | undefined) {
@@ -184,6 +214,7 @@ export const folderMetaPlugin = {
   name: "folder-meta",
   transformStorage({ storage }) {
     const directories = new Map<string, DirectoryEntry>();
+    const metaOnlyPaths = new Set<string>();
 
     for (const directory of storage.folders.keys()) {
       directories.set(directory, { metaPaths: [] });
@@ -209,16 +240,27 @@ export const folderMetaPlugin = {
         const file = storage.read(path);
         return file?.format === "meta" && !implicitMetas.has(file);
       });
+
+      if (folderData(entry.index)?.metaOnly && entry.index) {
+        metaOnlyPaths.add(entry.index.path);
+      }
+      if (folderData(entry.readme)?.metaOnly && entry.readme) {
+        metaOnlyPaths.add(entry.readme.path);
+      }
+
       if (hasExplicitMeta) continue;
 
       const source = entry.index ?? entry.readme;
       if (!source) continue;
 
       const folder = folderData(source);
+      const metaOnly = folder?.metaOnly === true;
       if (!folder && (entry.index || !entry.readme || !directory)) continue;
 
-      const data = { ...folder };
-      if (!data.pagesIndex && !entry.index && directory) data.pagesIndex = README_INDEX;
+      const data = implicitMetaData(source, folder, metaOnly);
+      if (!metaOnly && !data.pagesIndex && !entry.index && directory) {
+        data.pagesIndex = README_INDEX;
+      }
 
       const path = directory ? `${directory}/meta.json` : "meta.json";
       const file: ContentStorageMetaFile = {
@@ -232,6 +274,8 @@ export const folderMetaPlugin = {
       implicitMetas.add(file);
       if (!folder) flattenableMetas.add(file);
     }
+
+    for (const path of metaOnlyPaths) storage.delete(path);
 
     for (const [directory, entry] of directories) {
       const defaultPath = directory ? `${directory}/meta.json` : "meta.json";
