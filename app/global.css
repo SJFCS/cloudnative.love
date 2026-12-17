@@ -311,10 +311,22 @@ html[data-blog-layout="flat"] [data-blog-layout-header] {
     text-decoration-color 240ms var(--site-blog-pop-ease);
 }
 
-.blog-post-link:hover .blog-post-title,
 .blog-post-link:focus-visible .blog-post-title {
   color: var(--color-fd-primary);
   text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .blog-post-link:hover .blog-post-title {
+    color: var(--color-fd-primary);
+    text-decoration-color: currentColor;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .blog-post-title {
+    text-decoration-line: none;
+  }
 }
 
 .blog-post-description {
@@ -823,6 +835,7 @@ html[data-blog-layout="flat"]
 ::view-transition-image-pair(blog-post-title),
 ::view-transition-image-pair(blog-post-summary) {
   isolation: auto;
+  overflow: clip;
 }
 
 ::view-transition-old(blog-post-title),
@@ -831,37 +844,18 @@ html[data-blog-layout="flat"]
 ::view-transition-new(blog-post-summary) {
   object-fit: contain;
   object-position: top left;
+  animation: none;
   mix-blend-mode: normal;
 }
 
 ::view-transition-old(blog-post-title),
 ::view-transition-old(blog-post-summary) {
-  animation: blog-shared-out var(--site-blog-meta-duration) var(--site-motion-ease-out) both;
+  opacity: 0;
 }
 
 ::view-transition-new(blog-post-title),
 ::view-transition-new(blog-post-summary) {
-  animation: blog-shared-in 240ms 120ms var(--site-motion-ease-out) both;
-}
-
-@keyframes blog-shared-out {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes blog-shared-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
+  opacity: 1;
 }
 
 html:active-view-transition-type(blog-to-post)::view-transition-new(blog-detail-meta) {
