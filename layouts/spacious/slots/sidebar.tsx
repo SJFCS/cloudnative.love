@@ -22,7 +22,7 @@ export type SidebarProps = ComponentProps<"aside">;
 
 /** the hover background comes from the gliding block, so items only transition text color */
 const itemVariants = cva(
-  "relative flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-start wrap-anywhere outline-hidden transition-[color] focus-visible:ring-2 focus-visible:ring-fd-ring [&_svg]:size-4 [&_svg]:shrink-0",
+  "relative flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-start wrap-anywhere outline-hidden transition-[color] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       active: {
@@ -34,7 +34,7 @@ const itemVariants = cva(
   },
 );
 
-const activeLine = <span className="absolute -start-1 inset-y-2 w-px bg-fd-primary" />;
+const activeLine = <span className="absolute -start-1 inset-y-2 z-10 w-px bg-fd-primary" />;
 
 function tabsGroupKey(group: TabsGroup) {
   return group.active?.$id ?? group.active?.$ref?.folder ?? group.options[0]?.url ?? "tabs";
