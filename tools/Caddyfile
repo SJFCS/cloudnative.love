@@ -1,0 +1,10 @@
+# cat ~/.config/caddy/Caddyfile
+# caddy run --config ./Caddyfile
+{
+    local_certs
+}
+
+dev.cloudnative.love:3443 {
+    bind 0.0.0.0
+    reverse_proxy 127.0.0.1:3000
+}

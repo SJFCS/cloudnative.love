@@ -6,6 +6,7 @@
     "build": "pnpm build:site && pnpm sealed:pdf",
     "build:site": "node tools/sealed-pages/cli.js prepare && node tools/build-cache/build-site.mjs",
     "build:noindex": "NEXT_PUBLIC_NOINDEX=true pnpm build",
+    "caddy-https-proxy-3443": "caddy run --config ./tools/Caddyfile",
     "dev": "NEXT_PUBLIC_SITE_URL=http://localhost:3000 pnpm dev:sealed",
     "dev:sealed": "node tools/sealed-pages/cli.js dev",
     "dev:sealed-list": "node tools/sealed-pages/cli.js list --dev",
