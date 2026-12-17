@@ -212,7 +212,7 @@ const pathRules = {
         ".taplo.toml",
         ".vale.ini",
         ".vale/**",
-        "biome.jsonc",
+        ".biome.jsonc",
         "next.config.mjs",
         "postcss.config.mjs",
         "tsconfig.json",
