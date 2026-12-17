@@ -1,21 +1,12 @@
 import type { Metadata } from "next";
 import { getContentConfig } from "@/lib/content-config";
-import { i18n } from "@/lib/i18n";
+import { getLanguageTag, getOpenGraphLocale, i18n } from "@/lib/i18n";
+import { resolveLocalizedText } from "@/lib/localized-text";
 import { siteUrl } from "@/lib/site-url";
 
 export type LanguagePaths = Partial<Record<string, string>>;
 
 export const isIndexingDisabled = process.env.NEXT_PUBLIC_NOINDEX === "true";
-
-const hreflangByLocale: Record<string, string> = {
-  [i18n.defaultLanguage]: "zh-CN",
-  en: "en",
-};
-
-const openGraphLocaleByLocale: Record<string, string> = {
-  [i18n.defaultLanguage]: "zh_CN",
-  en: "en_US",
-};
 
 function normalizePagePath(path: string) {
   const pathname = path.startsWith("/") ? path : `/${path}`;
@@ -36,7 +27,7 @@ export function getAlternateLanguageUrls(paths: LanguagePaths) {
 
   for (const [locale, path] of Object.entries(paths)) {
     if (!path) continue;
-    languages[hreflangByLocale[locale] ?? locale] = absolutePageUrl(path);
+    languages[getLanguageTag(locale)] = absolutePageUrl(path);
   }
 
   const defaultPath = paths[i18n.defaultLanguage] ?? Object.values(paths).find(Boolean);
@@ -75,10 +66,10 @@ export function createPageMetadata({
   const siteTitle = getContentConfig().site.title;
   const canonical = absolutePageUrl(path);
   const imageUrl = image ? absoluteAssetUrl(image) : undefined;
-  const locale = openGraphLocaleByLocale[lang] ?? lang;
+  const locale = getOpenGraphLocale(lang);
   const alternateLocale = Object.keys(languages)
     .filter((language) => language !== lang)
-    .map((language) => openGraphLocaleByLocale[language] ?? language);
+    .map(getOpenGraphLocale);
   const alternateLanguages = getAlternateLanguageUrls(languages);
   const openGraphBase = {
     title,
@@ -127,7 +118,7 @@ export function createPageMetadata({
 }
 
 export function getRootMetadata(lang: string): Metadata {
-  const { favicon, title: siteTitle } = getContentConfig().site;
+  const { description, favicon, title: siteTitle } = getContentConfig().site;
 
   return {
     metadataBase: new URL(siteUrl),
@@ -139,9 +130,6 @@ export function getRootMetadata(lang: string): Metadata {
       default: siteTitle,
       template: `%s · ${siteTitle}`,
     },
-    description:
-      lang === i18n.defaultLanguage
-        ? "记录云原生实践、工具链与学习笔记。"
-        : "Notes on cloud native practices, tooling, and learning.",
+    description: resolveLocalizedText(description, lang),
   };
 }

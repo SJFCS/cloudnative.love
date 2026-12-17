@@ -5,7 +5,15 @@ import { TerminalPlayer } from "@/components/terminal-player";
 
 const pointerResetTimers = new WeakMap<HTMLDivElement, number>();
 
-export function HomeTerminal({ lang, cast }: { lang: string; cast: string }) {
+export function HomeTerminal({
+  lang,
+  cast,
+  siteTitle,
+}: {
+  lang: string;
+  cast: string;
+  siteTitle: string;
+}) {
   return (
     <div
       className="home-terminal-card"
@@ -25,9 +33,7 @@ export function HomeTerminal({ lang, cast }: { lang: string; cast: string }) {
         <div className="home-terminal-player-wrap">
           <TerminalPlayer
             src={cast}
-            aria-label={
-              lang === "zh" ? "cloudnative.love 终端演示" : "cloudnative.love terminal demo"
-            }
+            aria-label={lang === "zh" ? `${siteTitle} 终端演示` : `${siteTitle} terminal demo`}
             autoPlay
             speed={1}
             className="home-terminal-player"

@@ -52,6 +52,7 @@ import { ResumeMark } from "./resume-mark";
 
 interface ResumeExperienceProps {
   artifact: ResumeArtifact;
+  siteTitle: string;
 }
 
 type Phase = "locked" | "unlocking" | "unlocked";
@@ -91,7 +92,7 @@ const COPY = {
   pdfFailed: "PDF 暂时无法载入，请稍后重试。",
 };
 
-export function ResumeExperience({ artifact: initialArtifact }: ResumeExperienceProps) {
+export function ResumeExperience({ artifact: initialArtifact, siteTitle }: ResumeExperienceProps) {
   const [artifact, setArtifact] = useState(initialArtifact);
   const [phase, setPhase] = useState<Phase>("locked");
   const [data, setData] = useState<ResumeDocumentData | null>(null);
@@ -424,7 +425,7 @@ export function ResumeExperience({ artifact: initialArtifact }: ResumeExperience
 
   useEffect(() => {
     if (phase === "locked") {
-      document.title = originalTitleRef.current || "加密简历 · cloudnative.love";
+      document.title = originalTitleRef.current || `加密简历 · ${siteTitle}`;
       return;
     }
     if (phase !== "unlocked" || !displayData) return;
@@ -433,7 +434,7 @@ export function ResumeExperience({ artifact: initialArtifact }: ResumeExperience
     const name = showingResume
       ? displayData.next?.metadata.name || displayData.profile.name
       : displayData.profile.name || displayData.next?.metadata.name;
-    const nextTitle = `${name} · ${showingResume ? "简历" : "证书墙"} · cloudnative.love`;
+    const nextTitle = `${name} · ${showingResume ? "简历" : "证书墙"} · ${siteTitle}`;
     document.title = nextTitle;
 
     if (typeof MutationObserver === "undefined") return;
@@ -446,7 +447,7 @@ export function ResumeExperience({ artifact: initialArtifact }: ResumeExperience
       subtree: true,
     });
     return () => observer.disconnect();
-  }, [activeFace, displayData, phase]);
+  }, [activeFace, displayData, phase, siteTitle]);
 
   useEffect(() => {
     const handleFragment = () => {
@@ -671,7 +672,7 @@ export function ResumeExperience({ artifact: initialArtifact }: ResumeExperience
         <header className="resume-lock-topbar">
           <span className="resume-brand">
             <ResumeMark className="resume-brand-mark" />
-            <span>cloudnative.love</span>
+            <span>{siteTitle}</span>
           </span>
           <span className="resume-mono-tag">RESUME / SEALED</span>
         </header>
@@ -790,7 +791,7 @@ export function ResumeExperience({ artifact: initialArtifact }: ResumeExperience
       <header ref={toolbarRef} className="resume-toolbar resume-no-print">
         <div className="resume-toolbar-brand">
           <ResumeMark className="resume-brand-mark" />
-          <span className="resume-toolbar-site">cloudnative.love</span>
+          <span className="resume-toolbar-site">{siteTitle}</span>
           <span className="resume-toolbar-divider" aria-hidden="true">
             /
           </span>

@@ -1,6 +1,8 @@
 import { getBlogAuthorRegistry } from "./authors-config";
 import { getPosts } from "./blog";
+import { getContentConfig } from "./content-config";
 import { i18n } from "./i18n";
+import { resolveLocalizedText } from "./localized-text";
 import { blogLlms, blogSource, docsLlms } from "./source";
 
 function markdownLink(title: string, url: string) {
@@ -9,7 +11,8 @@ function markdownLink(title: string, url: string) {
 
 function renderBlogIndex(lang: string) {
   const posts = getPosts(blogSource.getPages(lang), getBlogAuthorRegistry());
-  const lines = ["# Blog", ""];
+  const blogTitle = resolveLocalizedText(getContentConfig().blog.seo.title, lang);
+  const lines = [`# ${blogTitle}`, ""];
 
   for (const post of posts) {
     const url = `/llms.mdx${post.url}.md`;

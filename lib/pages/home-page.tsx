@@ -20,21 +20,16 @@ function getHomePath(lang: string) {
 }
 
 type HomeHeroConfig = NonNullable<NonNullable<ContentConfig["home"]>["hero"]>;
+type SiteConfig = ContentConfig["site"];
 
-function getHomeCopy(lang: string, hero?: HomeHeroConfig) {
+function getHomeCopy(lang: string, hero: HomeHeroConfig | undefined, site: SiteConfig) {
   const isZh = lang === "zh";
-  const meta = getHomeMetaCopy(lang);
 
   const copy = isZh
     ? {
-        description: "记录云原生相关的学习笔记和实践，包括文档整理、排错过程和工具链使用心得。",
-        eyebrow: "Cloud Native · Notes & Practice",
-        titleLead: "Build in the cloud.",
-        titleAccent: "Ship with love.",
         primaryLink: "阅读文档",
         secondaryLink: "浏览博客",
         githubLink: "GitHub",
-        heroMeta: ["Open source", "Practical notes", "Built in public"],
         notesEyebrow: "Latest notes",
         notesTitle: "最近更新",
         notesAll: "查看全部文章",
@@ -43,15 +38,9 @@ function getHomeCopy(lang: string, hero?: HomeHeroConfig) {
         footerStatus: "Writing in public",
       }
     : {
-        description:
-          "Cloud native notes that are practical, reproducible, and written to be understood. Explore the docs, field notes, and open-source workbench.",
-        eyebrow: "Cloud Native · Notes & Practice",
-        titleLead: "Build in the cloud.",
-        titleAccent: "Ship with love.",
         primaryLink: "Read the docs",
         secondaryLink: "Browse the blog",
         githubLink: "GitHub",
-        heroMeta: ["Open source", "Practical notes", "Built in public"],
         notesEyebrow: "Latest notes",
         notesTitle: "Latest updates",
         notesAll: "View all posts",
@@ -60,9 +49,7 @@ function getHomeCopy(lang: string, hero?: HomeHeroConfig) {
         footerStatus: "Writing in public",
       };
 
-  const title = hero?.title
-    ? resolveLocalizedText(hero.title, lang)
-    : `${copy.titleLead}\n${copy.titleAccent}`;
+  const title = hero?.title ? resolveLocalizedText(hero.title, lang) : site.title;
   const titleLines = title
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -70,20 +57,16 @@ function getHomeCopy(lang: string, hero?: HomeHeroConfig) {
 
   return {
     ...copy,
-    metaTitle: meta.title,
-    metaDescription: meta.description,
-    eyebrow: hero?.eyebrow ? resolveLocalizedText(hero.eyebrow, lang) : copy.eyebrow,
+    eyebrow: hero?.eyebrow ? resolveLocalizedText(hero.eyebrow, lang) : "",
     titleLines,
     description: hero?.description
       ? resolveLocalizedText(hero.description, lang)
-      : copy.description,
+      : resolveLocalizedText(site.description, lang),
     heroMeta: hero?.tags
       ? hero.tags.map((tag) => resolveLocalizedText(tag, lang)).filter(Boolean)
-      : copy.heroMeta,
-    heroFooterLeft: hero?.footer?.left ? resolveLocalizedText(hero.footer.left, lang) : "CN / LOVE",
-    heroFooterRight: hero?.footer?.right
-      ? resolveLocalizedText(hero.footer.right, lang)
-      : "Ideas → Systems → Notes",
+      : [],
+    heroFooterLeft: hero?.footer?.left ? resolveLocalizedText(hero.footer.left, lang) : "",
+    heroFooterRight: hero?.footer?.right ? resolveLocalizedText(hero.footer.right, lang) : "",
   };
 }
 
@@ -95,15 +78,14 @@ function formatHomeDate(date: Date) {
 }
 
 export function getHomeMetadata(lang: string) {
-  const { home } = getContentConfig();
-  const copy = getHomeCopy(lang, home?.hero);
+  const meta = getHomeMetaCopy(lang);
   const languages = Object.fromEntries(i18n.languages.map((item) => [item, getHomePath(item)]));
 
   return createPageMetadata({
     lang,
     path: getHomePath(lang),
-    title: copy.metaTitle,
-    description: copy.metaDescription,
+    title: meta.title,
+    description: meta.description,
     image: getHomeImageUrl(lang).url,
     languages,
   });
@@ -126,7 +108,7 @@ export function HomePageView({ lang }: { lang: string }) {
   const docsHref = lang === i18n.defaultLanguage ? "/docs" : `/${lang}/docs`;
   const blogHref = lang === i18n.defaultLanguage ? "/blog" : `/${lang}/blog`;
   const { site, home } = getContentConfig();
-  const copy = getHomeCopy(lang, home?.hero);
+  const copy = getHomeCopy(lang, home?.hero, site);
   const posts = getPosts(blogSource.getPages(lang), getBlogAuthorRegistry()).sort(
     compareChronological,
   );
@@ -181,10 +163,12 @@ export function HomePageView({ lang }: { lang: string }) {
 
           <div className="home-hero__content">
             <div className="home-hero__copy">
-              <p className="home-eyebrow">
-                <span className="home-eyebrow__line" aria-hidden="true" />
-                {copy.eyebrow}
-              </p>
+              {copy.eyebrow && (
+                <p className="home-eyebrow">
+                  <span className="home-eyebrow__line" aria-hidden="true" />
+                  {copy.eyebrow}
+                </p>
+              )}
               <h1 id="home-title" className="home-title">
                 {copy.titleLines.map((line, index) => (
                   <span
@@ -230,23 +214,27 @@ export function HomePageView({ lang }: { lang: string }) {
                 })}
               </div>
 
-              <ul className="home-hero__meta" aria-label="Site highlights">
-                {copy.heroMeta.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+              {copy.heroMeta.length > 0 && (
+                <ul className="home-hero__meta" aria-label="Site highlights">
+                  {copy.heroMeta.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             <div className="home-terminal-stage">
-              <HomeTerminal lang={lang} cast={terminalCast} />
+              <HomeTerminal lang={lang} cast={terminalCast} siteTitle={site.title} />
             </div>
           </div>
 
-          <div className="home-hero__footer" aria-hidden="true">
-            <span>{copy.heroFooterLeft}</span>
-            <span className="home-hero__line" />
-            <span>{copy.heroFooterRight}</span>
-          </div>
+          {(copy.heroFooterLeft || copy.heroFooterRight) && (
+            <div className="home-hero__footer" aria-hidden="true">
+              <span>{copy.heroFooterLeft}</span>
+              <span className="home-hero__line" />
+              <span>{copy.heroFooterRight}</span>
+            </div>
+          )}
         </section>
 
         <section className="home-notes" aria-labelledby="home-notes-title">

@@ -47,7 +47,7 @@ import { SitePage } from "@/components/site-page";
 import { TOCProvider } from "@/components/toc";
 import { getBlogAuthorRegistry } from "@/lib/authors-config";
 import { type BlogPost, findPost, getBlogUrl, getPosts, getTagPosts, getTags } from "@/lib/blog";
-import { getBlogListCopy } from "@/lib/blog-copy";
+import { getBlogListCopy, getBlogTagsCopy } from "@/lib/blog-copy";
 import { withBlogFeedLinks } from "@/lib/blog-feed";
 import { type BlogNavPost, getBlogNavPostsCached, getRelatedPosts } from "@/lib/blog-navigation";
 import { type ArticleNavPlacement, resolveArticleNavPlacement } from "@/lib/blog-navigation-shared";
@@ -363,17 +363,16 @@ export async function BlogPostPage({ lang, slug }: { lang: string; slug: string 
 }
 
 export function getBlogTagsMetadata(lang: string): Metadata {
-  const copy =
-    lang === "zh"
-      ? { title: "博客标签", description: "按标签浏览博客文章。" }
-      : { title: "Blog Tags", description: "Browse blog posts by tag." };
+  const copy = getBlogTagsCopy(lang);
+  const blogTitle = resolveLocalizedText(getContentConfig().blog.seo.title, lang);
 
   return withBlogFeedLinks(
     createPageMetadata({
       lang,
       path: getBlogUrl(["tags"], lang),
       title: copy.title,
-      description: copy.description,
+      description:
+        lang === "zh" ? `按标签浏览${blogTitle}文章。` : `Browse ${blogTitle} posts by tag.`,
       languages: getBlogRouteLanguagePaths(["tags"]),
     }),
     lang,
@@ -382,10 +381,7 @@ export function getBlogTagsMetadata(lang: string): Metadata {
 
 export function BlogTagsPage({ lang }: { lang: string }) {
   const tags = getTags(getPosts(blogSource.getPages(lang), getBlogAuthorRegistry()));
-  const copy =
-    lang === "zh"
-      ? { title: "全部标签", empty: "还没有标签。" }
-      : { title: "All Tags", empty: "No tags yet." };
+  const copy = getBlogTagsCopy(lang);
 
   return (
     <SitePage panel="blog">
@@ -406,16 +402,17 @@ export function BlogTagsPage({ lang }: { lang: string }) {
 export function getBlogTagMetadata(lang: string, tag: string): Metadata {
   const result = getTagPosts(getPosts(blogSource.getPages(lang), getBlogAuthorRegistry()), tag);
   if (!result) notFound();
+  const blogTitle = resolveLocalizedText(getContentConfig().blog.seo.title, lang);
 
   return withBlogFeedLinks(
     createPageMetadata({
       lang,
       path: result.tag.url,
-      title: `${result.tag.name} · ${lang === "zh" ? "博客" : "Blog"}`,
+      title: `${result.tag.name} · ${blogTitle}`,
       description:
         lang === "zh"
-          ? `标签「${result.tag.name}」下的博客文章。`
-          : `Blog posts tagged "${result.tag.name}".`,
+          ? `标签「${result.tag.name}」下的${blogTitle}文章。`
+          : `${blogTitle} posts tagged "${result.tag.name}".`,
       languages: getBlogTagLanguagePaths(tag),
     }),
     lang,

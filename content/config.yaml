@@ -2,6 +2,10 @@
 site:
   # Display name used in the header, browser title, and feed metadata.
   title: cloudnative.love
+  # Default site description used for root metadata and config fallbacks.
+  description:
+    zh: 记录云原生实践、工具链与学习笔记。
+    en: Notes on cloud native practices, tooling, and learning.
   # Public deployment URL used for canonical URLs, sitemap, and Open Graph.
   # NEXT_PUBLIC_SITE_URL overrides this value at build time.
   url: https://cloudnative.love
@@ -125,6 +129,15 @@ site:
 
 # Homepage hero. Every text field accepts either one string or { zh, en }.
 home:
+  # SEO metadata for the homepage. Accepts one string or { zh, en }.
+  # Falls back to the hero title/description and site.title/site.description when omitted.
+  seo:
+    title:
+      zh: 云原生实践：文档、博客、排错笔记与工具链
+      en: Cloud native, with love
+    description:
+      zh: 本站记录云原生相关笔记与实践，涵盖文档整理、博客文章、排错记录及工具链使用心得，将日常工作中遇到的问题与解决过程系统整理下来，便于回顾复盘与经验分享，持续积累沉淀。
+      en: Cloud native notes that are practical, reproducible, and written to be understood. Explore the docs, field notes, and open-source workbench.
   hero:
     eyebrow:
       zh: Cloud Native · Notes & Practice

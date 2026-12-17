@@ -233,10 +233,18 @@ const homeNotesConfigSchema = z
   })
   .strict();
 
+const homeSeoConfigSchema = z
+  .object({
+    title: localizedTextSchema.optional(),
+    description: localizedTextSchema.optional(),
+  })
+  .strict();
+
 const homeConfigSchema = z
   .object({
     hero: homeHeroConfigSchema.optional(),
     notes: homeNotesConfigSchema.optional(),
+    seo: homeSeoConfigSchema.optional(),
   })
   .strict();
 
@@ -258,7 +266,7 @@ const giscusConfigSchema = z
   .object({
     enabled: z.boolean().default(false),
     pages: z.enum(["blog", "docs", "all"]).default("blog"),
-    repo: z.string().trim().min(1).default("SJFCS/cloudnative.love"),
+    repo: z.string().trim(),
     repoId: z.string().trim().default(""),
     category: z.string().trim().min(1).default("General"),
     categoryId: z.string().trim().default(""),
@@ -274,6 +282,13 @@ const giscusConfigSchema = z
   .superRefine((config, context) => {
     if (!config.enabled) return;
 
+    if (!config.repo) {
+      context.addIssue({
+        code: "custom",
+        path: ["repo"],
+        message: "repo is required when Giscus is enabled",
+      });
+    }
     if (!config.repoId) {
       context.addIssue({
         code: "custom",
@@ -293,7 +308,8 @@ const giscusConfigSchema = z
 const siteConfigSchema = z
   .object({
     title: z.string().trim().min(1),
-    url: z.string().trim().url().default("https://cloudnative.love"),
+    description: localizedTextSchema,
+    url: z.string().trim().url(),
     favicon: siteAssetSchema.default("/icon.svg"),
     titleIcon: z.union([siteAssetSchema, z.literal(false)]).optional(),
     github: z.object({
@@ -329,7 +345,7 @@ const siteConfigSchema = z
     giscus: giscusConfigSchema.default({
       enabled: false,
       pages: "blog",
-      repo: "SJFCS/cloudnative.love",
+      repo: "",
       repoId: "",
       category: "General",
       categoryId: "",
@@ -377,30 +393,26 @@ const blogArticleNavConfigSchema = z.object({
   relatedLimit: z.number().int().min(0).max(6).default(defaultRelatedLimit),
 });
 
-const blogSeoConfigSchema = z.object({
-  title: localizedTextSchema.default({
+const defaultBlogSeoConfig = {
+  title: {
     zh: "博客",
     en: "Blog",
-  }),
-  description: localizedTextSchema.default({
+  },
+  description: {
     zh: "记录云原生实践、工具链与学习笔记。",
     en: "Notes on cloud native practices, tooling, and learning.",
-  }),
+  },
+};
+
+const blogSeoConfigSchema = z.object({
+  title: localizedTextSchema.default(defaultBlogSeoConfig.title),
+  description: localizedTextSchema.default(defaultBlogSeoConfig.description),
 });
 
 const blogConfigSchema = z.object({
   defaultLayout: z.enum(blogLayouts).default(defaultBlogLayout),
   showImages: z.boolean().default(true),
-  seo: blogSeoConfigSchema.default({
-    title: {
-      zh: "博客",
-      en: "Blog",
-    },
-    description: {
-      zh: "记录云原生实践、工具链与学习笔记。",
-      en: "Notes on cloud native practices, tooling, and learning.",
-    },
-  }),
+  seo: blogSeoConfigSchema.default(defaultBlogSeoConfig),
   articleNav: blogArticleNavConfigSchema.default({
     placement: defaultArticleNavPlacement,
     defaultTab: defaultArticleNavTab,
@@ -454,16 +466,7 @@ export const contentConfigSchema = z.object({
   blog: blogConfigSchema.default({
     defaultLayout: defaultBlogLayout,
     showImages: true,
-    seo: {
-      title: {
-        zh: "博客",
-        en: "Blog",
-      },
-      description: {
-        zh: "记录云原生实践、工具链与学习笔记。",
-        en: "Notes on cloud native practices, tooling, and learning.",
-      },
-    },
+    seo: defaultBlogSeoConfig,
     articleNav: {
       placement: defaultArticleNavPlacement,
       defaultTab: defaultArticleNavTab,

@@ -8,7 +8,8 @@ STATUS_MISSING=1
 STATUS_UNKNOWN=2
 SEMVER_RE='^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$'
 BUILD_OUT_DIR='out'
-PAGES_PROJECT_NAME='cloudnative-love'
+# 可由同名环境变量覆盖，避免仓库改名后仍需修改发布配置。
+PAGES_PROJECT_NAME="${PAGES_PROJECT_NAME:-cloudnative-love}"
 PAGES_DEV_BRANCH='dev'
 
 # version_is_valid <version>

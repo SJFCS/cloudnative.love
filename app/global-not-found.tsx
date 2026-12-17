@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { i18n } from "@/lib/i18n";
+import { getContentConfig } from "@/lib/content-config";
+import { getLanguageTag, i18n } from "@/lib/i18n";
 import "./global.css";
 
 const notFoundTranslationKeys = ["title", "description", "home"] as const;
@@ -61,7 +62,7 @@ const notFoundLocaleScript = `try {
 } catch {}`;
 
 export const metadata: Metadata = {
-  title: "404 · cloudnative.love",
+  title: `404 · ${getContentConfig().site.title}`,
 };
 
 export default function GlobalNotFound() {
@@ -79,7 +80,7 @@ export default function GlobalNotFound() {
           <div
             key={lang}
             data-not-found-copy={lang}
-            lang={lang === "zh" ? "zh-CN" : lang}
+            lang={getLanguageTag(lang)}
             className="flex-col items-center gap-4"
           >
             <h1 className="text-2xl font-bold">{copy.title}</h1>

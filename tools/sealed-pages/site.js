@@ -587,8 +587,12 @@ async function resolveSiteUrl(projectRoot, explicit, fallback) {
     explicit?.trim() ||
     process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
     fallback ||
-    (await readConfiguredSiteUrl(projectRoot)) ||
-    "http://localhost:3000";
+    (await readConfiguredSiteUrl(projectRoot));
+  if (!configured) {
+    throw new Error(
+      "Missing site URL: pass --url, set NEXT_PUBLIC_SITE_URL, or configure site.url in content/config.yaml.",
+    );
+  }
   let url;
   try {
     url = new URL(configured);

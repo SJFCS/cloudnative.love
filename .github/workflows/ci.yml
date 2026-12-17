@@ -19,7 +19,6 @@ jobs:
   check:
     runs-on: ubuntu-latest
     env:
-      NEXT_PUBLIC_SITE_URL: https://cloudnative.love
       NEXT_TELEMETRY_DISABLED: "1"
 
     steps:

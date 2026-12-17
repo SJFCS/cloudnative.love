@@ -12,9 +12,11 @@ const contentConfig = parse(await readFile(join(process.cwd(), "content/config.y
 const encryptionEnabled = contentConfig.site?.encryption?.enabled !== false;
 const resumeEnabled = contentConfig.site?.resume?.enabled !== false;
 const resumeFeatureEnabled = encryptionEnabled && resumeEnabled;
-const siteUrl = new URL(
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() || contentConfig.site?.url || "https://cloudnative.love",
-);
+const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || contentConfig.site?.url;
+if (!configuredSiteUrl) {
+  throw new Error("Missing site URL: set NEXT_PUBLIC_SITE_URL or site.url in content/config.yaml.");
+}
+const siteUrl = new URL(configuredSiteUrl);
 const expectsNoIndex = process.env.NEXT_PUBLIC_NOINDEX === "true";
 const failures = [];
 

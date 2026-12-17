@@ -2,6 +2,8 @@ import { getBlogAuthorRegistry } from "./authors-config";
 import { type BlogPost, compareChronological, getBlogUrl, getPosts } from "./blog";
 import { type BlogFeedFormat, getBlogFeedUrl } from "./blog-feed";
 import { getContentConfig } from "./content-config";
+import { getLanguageTag } from "./i18n";
+import { resolveLocalizedText } from "./localized-text";
 import { absoluteAssetUrl, absolutePageUrl } from "./seo";
 import { blogSource } from "./source";
 
@@ -15,17 +17,13 @@ function escapeXml(value: string) {
 }
 
 function getFeedCopy(lang: string) {
-  return lang === "zh"
-    ? {
-        title: "博客",
-        description: "记录云原生实践、工具链与学习笔记。",
-        language: "zh-CN",
-      }
-    : {
-        title: "Blog",
-        description: "Notes on cloud native practices, tooling, and learning.",
-        language: "en",
-      };
+  const { blog } = getContentConfig();
+
+  return {
+    title: resolveLocalizedText(blog.seo.title, lang),
+    description: resolveLocalizedText(blog.seo.description, lang),
+    language: getLanguageTag(lang),
+  };
 }
 
 function getFeedPosts(lang: string) {

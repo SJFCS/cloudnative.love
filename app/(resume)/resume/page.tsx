@@ -5,10 +5,10 @@ import { getContentConfig } from "@/lib/content-config";
 import type { ResumeArtifact } from "@/lib/resume-artifact";
 
 export default function ResumePage() {
-  const { encryption, resume } = getContentConfig().site;
+  const { encryption, resume, title: siteTitle } = getContentConfig().site;
   if (!encryption.enabled || !resume.enabled) return null;
 
-  return <ResumeExperience artifact={readResumeArtifact()} />;
+  return <ResumeExperience artifact={readResumeArtifact()} siteTitle={siteTitle} />;
 }
 
 function readResumeArtifact(): ResumeArtifact {
