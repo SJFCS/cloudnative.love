@@ -35,32 +35,6 @@ function getHomeCopy(lang: string, hero?: HomeHeroConfig) {
         secondaryLink: "浏览博客",
         githubLink: "GitHub",
         heroMeta: ["Open source", "Practical notes", "Built in public"],
-        exploreEyebrow: "About this site",
-        exploreTitle: "把做过的事整理清楚，方便下次再用。",
-        exploreDescription:
-          "这里没有覆盖所有主题的野心。只是把已经跑通过的做法、遇到的问题和做过的取舍记录下来，顺便留给以后需要的人。",
-        introKicker: "What this is",
-        introTitle: "一个持续整理中的工作台。",
-        introBody:
-          "内容来自实际项目：安装、排错、部署、维护，以及那些官方文档里往往不会写的细节。能复现的步骤会尽量写完整，不确定的地方也会直接说明。",
-        introSignature: "Notes from real work",
-        principles: [
-          {
-            index: "01",
-            title: "记录",
-            description: "先写清楚问题是什么，再写最后怎么解决。",
-          },
-          {
-            index: "02",
-            title: "验证",
-            description: "在真实环境里跑过，再把步骤整理出来。",
-          },
-          {
-            index: "03",
-            title: "保留上下文",
-            description: "把判断和取舍留下，不只贴一段能用的命令。",
-          },
-        ],
         notesEyebrow: "Latest notes",
         notesTitle: "最近更新",
         notesAll: "查看全部文章",
@@ -78,32 +52,6 @@ function getHomeCopy(lang: string, hero?: HomeHeroConfig) {
         secondaryLink: "Browse the blog",
         githubLink: "GitHub",
         heroMeta: ["Open source", "Practical notes", "Built in public"],
-        exploreEyebrow: "About this site",
-        exploreTitle: "Notes from work, kept in one place.",
-        exploreDescription:
-          "No ambition to cover everything. Just the setups that worked, the problems that came up, and the trade-offs I made — written down for the next time I need them.",
-        introKicker: "What this is",
-        introTitle: "A workbench that keeps getting tidier.",
-        introBody:
-          "Most of this comes from real projects: setup, debugging, deployment, maintenance, and the small details that rarely make it into official docs. Reproducible steps are written out; uncertain parts are called out.",
-        introSignature: "Notes from real work",
-        principles: [
-          {
-            index: "01",
-            title: "Record",
-            description: "Write down what the problem actually was before the fix.",
-          },
-          {
-            index: "02",
-            title: "Verify",
-            description: "Run it in a real environment before turning it into a guide.",
-          },
-          {
-            index: "03",
-            title: "Keep context",
-            description: "Leave the judgement calls and trade-offs, not just the command.",
-          },
-        ],
         notesEyebrow: "Latest notes",
         notesTitle: "Latest updates",
         notesAll: "View all posts",
@@ -298,40 +246,6 @@ export function HomePageView({ lang }: { lang: string }) {
             <span>{copy.heroFooterLeft}</span>
             <span className="home-hero__line" />
             <span>{copy.heroFooterRight}</span>
-          </div>
-        </section>
-
-        <section className="home-explore" aria-labelledby="home-explore-title">
-          <header className="home-section-head">
-            <div>
-              <p className="home-kicker">{copy.exploreEyebrow}</p>
-              <h2 id="home-explore-title">{copy.exploreTitle}</h2>
-            </div>
-            <p>{copy.exploreDescription}</p>
-          </header>
-
-          <div className="home-intro">
-            <span className="home-intro__glow" aria-hidden="true" />
-            <div className="home-intro__main">
-              <p className="home-intro__kicker">{copy.introKicker}</p>
-              <h3>{copy.introTitle}</h3>
-              <p className="home-intro__body">{copy.introBody}</p>
-              <p className="home-intro__signature">
-                <span className="home-intro__signature-line" aria-hidden="true" />
-                {copy.introSignature}
-              </p>
-            </div>
-            <ol className="home-intro__principles">
-              {copy.principles.map((principle) => (
-                <li key={principle.index}>
-                  <span className="home-intro__number">{principle.index}</span>
-                  <div>
-                    <h4>{principle.title}</h4>
-                    <p>{principle.description}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
           </div>
         </section>
 
