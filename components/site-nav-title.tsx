@@ -35,7 +35,10 @@ export function SiteNavTitle({ ...props }: ComponentProps<"a">) {
     listUrl: blogUrl,
   });
 
-  const href = section === "docs" ? docsUrl : isBlog ? blogUrl : homeUrl;
+  const sectionHref = section === "docs" ? docsUrl : isBlog ? blogUrl : homeUrl;
+  const atSectionRoot =
+    section !== "home" && normalizeSitePathname(pathname) === normalizeSitePathname(sectionHref);
+  const href = atSectionRoot ? homeUrl : sectionHref;
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
