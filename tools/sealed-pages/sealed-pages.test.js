@@ -2443,8 +2443,9 @@ test("PDF statistics count fonts, Type 3 glyph data, images, and embedded font d
   assert.ok(stats.images.bytes > 10);
   assert.equal(stats.fonts.embedded.count, 2);
   assert.ok(stats.fonts.embedded.bytes > 900);
-  assert.match(formatPdfStatistics([stats]), /Type 3: 1/);
-  assert.equal(formatPdfStatistics([stats], { color: false }).includes("\x1b["), false);
+  const plainOutput = formatPdfStatistics([stats], { color: false });
+  assert.match(plainOutput, /Type 3: 1/);
+  assert.equal(plainOutput.includes("\x1b["), false);
   assert.equal(formatPdfStatistics([stats], { color: true }).includes("\x1b["), true);
 });
 
