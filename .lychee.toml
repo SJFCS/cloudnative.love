@@ -7,12 +7,14 @@ max_cache_age     = "1d"          # 缓存有效期，超过该时间将重新�
 include_fragments = "anchor-only" # 检查链接片段
 include_mail      = false         # 不检查邮箱
 include_verbatim  = false         # 不检查代码块中的链接
+root_dir          = "."           # 允许解析根相对链接，便于后续 exclude 过滤
 
 # 不检查这些域名
 exclude = [
   "localhost",
   "127\\.0\\.0\\.1",
   "#key=",
+  "/resume/?(?:[?#].*)?$",
 ]
 # 忽略 CHANGELOG
 exclude_path = [

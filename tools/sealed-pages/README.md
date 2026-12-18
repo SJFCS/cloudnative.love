@@ -480,8 +480,11 @@ Open `http://localhost:3000/resume/edit/` during development for the local YAML 
 - `Ctrl/Command + Z` undoes and `Shift+Ctrl/Command + Z` or `Ctrl + Y` redoes editor changes;
   toolbar undo/redo buttons mirror the same history.
 - The outer `pnpm dev` watcher re-encrypts the files and the editor waits for the new `buildId`.
-- The editor reads source YAML and environment variable values only for local preview. The
-  keyring is still read only by the preparer and is never passed to the Next.js process.
+- The editor reads source YAML and environment variable values only for local preview. In
+  development, the debug panel's quick links also read the local `resume` key through a
+  development-only endpoint so `/resume/#key=<base64url>` can be opened directly; neither the
+  endpoint nor the development theme panel is included in production builds, and the keyring is
+  never passed to the production Next.js process.
 
 Create or rotate the key and print a share link:
 
@@ -608,9 +611,10 @@ reader. Do not add third-party scripts to reader pages.
 - `--replace` rotates a key. Rebuild immediately afterward; links using the old key stop working.
 - Keys cannot be recovered from the keyring file if it is lost, and they cannot be revoked from a
   recipient who already copied a decrypted page.
-- For content pages, the key is read only by the preparer. The dev runner strips
+- For production content pages, the key is read only by the preparer. The dev runner strips
   `SEALED_PAGES_KEYRING` before starting Next.js. Do not expose the keyring to browser bundles or
-  public build artifacts.
+  public build artifacts; in local development, the dev-only quick-link endpoint reads the
+  default local keyring on demand to show the resume share URL.
 
 ## Verification
 

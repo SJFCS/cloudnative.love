@@ -90,8 +90,8 @@ Clear the build cache and restart the development server.
 
 ::::
 
-Panel bodies can contain rich content; use four colons on the outer container to nest other
-directives:
+Panel bodies can contain rich content; when nesting other directives, the outer container uses
+more colons than the directives inside it. The example below uses five, four, and three colons:
 
 :::::tab[Style]{group=accordion-rich default}
 
