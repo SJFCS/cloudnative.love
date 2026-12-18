@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { setSiteViewTransitionsSuspended } from "@/components/site-view-transition";
 import { SITE_MOBILE_MEDIA_QUERY } from "@/lib/site-breakpoints";
@@ -14,6 +14,7 @@ import {
   type SiteSection,
 } from "@/lib/site-section";
 import {
+  clearPendingSectionRestore,
   getCurrentSectionLocation,
   readSectionLocation,
   type SiteSectionLocation,
@@ -112,7 +113,10 @@ export function useSiteNavigate() {
 
 export function SiteNavigationGuard() {
   const pathname = usePathname();
+  const router = useRouter();
   const navigate = useSiteNavigate();
+  const currentPathnameRef = useRef(pathname);
+  currentPathnameRef.current = pathname;
 
   useEffect(() => {
     setSiteViewTransitionsSuspended(false);
@@ -134,6 +138,44 @@ export function SiteNavigationGuard() {
 
     writeSectionLocation(getSiteLocale(pathname), section, getCurrentSectionLocation());
   }, [pathname]);
+
+  useEffect(() => {
+    function handlePopState(event: PopStateEvent) {
+      if (event.state?.__NA !== true) return;
+
+      const sourcePath = currentPathnameRef.current;
+      const targetPath = window.location.pathname;
+      const from = getSiteSection(sourcePath);
+      const to = getSiteSection(targetPath);
+      if (from === to) return;
+      if (window.matchMedia(SITE_MOBILE_MEDIA_QUERY).matches) return;
+
+      event.stopImmediatePropagation();
+
+      const destination = `${targetPath}${window.location.search}${window.location.hash}`;
+      const transition = getSiteSectionTransition(to);
+      clearPendingSectionRestore();
+      clearSiteSectionChange();
+      flushSync(() => {
+        setSiteViewTransitionsSuspended(false);
+        announceSectionChange(from, to, normalizeSitePathname(targetPath));
+      });
+
+      try {
+        router.replace(destination, {
+          scroll: false,
+          transitionTypes: [transition],
+        });
+      } catch {
+        clearSiteSectionChange();
+        setSiteViewTransitionsSuspended(false);
+        router.replace(destination, { scroll: false });
+      }
+    }
+
+    window.addEventListener("popstate", handlePopState, true);
+    return () => window.removeEventListener("popstate", handlePopState, true);
+  }, [router]);
 
   useEffect(() => {
     function onClick(event: MouseEvent) {
