@@ -2,6 +2,7 @@
 title: "把加密博客部署到 Cloudflare Pages：GitHub Actions 完整教程"
 description: 从持久化 keyring、GitHub Secrets、Chrome 构建到 Cloudflare Pages Direct Upload，逐步配置本站的加密博客和加密简历 PDF 部署流程，并说明纯静态站点何时可以直接交给 Cloudflare Pages。
 date: 2026-12-16
+pin: 1
 tags:
   - Deployment
   - Cloudflare Pages
@@ -351,6 +352,6 @@ base64 < .sealed/keys.json | tr -d '\n' | pbcopy
 
 ## 继续阅读
 
-- [静态加密页面完整指南](../docs/guide/encrypted/encrypted-pages.mdx)
+- [静态加密页面完整指南](../docs/guide/encrypted-pages.mdx)
 - [静态博客加密原理：AES-256-GCM 与浏览器端解密](./static-encryption-principles.mdx)
 - [打开一篇加密博客示例](./encrypted-blog-demo.mdx)

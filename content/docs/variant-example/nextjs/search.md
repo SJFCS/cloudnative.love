@@ -1,5 +1,5 @@
 ---
-title: Search
+title: 搜索
 description: Next.js Framework 的搜索行为
 ---
 
@@ -9,7 +9,7 @@ description: Next.js Framework 的搜索行为
 
 `Framework / Next.js / Search`
 
-## 标签过滤
+## 分类过滤
 
 可以根据文档和分类筛选搜索结果，快速区分 `Framework`、`Headless`、`Next.js` 和
 `React Router`。

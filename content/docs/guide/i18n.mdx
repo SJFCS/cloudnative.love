@@ -1,0 +1,86 @@
+---
+title: 多语言配置
+description: 使用 dot 后缀维护中英文文档与导航
+---
+
+import { File, Files, Folder } from "fumadocs-ui/components/files";
+
+本站默认语言为中文（`zh`），英文（`en`）译文使用 `.en` 后缀，并与中文文件放在同一目录。文档统一放在 `content/docs` 下，博客单独放在 `content/blog`。
+
+## dot 模式
+
+`lib/i18n.ts` 使用 `parser: "dot"`：
+
+```ts title="lib/i18n.ts"
+export const i18n = defineI18n({
+  defaultLanguage: "zh",
+  languages: ["zh", "en"],
+  hideLocale: "default-locale",
+  parser: "dot",
+});
+```
+
+英文译文与中文文件放在同一目录，并在扩展名前加 `.en`：
+
+<Files>
+  <Folder name="content/docs" defaultOpen>
+    <File name="readme.mdx" />
+    <File name="readme.en.mdx" />
+    <Folder name="guide" defaultOpen>
+      <File name="readme.md" />
+      <File name="readme.en.md" />
+      <File name="component.md" />
+      <File name="component.en.md" />
+    </Folder>
+  </Folder>
+</Files>
+
+## dir 模式
+
+如果把 `parser` 改为 `"dir"`，`content/docs` 的第一层路径会被当作语言代码：第一段不是语言代码时按默认语言处理。默认语言可以放在根目录，也可以放进 `zh/`，其他语言必须使用自己的目录，例如 `en/`：
+
+::::tab[默认语言在根目录]{group=dir-layout default}
+
+<Files>
+  <Folder name="content/docs" defaultOpen>
+    <File name="readme.mdx" />
+    <Folder name="guide" defaultOpen>
+      <File name="readme.mdx" />
+    </Folder>
+    <Folder name="en" defaultOpen>
+      <File name="readme.mdx" />
+      <Folder name="guide" defaultOpen>
+        <File name="readme.mdx" />
+      </Folder>
+    </Folder>
+  </Folder>
+</Files>
+
+::::
+
+::::tab[中英文分目录]{group=dir-layout}
+
+<Files>
+  <Folder name="content/docs" defaultOpen>
+    <Folder name="zh" defaultOpen>
+      <File name="readme.mdx" />
+      <Folder name="guide" defaultOpen>
+        <File name="readme.mdx" />
+      </Folder>
+    </Folder>
+    <Folder name="en" defaultOpen>
+      <File name="readme.mdx" />
+      <Folder name="guide" defaultOpen>
+        <File name="readme.mdx" />
+      </Folder>
+    </Folder>
+  </Folder>
+</Files>
+
+::::
+
+`parser` 只决定文件组织方式，URL 前缀由 `hideLocale` 决定。`hideLocale: "never"` 时所有语言都会带前缀，中文路由变为 `/zh/docs`、`/zh/docs/guide`。
+
+## 缺少译文时的回退
+
+英文页面缺失时，Fumadocs 默认回退到默认语言（defaultLanguage）的内容。如果希望缺少译文时直接返回 404，可以在 `defineI18n` 中设置 `fallbackLanguage: null`。

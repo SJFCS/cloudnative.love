@@ -8,6 +8,7 @@ kubeconform
 Prek
 Containerlab
 Fumadocs
+Shiki
 OOMKilled
 sidebar_position
 asciicast

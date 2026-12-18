@@ -3,17 +3,16 @@ title: Markdown Frontmatter Example Post
 description: auto
 date: 2026-12-10
 tags: [Fumadocs, Blog]
-pin: 1
-authors:
-  - name: CloudNative Love
-    title: Maintainer
-    url: https://cloudnative.love
-    image: https://github.com/SJFCS.png
+# authors:
+#   - name: CloudNative Love
+#     title: Maintainer
+#     url: https://cloudnative.love
+#     image: https://github.com/SJFCS.png
 ---
 
 This is a copyable blog frontmatter example. It does not use `meta.json`; the date, tags, author, and summary all live at the top of the file.
 
-See [Frontmatter fields and scopes](../docs/guide/frontmatter/docusaurus-frontmatter.mdx) for the complete field and scope reference.
+See [Frontmatter fields and scopes](../docs/guide/frontmatter.mdx) for the complete field and scope reference.
 
 ## Frontmatter
 
@@ -49,10 +48,11 @@ Use only the `name` field in each author object; title, avatar, and URL are fill
 ```yaml
 authors:
   - name: CloudNative Love
- - name: DeepSeek
+  - name: DeepSeek
 ```
 
-Or provide a full inline object to override details for one post:
+You can also write a full object directly, which is useful when migrating from Docusaurus or
+overriding author details for one post:
 
 ```yaml
 authors:

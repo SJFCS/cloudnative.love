@@ -38,7 +38,6 @@ const commonPageSchema = pageSchema.extend({
 export const docsPageSchema = commonPageSchema.extend({
   sidebar_label: z.string().trim().min(1).optional(),
   sidebar_position: z.number().optional(),
-  displayed_sidebar: z.string().optional(),
   folder: folderPageSchema.optional(),
 });
 

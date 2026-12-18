@@ -1,0 +1,201 @@
+---
+title: Frontmatter fields and scopes
+description: auto
+sidebar_label: Frontmatter reference
+---
+
+This page lists the frontmatter fields the project currently parses and where they take effect
+in documentation and blog pages.
+
+## Examples
+
+### Documentation page
+
+`content/docs`
+
+```yaml
+---
+title: Release runbook
+description: auto
+icon: "catppuccin:rocket"
+sidebar_label: Release runbook
+sidebar_position: 10
+# hide_table_of_contents: false
+# image: /og/cover.png
+# slug: guide/release-runbook
+# full: true
+# encrypted:
+#   id: release-runbook
+# folder:
+#   root: true|variant
+#   defaultOpen: true
+#   pages:
+#     - component
+#     - frontmatter
+#     - i18n
+#     - encrypted-pages
+#     - encrypted-demo
+#     - resume
+#     - ...
+---
+```
+
+### Blog post
+
+`content/blog`
+
+```yaml
+---
+title: Deploy an encrypted blog to Cloudflare Pages
+description: Full steps from a persistent keyring to a static release
+date: 2026-12-16
+tags:
+  - Deployment
+  - Cloudflare Pages
+# authors:
+#   - name: CloudNative Love
+#   - name: CloudNative Love
+#     title: Maintainer
+#     url: https://cloudnative.love
+#     image: https://github.com/SJFCS.png
+pin: 1
+# article_nav: right
+# slug: deploy-encrypted-site
+# image: /og/cover.png
+---
+```
+
+## Shared fields
+
+The following fields apply to both documentation and blog pages.
+
+| Field                    | Type                       | Effect                                                                                                         |
+| ------------------------ | -------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `title`                  | string, required           | Title for the page, cards, and site metadata                                                                   |
+| `description`            | string or `auto`           | Page summary; rules below                                                                                      |
+| `slug`                   | string                     | Custom URL; rules below                                                                                        |
+| `image`                  | string                     | OpenGraph or cover image; generated automatically when unset                                                   |
+| `hide_table_of_contents` | boolean                    | Turns off the page TOC: the desktop TOC and mobile popover on docs pages, and the right-side TOC on blog posts |
+| `encrypted`              | object                     | Declares a static encrypted page; rules below                                                                  |
+| `staticParams`           | `Record<string, string>[]` | Fumadocs dynamic route parameters, following native rules                                                      |
+
+### description rules
+
+- `description: auto`: Uses the plain text before the first `##` in the body; skips frontmatter, code fences, headings, import/export, JSX/HTML comments and tags, and other non-prose content; keeps at most 160 characters, preferring sentence endings when truncating.
+- Unset: generates no summary and emits no description metadata.
+- Any other string: used verbatim as the summary and metadata description.
+
+### slug rules
+
+- When omitted, derived from the file path; a trailing `readme` is removed.
+- Docs can use multiple path segments, for example `guide/kubernetes/probe`; blog slugs can use only a single segment.
+- Must not include `.md`/`.mdx` extensions; a path segment must not be `.` or `..`, and must not contain `\`, `?`, `#`, or be empty.
+- Chinese and English translations should use the same `slug`, otherwise the language switch cannot find the matching page.
+
+### encrypted
+
+```yaml
+encrypted:
+  id: release-runbook
+```
+
+- `encrypted` only accepts an `id` field; `id` is 1–63 lowercase ASCII letters, digits, or inner hyphens. It is a public, stable identifier, not a key.
+- `description` must be explicitly set, non-empty, and cannot be `auto`: the title, summary, navigation, and search metadata are public; only the body is encrypted.
+- For supported encrypted body content and build commands, see [Encrypted static pages](./encrypted-pages.mdx).
+
+## Docs fields
+
+The following fields belong only to documentation pages under `content/docs`.
+
+| Field              | Type    | Effect                                                                                                                                        |
+| ------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `icon`             | string  | Sidebar icon, using a full Iconify ID such as `catppuccin:rocket`                                                                             |
+| `full`             | boolean | Uses the wide docs layout; currently also disables the right TOC, while the mobile TOC popover remains controlled by `hide_table_of_contents` |
+| `sidebar_label`    | string  | Overrides the page name shown in the sidebar                                                                                                  |
+| `sidebar_position` | number  | Automatic sort position; order explicitly listed in `folder.pages` takes precedence                                                           |
+| `folder`           | object  | Folder configuration; should only be written on an `index` or `readme` index page                                                             |
+
+### Folder configuration: folder
+
+`folder` only takes effect on folder index pages (`index.mdx` or `readme.mdx`). If the same directory has an explicit `meta.json` or `meta.en.json`, the explicit meta takes precedence and `folder` frontmatter has no effect.
+
+```yaml
+folder:
+  root: true
+  defaultOpen: true
+  collapsible: true
+  pages:
+    - intro
+    - "!draft"
+    - "..."
+```
+
+| Field         | Type              | Effect                                                                                                                                                                                   |
+| ------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `root`        | boolean or string | Marks a root folder; `true` becomes a standalone layout tab, and a string groups root folders with the same value into one tab group (see `content/docs/variant-example` for an example) |
+| `defaultOpen` | boolean           | Folder is expanded by default                                                                                                                                                            |
+| `collapsible` | boolean           | Whether the folder can collapse                                                                                                                                                          |
+| `pagesIndex`  | string            | Specifies the folder index page; automatically uses `readme` when there is no `index`                                                                                                    |
+| `pages`       | string[]          | Child page order and automatic inclusion rules                                                                                                                                           |
+| `metaOnly`    | boolean           | Extracts folder metadata only and generates no page                                                                                                                                      |
+
+`pages` rules:
+
+- Explicitly listed pages keep their declared order, which takes precedence over `sidebar_position`.
+- `"..."`: appends the remaining sibling pages at that position, sorted by `sidebar_position` ascending, with pages without a position last.
+- `"z...a"`: appends the remaining sibling pages in reverse order.
+- `"!page"`: excludes the page from the automatic range; must be used together with `"..."` or `"z...a"`.
+- Omitting `pages` is equivalent to `["..."]`.
+
+`metaOnly: true` (for example, in `folder: { metaOnly: true }`) extracts the index page's `title` (preferring `sidebar_label`), `description`, and `icon` into folder metadata, then removes the page: it generates no route and does not appear in the sidebar, search, previous/next navigation, or `llms.txt`. It does not automatically use `readme` as `pagesIndex`; point `pagesIndex` at another page when the directory needs an index page.
+
+`folder` does not accept `title`, `description`, `icon`, or `staticParams`; the folder name comes from the index page's `sidebar_label` or title, and dynamic parameters are written at the page top level or in `meta.json`.
+
+### icon
+
+`icon` uses the full Iconify ID (`icon-set:icon-name`). You do not need to install the icon set, generate files, or maintain a whitelist. Search on [Iconify icon search](https://icon-sets.iconify.design/) and copy the full ID from the icon details page, for example `catppuccin:folder-kubernetes`, `catppuccin:rocket`, `iconmind:book-open-outline-thin`, or `lucide:terminal`.
+
+## Blog fields
+
+The following fields belong only to pages under `content/blog`.
+
+| Field         | Type                    | Effect                                                                                        |
+| ------------- | ----------------------- | --------------------------------------------------------------------------------------------- |
+| `date`        | date or datetime string | Publish date, used for sorting, metadata, and post navigation                                 |
+| `tags`        | string[]                | Tag list; each tag generates a tag page                                                       |
+| `authors`     | Author[]                | Author list; uses the default authors from `content/authors.yaml` when omitted or empty       |
+| `pin`         | number                  | Pin priority, lower numbers come first; unpinned posts come after pinned posts                |
+| `article_nav` | `right`, `left`, `none` | Overrides the global `blog.articleNav.placement` and controls the article navigation position |
+
+Each tag in `tags` must be non-empty, have no leading or trailing whitespace, must not be `.` or `..`, and must not contain `/` or control characters.
+
+## Author configuration
+
+Blog frontmatter `authors` and `content/authors.yaml` share the same set of fields.
+
+| Field   | Type   | Required | Effect                                                        |
+| ------- | ------ | -------- | ------------------------------------------------------------- |
+| `name`  | string | Yes      | Author name and registry lookup key                           |
+| `title` | string | No       | Job title, role, or position                                  |
+| `url`   | string | No       | Author homepage or profile URL                                |
+| `image` | string | No       | Avatar URL or path; takes precedence over `icon` when present |
+| `icon`  | string | No       | Iconify icon ID, used as the avatar when there is no `image`  |
+
+- Writing only `name` in a post is enough; the remaining fields are filled from `content/authors.yaml` by `name`, matched case-insensitively.
+- In `content/authors.yaml`, `authors` is required and `defaultAuthors` is optional; every entry in `defaultAuthors` must match an author with the same name in `authors`, otherwise validation fails. Fields written in `defaultAuthors` override the corresponding fields from the registry.
+
+## meta.json
+
+Folder-level configuration can also use Fumadocs-native `meta.json`, with `meta.en.json` for English. It and `folder` frontmatter are two entry points, usually used one at a time; when both exist, the explicit meta file takes precedence.
+
+| Field          | Type                       | Effect                                           |
+| -------------- | -------------------------- | ------------------------------------------------ |
+| `title`        | string                     | Folder name                                      |
+| `description`  | string                     | Folder description                               |
+| `icon`         | string                     | Folder icon                                      |
+| `pages`        | string[]                   | Page order, supports `...`, `z...a`, and `!page` |
+| `pagesIndex`   | string                     | Folder index page                                |
+| `root`         | boolean or string          | Root folder type                                 |
+| `defaultOpen`  | boolean                    | Expanded by default                              |
+| `collapsible`  | boolean                    | Whether it can collapse                          |
+| `staticParams` | `Record<string, string>[]` | Dynamic folder parameters                        |

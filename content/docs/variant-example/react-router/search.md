@@ -1,5 +1,5 @@
 ---
-title: Search
+title: 搜索
 description: React Router Framework 的搜索行为
 ---
 
@@ -9,6 +9,6 @@ description: React Router Framework 的搜索行为
 
 `Framework / React Router / Search`
 
-## 标签过滤
+## 分类过滤
 
 搜索结果可以按文档和分类过滤，帮助读者快速找到对应实现。

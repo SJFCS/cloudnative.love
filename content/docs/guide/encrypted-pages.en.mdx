@@ -1,0 +1,194 @@
+---
+title: Encrypted static pages
+description: Unlock a build-time encrypted static body on its original docs or blog route with a URL fragment key
+sidebar_position: 1
+---
+
+Static pages can also show their body only to readers who hold the link key. Encryption happens at
+build time, and decryption happens in the browser with Web Crypto and AES-256-GCM. No backend,
+database, or Worker is required.
+
+[Open the encrypted page demo](./encrypted-demo.mdx)
+
+[Open the encrypted blog demo](../../blog/encrypted-blog-demo.mdx)
+
+## Declare encryption
+
+Add frontmatter to a normal `.md` / `.mdx` file under `content/docs` or `content/blog`:
+
+```mdx title="content/docs/guide/release-runbook.mdx"
+---
+title: Private release runbook
+description: Steps for the release team
+encrypted:
+  id: release-runbook
+---
+```
+
+- `encrypted.id` is a public, stable identifier of 1–63 lowercase ASCII letters, digits, or inner hyphens; it is not a key, and `encrypted` only accepts the `id` field.
+- `description` must be explicitly set and cannot be `auto`: the title, summary, navigation, tags, and search metadata are public, and only the body is encrypted.
+- Chinese and English versions can share the same `encrypted.id` and keyring key; each file's ciphertext and page identity are still bound independently.
+- The body, heading hierarchy, and table of contents never enter HTML, RSC, the search index, RSS, `llms.txt`, or `llms-full.txt`.
+
+## Development and build
+
+The development preview automatically generates keys for missing `encrypted.id` values and prints
+the locked URL and the share link containing `#key=`:
+
+```sh
+pnpm dev:sealed
+```
+
+`pnpm dev` is equivalent to running that command with the local site URL. Local keys are stored in
+`.sealed/keys.json`, which is ignored by `.gitignore`. Visiting
+`http://localhost:3000/docs/guide/encrypted-demo/` directly shows the locked placeholder and the
+"Unlock with key" button; opening the share link printed by the command unlocks it automatically.
+
+### Key generation and reuse
+
+`.sealed/keys.json` is a JSON keyring that stores keys for multiple pages. The first time an
+`encrypted.id` appears, the script generates a 32-byte random key and encodes it as base64url without
+padding (43 characters), saving it under `keys[<encrypted.id>]`; the key is not derived from the
+`id`, file path, or encryption algorithm.
+
+Existing keys are reused in later builds. Each re-encryption only generates a new random IV and
+`buildId`, so old share links still unlock the new build; only `--replace` generates a new key and
+invalidates old links.
+
+Create or rotate a key manually:
+
+```sh
+pnpm sealed:key -- --page release-runbook --keyring .sealed/keys.json
+pnpm sealed:key -- --page release-runbook --keyring .sealed/keys.json --replace
+```
+
+### Build and outputs
+
+`pnpm build` reads `.sealed/keys.json` by default; when a key is missing, it fails directly instead
+of falling back to plaintext. To use another keyring, specify it explicitly:
+
+```sh
+SEALED_PAGES_KEYRING=.sealed/keys.json pnpm build
+```
+
+Deployments should use a persistent keyring; if each build generates temporary keys, later builds
+cannot match already-shared links. The keyring itself is only a JSON file storing random keys. It
+relies on local file permissions, encrypted backups, or CI secrets for protection and must not be
+committed to Git.
+
+The build generates:
+
+- `.sealed/content/`: metadata stubs used by Fumadocs, containing only public frontmatter and the `<EncryptedDocument />` reference.
+- `.sealed/manifest.json`: the build manifest, not copied into `out/`.
+- `public/sealed-content/v1/.../*.bin`: content-addressed static ciphertext, copied into `out/sealed-content/` after the build.
+
+### Share links
+
+Print the share link for a specific page:
+
+```sh
+pnpm sealed:link -- \
+  --page release-runbook \
+  --url https://cloudnative.love \
+  --keyring .sealed/keys.json
+```
+
+Add `--path /docs/guide/release-runbook/` to print only the specified route. The URL printed by the
+command ends with `#key=<base64url>`; treat it like a password.
+
+List all encrypted pages and share links:
+
+```sh
+pnpm dev:sealed-list              # development semantics, defaults to http://localhost:3000
+pnpm sealed:list                  # production semantics
+pnpm sealed:list --current --no-key  # read-only inspection of the current out/ export, without keys
+```
+
+`--ciphertext` also prints the ciphertext and PDF URLs; `--url` and `--keyring` override the
+defaults. Output that contains keys is sensitive; do not paste it into public logs.
+
+## Unlock flow
+
+When visiting a protected page, the title, summary, sidebar, and documentation layout stay visible.
+The body position first shows a locked placeholder and the "Unlock with key" button; with
+`autoOpenDialog` enabled, locked pages open the unlock dialog automatically on load.
+
+1. The browser reads `#key=`; that part is not sent in HTTP requests.
+2. The browser immediately removes the fragment from the address bar and current history entry via `history.replaceState`.
+3. The browser downloads the static ciphertext and decrypts it in memory with Web Crypto AES-256-GCM.
+4. The page validates the content block structure again, replaces the placeholder with the body, and dynamically registers table-of-contents items.
+5. Refreshing, revisiting, or clicking "Lock" requires the key again; the key is not written to cookies, `sessionStorage`, or IndexedDB.
+
+Wrong keys, tampered ciphertext, mismatched page identity, or mismatched build IDs all display the
+same unlock failure without revealing the cause.
+
+## Extra UI
+
+Encrypted pages do not show "Copy Markdown" or the "Open" menu. The locked state shows only the
+placeholder and the "Unlock with key" button by default; extra UI is controlled by
+`site.encryptedPages` in `content/config.yaml`:
+
+| Setting                              | Default                                       | Effect                                                                                           |
+| ------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `site.encryptedPages.autoOpenDialog` | `false`                                       | Opens the unlock dialog automatically when locked                                                |
+| `site.encryptedPages.gitInfo`        | `false` (currently `true` in this repository) | Edit link, last updated date, and commit below the page; also requires `site.pageFooter.gitInfo` |
+| `site.encryptedPages.comments`       | `false` (currently `true` in this repository) | Giscus comments for the section the page belongs to                                              |
+
+These switches only control UI entry points; they do not change the ciphertext or decryption flow.
+If the repository is public, enabling `gitInfo` directly exposes an edit link containing the
+plaintext, so confirm that it matches your security boundary first. When `gitInfo` is enabled, a
+newly added page that has not been committed yet shows the GitHub edit link first and only gets the
+updated date and commit after it is committed.
+
+## Disabling encryption and resume
+
+Both encryption and the resume feature can be disabled in `content/config.yaml`:
+
+```yaml title="content/config.yaml"
+site:
+  encryption:
+    enabled: true # when false, docs with encrypted are built as normal plaintext content
+  resume:
+    enabled: true # resume page and PDFs; requires encryption.enabled to be true when enabled
+```
+
+When disabling encryption, also set `resume.enabled: false`; the build then skips keys, ciphertext,
+and resume artifacts. Disabling only the resume leaves normal encrypted docs encrypted while
+skipping `/resume/`, PDFs, the development editor, and related APIs, and cleaning up old resume
+artifacts. For resume fields and commands, see [Encrypted resume page](./resume.md).
+
+## Supported body content
+
+Encrypted bodies are converted into typed content blocks at build time, so they do not use the full
+MDX runtime. Supported:
+
+- Headings, paragraphs, bold, italic, strikethrough, inline code, links, blockquotes, ordered and unordered lists, task lists, and thematic breaks.
+- GFM tables and code blocks with a language and title.
+- `:::info`, `:::warn`, `:::warning`, `:::error`, `:::success`, and `:::idea` callouts.
+- Consecutive `:::details[...]` accordion panels, supporting `{id=... defaultOpen}`.
+- `:::tab[...]` tabs; adjacent tabs in the same `group` merge and stay synchronized, supporting `{group=... default value=...}`; you can also wrap multiple `:::tab` directives with `::::tabs`.
+- Local PNG, JPEG, GIF, WebP, and AVIF images (paths relative to the current document, or `/...` root paths pointing to `public/`); validated by file signature at build time and embedded into the ciphertext; at most 4 MiB per image and 24 MiB total. Remote images are rejected.
+- Relative links to other content documents, resolved to actual routes for the current language at build time; you can also link to `public/` assets or safe external URLs.
+
+Unsupported:
+
+- Raw HTML, MDX import/export, JSX components such as `<Callout>` or `<Card>`, JavaScript expressions, and footnotes. Encountering these fails the build directly instead of silently degrading.
+- Remote images, fonts, and attachments; for assets that must be published with the ciphertext, use supported local images, code blocks, or body text.
+
+## Public and encrypted boundaries
+
+| Content                                    | Visibility           |
+| ------------------------------------------ | -------------------- |
+| Title, summary, sidebar, tags              | Public               |
+| Body, heading hierarchy, table of contents | Encrypted            |
+| Embedded images                            | Encrypted            |
+| Search index, RSS, LLM exports             | Public metadata only |
+| Ciphertext URL, size, and request timing   | Observable           |
+
+A key can only prevent people without the share link from reading the published file; readers who
+have unlocked it can still copy or save the plaintext. Rotating the key only invalidates old links
+and cannot revoke plaintext that has already been cached.
+
+The older standalone `/sealed/` self-contained HTML reader is no longer published by the default
+`pnpm build`; it can still be built separately with the CLI when needed. See
+`tools/sealed-pages/README.md` for configuration and instructions.

@@ -1,0 +1,86 @@
+---
+title: Multilingual configuration
+description: Maintain bilingual documentation and navigation with dot suffixes
+---
+
+import { File, Files, Folder } from "fumadocs-ui/components/files";
+
+Chinese (`zh`) is the default language on this site. English (`en`) translations use the `.en` suffix and live in the same directory as the Chinese files. Documentation lives under `content/docs`, and the blog lives separately under `content/blog`.
+
+## Dot mode
+
+`lib/i18n.ts` uses `parser: "dot"`:
+
+```ts title="lib/i18n.ts"
+export const i18n = defineI18n({
+  defaultLanguage: "zh",
+  languages: ["zh", "en"],
+  hideLocale: "default-locale",
+  parser: "dot",
+});
+```
+
+Place the English translation in the same directory as the Chinese file and add `.en` before the extension:
+
+<Files>
+  <Folder name="content/docs" defaultOpen>
+    <File name="readme.mdx" />
+    <File name="readme.en.mdx" />
+    <Folder name="guide" defaultOpen>
+      <File name="readme.md" />
+      <File name="readme.en.md" />
+      <File name="component.md" />
+      <File name="component.en.md" />
+    </Folder>
+  </Folder>
+</Files>
+
+## Dir mode
+
+If you change `parser` to `"dir"`, the first path segment under `content/docs` is treated as a language code. A first segment that is not a language code uses the default language. The default language can live at the root or inside `zh/`, while other languages must use their own directory, such as `en/`:
+
+::::tab[Default language at the root]{group=dir-layout default}
+
+<Files>
+  <Folder name="content/docs" defaultOpen>
+    <File name="readme.mdx" />
+    <Folder name="guide" defaultOpen>
+      <File name="readme.mdx" />
+    </Folder>
+    <Folder name="en" defaultOpen>
+      <File name="readme.mdx" />
+      <Folder name="guide" defaultOpen>
+        <File name="readme.mdx" />
+      </Folder>
+    </Folder>
+  </Folder>
+</Files>
+
+::::
+
+::::tab[Separate Chinese and English directories]{group=dir-layout}
+
+<Files>
+  <Folder name="content/docs" defaultOpen>
+    <Folder name="zh" defaultOpen>
+      <File name="readme.mdx" />
+      <Folder name="guide" defaultOpen>
+        <File name="readme.mdx" />
+      </Folder>
+    </Folder>
+    <Folder name="en" defaultOpen>
+      <File name="readme.mdx" />
+      <Folder name="guide" defaultOpen>
+        <File name="readme.mdx" />
+      </Folder>
+    </Folder>
+  </Folder>
+</Files>
+
+::::
+
+`parser` only determines how files are organized; `hideLocale` controls URL prefixes. With `hideLocale: "never"`, every language has a prefix, so Chinese routes become `/zh/docs` and `/zh/docs/guide`.
+
+## Fallback when a translation is missing
+
+When an English page is missing, Fumadocs falls back to the default language (`defaultLanguage`) content by default. To return 404 instead of falling back, set `fallbackLanguage: null` in `defineI18n`.

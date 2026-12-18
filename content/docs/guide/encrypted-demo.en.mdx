@@ -1,0 +1,47 @@
+---
+title: Encrypted page demo
+description: A static encrypted page unlocked on its original documentation route, key (lhbMEUoDaB1SbSMrKbn0vBrFsxLFsuBtBLJcckC44j4)
+encrypted:
+  id: encrypted-demo
+---
+
+## Unlocked successfully
+
+[Unlock without entering the key](./encrypted-demo.mdx#key=lhbMEUoDaB1SbSMrKbn0vBrFsxLFsuBtBLJcckC44j4)
+
+If you can read this body, the static ciphertext has been decrypted in the browser with Web Crypto
+and AES-256-GCM and rendered directly inside the current documentation page, rather than opening a
+standalone reading page or iframe.
+
+:::info[How this page works]
+At build time, the body is converted into typed content blocks and encrypted; the page itself keeps
+only the title, summary, navigation, table-of-contents placeholder, and ciphertext URL.
+:::
+
+## Frequently asked questions
+
+:::details[Why does it lock again after refreshing?]
+The key exists only in the current page's JavaScript memory and is not written to cookies,
+`sessionStorage`, or IndexedDB. The `#key=` in the address bar is removed immediately after it is
+read.
+:::
+
+:::details[Can I include images?]
+Yes. Local PNG, JPEG, GIF, WebP, and AVIF bitmaps are converted into `data:` images inside the
+encrypted payload at build time; remote images are not downloaded.
+:::
+
+## Content visibility
+
+| Content                             | Public                 |
+| ----------------------------------- | ---------------------- |
+| Title, summary, navigation position | Public                 |
+| Body, code blocks, tables           | Encrypted              |
+| Table-of-contents headings          | Generated after unlock |
+| Ciphertext length and request URL   | Observable             |
+
+> A key can only prevent people without the share link from reading the published content directly;
+> readers who have already unlocked it can still copy or save the plaintext.
+
+To learn how to declare encrypted pages and the build commands, see the
+[encrypted static pages guide](./encrypted-pages.mdx).

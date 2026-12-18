@@ -1,0 +1,200 @@
+---
+title: Frontmatter 字段与作用域
+description: auto
+sidebar_label: Frontmatter 参考
+---
+
+本页列出当前项目实际会解析的 frontmatter 字段，以及它们在文档和博客中的生效范围。
+
+## 示例
+
+### 文档页面
+
+`content/docs`
+
+```yaml
+---
+title: 发布手册
+description: auto
+icon: "catppuccin:rocket"
+sidebar_label: 发布手册
+sidebar_position: 10
+# hide_table_of_contents: false
+# image: /og/cover.png
+# slug: guide/release-runbook
+# full: true
+# encrypted:
+#   id: release-runbook
+# folder:
+#   root: true|variant
+#   defaultOpen: true
+#   pages:
+#     - component
+#     - frontmatter
+#     - i18n
+#     - encrypted-pages
+#     - encrypted-demo
+#     - resume
+#     - ...
+---
+```
+
+### 博客文章
+
+`content/blog`
+
+```yaml
+---
+title: 把加密博客部署到 Cloudflare Pages
+description: 从持久化 keyring 到静态发布的完整步骤
+date: 2026-12-16
+tags:
+  - Deployment
+  - Cloudflare Pages
+# authors:
+#   - name: CloudNative Love
+#   - name: CloudNative Love
+#     title: Maintainer
+#     url: https://cloudnative.love
+#     image: https://github.com/SJFCS.png
+pin: 1
+# article_nav: right
+# slug: deploy-encrypted-site
+# image: /og/cover.png
+---
+```
+
+## 公共字段
+
+以下字段对文档和博客页面都生效。
+
+| 字段                     | 类型                       | 作用                                                         |
+| ------------------------ | -------------------------- | ------------------------------------------------------------ |
+| `title`                  | string，必填               | 页面、卡片和站点 metadata 的标题                             |
+| `description`            | string 或 `auto`           | 页面摘要；规则见下文                                         |
+| `slug`                   | string                     | 自定义 URL；规则见下文                                       |
+| `image`                  | string                     | OpenGraph 或封面图片；不设置时自动生成                       |
+| `hide_table_of_contents` | boolean                    | 关闭页面目录：文档的桌面目录与移动端弹层，以及博客的右侧目录 |
+| `encrypted`              | object                     | 声明静态加密页面，规则见下文                                 |
+| `staticParams`           | `Record<string, string>[]` | Fumadocs 动态路由参数，按原生规则使用                        |
+
+### description 规则
+
+- `description: auto`：取正文第一个 `##` 之前的纯文本；会跳过 frontmatter、代码围栏、标题、import/export、JSX/HTML 注释和标签等非正文内容；最长 160 字符，超长时优先在句末截断。
+- 不设置：不生成摘要，也不输出 description metadata。
+- 其他字符串：原样作为摘要和 metadata description。
+
+### slug 规则
+
+- 省略时由文件路径生成；路径末尾的 `readme` 会被去掉。
+- 文档可以使用多段路径，例如 `guide/kubernetes/probe`；博客只能使用单段。
+- 不能包含 `.md`/`.mdx` 扩展名；路径段不能是 `.` 或 `..`，也不能包含 `\`、`?`、`#` 或为空。
+- 中英文译文应使用相同的 `slug`，否则语言切换会查找不到对应页面。
+
+### encrypted
+
+```yaml
+encrypted:
+  id: release-runbook
+```
+
+- `encrypted` 只接受 `id` 字段；`id` 为 1–63 位小写字母、数字或内部连字符，是公开的稳定标识，不是密钥。
+- 必须显式填写非空的 `description`，且不能写 `auto`：标题、摘要、导航和搜索元数据会公开，只有正文加密。
+- 加密正文的支持范围和构建命令见[静态加密页面](./encrypted-pages.mdx)。
+
+## 文档字段
+
+以下字段只属于 `content/docs` 下的文档页面。
+
+| 字段               | 类型    | 作用                                                                                     |
+| ------------------ | ------- | ---------------------------------------------------------------------------------------- |
+| `icon`             | string  | 侧边栏图标，使用完整 Iconify ID，例如 `catppuccin:rocket`                                |
+| `full`             | boolean | 使用宽屏文档布局；当前同时关闭右侧目录，移动端目录弹层仍由 `hide_table_of_contents` 控制 |
+| `sidebar_label`    | string  | 覆盖侧边栏中显示的页面名称                                                               |
+| `sidebar_position` | number  | 自动排序位置；显式 `folder.pages` 列出的顺序优先                                         |
+| `folder`           | object  | 目录配置，只应写在 `index` 或 `readme` 索引页上                                          |
+
+### 目录配置 folder
+
+`folder` 只在目录索引页（`index.mdx` 或 `readme.mdx`）上生效。同一目录存在显式 `meta.json` 或 `meta.en.json` 时以显式 meta 为准，`folder` frontmatter 不生效。
+
+```yaml
+folder:
+  root: true
+  defaultOpen: true
+  collapsible: true
+  pages:
+    - intro
+    - "!draft"
+    - "..."
+```
+
+| 字段          | 类型              | 作用                                                                                                               |
+| ------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `root`        | boolean 或 string | 标记根目录；`true` 单独成为布局 Tab，字符串把相同值的根目录归为同一组 Tab（示例见 `content/docs/variant-example`） |
+| `defaultOpen` | boolean           | 目录默认展开                                                                                                       |
+| `collapsible` | boolean           | 目录是否可折叠                                                                                                     |
+| `pagesIndex`  | string            | 指定目录索引页；没有 `index` 且存在 `readme` 时会自动使用 `readme`                                                 |
+| `pages`       | string[]          | 子页面顺序和自动加入规则                                                                                           |
+| `metaOnly`    | boolean           | 只提取目录元数据，不生成页面                                                                                       |
+
+`pages` 规则：
+
+- 显式列出的页面按声明顺序排列，优先于 `sidebar_position`。
+- `"..."`：把其余同级页面追加到当前位置，按 `sidebar_position` 升序排序，未设置位置的排在最后。
+- `"z...a"`：把其余同级页面倒序追加。
+- `"!page"`：从自动加入范围中排除该页面；需要和 `"..."` 或 `"z...a"` 一起使用。
+- 不写 `pages`：等价于 `["..."]`。
+
+`metaOnly: true`（例如在 `folder: { metaOnly: true }` 中）会提取索引页的 `title`（优先 `sidebar_label`）、`description` 和 `icon` 写入目录元数据，然后移除该页面：不生成路由，也不出现在侧栏、搜索、上下篇导航或 `llms.txt` 中。它不会自动把 `readme` 设为 `pagesIndex`，需要目录索引页时请指向其他页面。
+
+`folder` 不接受 `title`、`description`、`icon` 或 `staticParams`；目录名称来自索引页的 `sidebar_label` 或标题，动态参数写在页面顶层或 `meta.json` 中。
+
+### icon
+
+`icon` 使用 Iconify 的完整 ID（`图标集:图标名`），不需要安装图标集、生成文件或维护白名单。可以在 [Iconify 图标搜索](https://icon-sets.iconify.design/) 中搜索，然后复制图标详情页上的完整 ID，例如 `catppuccin:folder-kubernetes`、`catppuccin:rocket`、`iconmind:book-open-outline-thin`、`lucide:terminal`。
+
+## 博客字段
+
+以下字段只属于 `content/blog` 下的页面。
+
+| 字段          | 类型                    | 作用                                                         |
+| ------------- | ----------------------- | ------------------------------------------------------------ |
+| `date`        | 日期或时间字符串        | 发布日期，用于排序、metadata 和上下篇导航                    |
+| `tags`        | string[]                | 标签数组；每个标签生成一个标签页                             |
+| `authors`     | Author[]                | 作者列表；不写或为空时使用 `content/authors.yaml` 的默认作者 |
+| `pin`         | number                  | 置顶优先级，数字越小越靠前；未置顶文章排在置顶文章之后       |
+| `article_nav` | `right`、`left`、`none` | 覆盖全局 `blog.articleNav.placement`，控制文章导航的位置     |
+
+`tags` 中的每个标签必须非空、无首尾空格、不能是 `.` 或 `..`、不能包含 `/` 或控制字符。
+
+## 作者配置
+
+博客 frontmatter 中的 `authors` 和 `content/authors.yaml` 使用同一套字段。
+
+| 字段    | 类型   | 必填 | 作用                                     |
+| ------- | ------ | ---- | ---------------------------------------- |
+| `name`  | string | 是   | 作者姓名，也是注册表匹配键               |
+| `title` | string | 否   | 职位、头衔或角色                         |
+| `url`   | string | 否   | 作者主页或资料链接                       |
+| `image` | string | 否   | 头像 URL 或路径；存在时优先于 `icon`     |
+| `icon`  | string | 否   | Iconify 图标 ID，没有 `image` 时作为头像 |
+
+- 文章中只写 `name` 即可，其余字段会从 `content/authors.yaml` 按 `name` 补齐，匹配大小写不敏感。
+- `content/authors.yaml` 中 `authors` 必填，`defaultAuthors` 可选；`defaultAuthors` 中的每一项都必须能在 `authors` 中找到同名作者，否则配置报错。`defaultAuthors` 中填写的字段会覆盖注册表里的对应字段。
+
+## meta.json
+
+目录级配置也可以使用 Fumadocs 原生的 `meta.json`，英文对应 `meta.en.json`。它与 `folder` frontmatter 是两种入口，通常二选一；同时存在时显式 meta 文件优先。
+
+| 字段           | 类型                       | 作用                                   |
+| -------------- | -------------------------- | -------------------------------------- |
+| `title`        | string                     | 目录名称                               |
+| `description`  | string                     | 目录描述                               |
+| `icon`         | string                     | 目录图标                               |
+| `pages`        | string[]                   | 页面顺序，支持 `...`、`z...a`、`!page` |
+| `pagesIndex`   | string                     | 目录索引页                             |
+| `root`         | boolean 或 string          | 根目录类型                             |
+| `defaultOpen`  | boolean                    | 默认展开                               |
+| `collapsible`  | boolean                    | 是否可折叠                             |
+| `staticParams` | `Record<string, string>[]` | 动态目录参数                           |

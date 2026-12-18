@@ -1,6 +1,6 @@
 ---
 title: "Encrypted blog demo: a post readable only through its share link"
-description: A static encrypted post on the blog route whose body is decrypted in the browser with a URL fragment key.
+description: "A static encrypted post on the blog route, key (ORm903wp51fUBdYO9NLADalhW8TwLHFQ1BYDFkLrIUs)"
 date: 2026-12-15
 tags:
   - Encrypted
@@ -13,6 +13,8 @@ encrypted:
 ---
 
 ## Welcome to the encrypted blog
+
+[Unlock without entering the key](./encrypted-blog-demo.mdx#key=ORm903wp51fUBdYO9NLADalhW8TwLHFQ1BYDFkLrIUs)
 
 The body you are reading is not stored in the blog HTML, RSS feed, or search index. It is static ciphertext encrypted at build time with AES-256-GCM. After you open a `#key=` share link, the browser decrypts it locally with the Web Crypto API.
 
@@ -80,7 +82,7 @@ Yes. Set `comments` to `true` under `site.encryptedPages` in `content/config.yam
 
 ## Keep reading
 
-- [Complete guide to encrypted static pages](../docs/guide/encrypted/encrypted-pages.mdx)
-- [Open the encrypted documentation demo](../docs/guide/encrypted/encrypted-demo.mdx)
+- [Complete guide to encrypted static pages](../docs/guide/encrypted-pages.mdx)
+- [Open the encrypted documentation demo](../docs/guide/encrypted-demo.mdx)
 
 > A share link grants reading access. Do not publish `#key=` links in issues, chat groups, or screenshots.

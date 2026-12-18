@@ -1,0 +1,162 @@
+---
+title: 静态加密页面
+description: 在文档或博客原路由中，用 URL Fragment 密钥解锁构建期加密的静态正文
+sidebar_position: 1
+---
+
+静态页面也可以只向持有链接密钥的人显示正文。加密在构建期完成，解密在浏览器中使用 Web Crypto 和 AES-256-GCM 完成，不需要后端、数据库或 Worker。
+
+[打开加密页面示例](./encrypted-demo.mdx)
+
+[打开加密博客示例](../../blog/encrypted-blog-demo.mdx)
+
+## 声明加密
+
+在 `content/docs` 或 `content/blog` 的普通 `.md` / `.mdx` 文件中加入 frontmatter：
+
+```mdx title="content/docs/guide/release-runbook.mdx"
+---
+title: 私有发布手册
+description: 面向发布小组的操作步骤
+encrypted:
+  id: release-runbook
+---
+```
+
+- `encrypted.id` 是公开的稳定标识，长度为 1–63，只能使用小写字母、数字和内部连字符；它本身不是密钥，`encrypted` 也只接受 `id` 字段。
+- `description` 必须显式填写且不能是 `auto`：标题、摘要、导航、标签和搜索元数据会公开，只有正文加密。
+- 中英文版本可以共用同一个 `encrypted.id` 和 keyring 密钥；每个文件的密文和页面身份仍然独立绑定。
+- 正文、标题层级和目录不会进入 HTML、RSC、搜索索引、RSS、`llms.txt` 或 `llms-full.txt`。
+
+## 开发与构建
+
+开发预览会为缺失的 `encrypted.id` 自动生成密钥，并打印锁定地址和带 `#key=` 的分享链接：
+
+```sh
+pnpm dev:sealed
+```
+
+`pnpm dev` 等价于带上本地站点地址运行该命令。本地密钥保存在 `.sealed/keys.json`，该目录已被 `.gitignore` 忽略。直接访问
+`http://localhost:3000/docs/guide/encrypted-demo/` 会看到锁定占位和“输入密钥解锁”按钮；
+打开命令输出中的分享链接会自动解锁。
+
+### 密钥生成与复用
+
+`.sealed/keys.json` 是保存多个页面密钥的 JSON keyring。某个 `encrypted.id` 第一次出现时，脚本会生成 32 字节随机密钥并编码为无填充 base64url（43 个字符），保存到 `keys[<encrypted.id>]`；密钥不从 `id`、文件路径或加密算法推导。
+
+已有密钥会在后续构建中继续复用。每次重新加密只生成新的随机 IV 和 `buildId`，所以旧分享链接仍然可以解锁新构建；只有传入 `--replace` 才会重新生成密钥并使旧链接失效。
+
+手动创建或轮换密钥：
+
+```sh
+pnpm sealed:key -- --page release-runbook --keyring .sealed/keys.json
+pnpm sealed:key -- --page release-runbook --keyring .sealed/keys.json --replace
+```
+
+### 构建与产物
+
+`pnpm build` 默认读取 `.sealed/keys.json`；缺少密钥时会直接报错，不会退回输出明文。使用其他 keyring 时显式指定：
+
+```sh
+SEALED_PAGES_KEYRING=.sealed/keys.json pnpm build
+```
+
+部署时应使用持久 keyring；如果每次构建都临时生成密钥，后续构建将无法与已分享的链接匹配。keyring 本身只是保存随机密钥的 JSON 文件，依赖本地文件权限、加密备份或 CI Secret 保护，不能提交到 Git。
+
+构建会生成：
+
+- `.sealed/content/`：Fumadocs 使用的元数据桩（stub），只包含公开 frontmatter 和 `<EncryptedDocument />` 引用。
+- `.sealed/manifest.json`：构建清单，不进入 `out/`。
+- `public/sealed-content/v1/.../*.bin`：内容寻址的静态密文，构建后复制到 `out/sealed-content/`。
+
+### 分享链接
+
+输出指定页面的分享链接：
+
+```sh
+pnpm sealed:link -- \
+  --page release-runbook \
+  --url https://cloudnative.love \
+  --keyring .sealed/keys.json
+```
+
+可以加 `--path /docs/guide/release-runbook/` 只输出指定路由。命令打印的 URL 以 `#key=<base64url>` 结尾；请像密码一样对待这个链接。
+
+查看全部加密页面和分享链接：
+
+```sh
+pnpm dev:sealed-list              # 开发语义，默认 http://localhost:3000
+pnpm sealed:list                  # 生产语义
+pnpm sealed:list --current --no-key  # 只读检查当前 out/ 导出，不输出密钥
+```
+
+`--ciphertext` 会同时打印密文与 PDF 地址；`--url` 和 `--keyring` 可以覆盖默认值。带密钥的输出属于敏感信息，不要粘贴到公开日志。
+
+## 解锁流程
+
+访问受保护页面时，标题、摘要、侧栏和文档布局保持可见。正文位置先显示锁定占位和“输入密钥解锁”按钮；开启 `autoOpenDialog` 后，锁定页面加载时会自动弹出解锁弹框。
+
+1. 浏览器读取 `#key=`，该部分不会随 HTTP 请求发送到服务器。
+2. 阅读器使用 `history.replaceState` 立即从地址栏和当前历史记录移除 Fragment。
+3. 浏览器下载静态密文，并使用 Web Crypto 的 AES-256-GCM 在内存中解密。
+4. 页面重新校验内容块结构，替换为正文，并动态注册目录项。
+5. 刷新、重新进入或点击“锁定”后需要再次输入密钥；密钥不写入 Cookie、`localStorage` 或 IndexedDB。
+
+错误密钥、被篡改的密文、不匹配的页面身份或构建 ID 统一显示为无法解锁，不提供失败原因。
+
+## 附加界面
+
+加密页不显示“复制 Markdown”或“打开”菜单。锁定状态默认只显示占位和“输入密钥解锁”按钮，附加界面由 `content/config.yaml` 中的 `site.encryptedPages` 控制：
+
+| 配置项                               | 默认值                         | 作用                                                                    |
+| ------------------------------------ | ------------------------------ | ----------------------------------------------------------------------- |
+| `site.encryptedPages.autoOpenDialog` | `false`                        | 锁定时自动弹出解锁弹框                                                  |
+| `site.encryptedPages.gitInfo`        | `false`（本仓库当前为 `true`） | 页尾编辑链接、更新时间和 commit；还需同时开启 `site.pageFooter.gitInfo` |
+| `site.encryptedPages.comments`       | `false`（本仓库当前为 `true`） | 对应分区的 Giscus 评论区                                                |
+
+这些开关只控制界面入口，不会改变密文或解密流程。若仓库公开，开启 `gitInfo` 会直接给出包含明文的编辑链接，请先确认符合你的安全边界。新添加但尚未提交的页面在开启 `gitInfo` 时会先显示 GitHub 编辑链接，提交后才会出现更新时间和 commit。
+
+## 关闭加密与简历
+
+加密和简历功能都可以在 `content/config.yaml` 中关闭：
+
+```yaml title="content/config.yaml"
+site:
+  encryption:
+    enabled: true # 改为 false 后，带 encrypted 的文档会按普通明文内容构建
+  resume:
+    enabled: true # 简历页面与 PDF；开启时必须保证 encryption.enabled 为 true
+```
+
+关闭加密时要同时设置 `resume.enabled: false`，构建会跳过密钥、密文和简历产物；只关闭简历时，普通加密文档仍会正常加密，`/resume/`、PDF、开发编辑器和相关 API 会被跳过，并清理旧简历产物。简历的字段和命令见[加密简历页面](./resume.md)。
+
+## 正文支持范围
+
+加密正文在构建期被转换为类型化内容块，因此不使用完整 MDX 运行时。支持：
+
+- 标题、段落、粗体、斜体、删除线、行内代码、链接、引用、有序/无序列表、任务列表、分割线。
+- GFM 表格和带语言/标题的代码块。
+- `:::info`、`:::warn`、`:::warning`、`:::error`、`:::success`、`:::idea` 提示块。
+- 连续 `:::details[...]` 折叠面板，支持 `{id=... defaultOpen}`。
+- `:::tab[...]` 标签页，同 `group` 的相邻标签合并并同步，支持 `{group=... default value=...}`；也可以用 `::::tabs` 包裹多个 `:::tab`。
+- 本地 PNG、JPEG、GIF、WebP、AVIF 图片（相对当前文档的路径，或指向 `public/` 的 `/...` 根路径）；构建时读取魔数校验并嵌入密文；单张不超过 4 MiB，总计不超过 24 MiB。远程图片会被拒绝。
+- 指向其他内容文档的相对链接，会在构建时按当前语言解析为实际路由；也可以链接 `public/` 资源或安全的外部 URL。
+
+不支持：
+
+- 原始 HTML、MDX import/export、JSX 组件（如 `<Callout>`、`<Card>`）、JavaScript 表达式和脚注。遇到这些内容会在构建期直接报错，不会静默降级。
+- 远程图片、字体和附件；需要随密文发布的资源请使用受支持的本地图片、代码块或正文内容。
+
+## 公开与加密边界
+
+| 内容                     | 是否公开     |
+| ------------------------ | ------------ |
+| 标题、摘要、侧栏、标签   | 公开         |
+| 正文、标题层级、目录     | 加密         |
+| 内嵌图片                 | 加密         |
+| 搜索索引、RSS、LLM 导出  | 仅公开元数据 |
+| 密文 URL、大小和请求时间 | 可观察       |
+
+密钥只能阻止没有分享链接的人读取已发布文件；已经解锁的读者仍然可以复制或保存明文。轮换密钥只会让旧链接失效，无法收回已经缓存的明文。
+
+旧的独立 `/sealed/` 自包含 HTML 阅读页不再随默认 `pnpm build` 发布；需要时仍可通过 CLI 单独构建，配置和说明见 `tools/sealed-pages/README.md`。

@@ -1,6 +1,6 @@
 ---
 title: 加密博客示例：只通过分享链接阅读的正文
-description: 一篇放在博客路由中的静态加密文章，正文只在浏览器中使用 URL Fragment 密钥解密。
+description: 一篇放在博客路由中的静态加密文章，密钥（ORm903wp51fUBdYO9NLADalhW8TwLHFQ1BYDFkLrIUs）
 date: 2026-12-15
 tags:
   - Encrypted
@@ -13,6 +13,8 @@ encrypted:
 ---
 
 ## 欢迎来到加密博客
+
+[通过此链接可以免输入密钥解锁](./encrypted-blog-demo.mdx#key=ORm903wp51fUBdYO9NLADalhW8TwLHFQ1BYDFkLrIUs)
 
 你现在看到的正文没有保存在博客 HTML、RSS 或搜索索引里。它是在构建阶段使用 AES-256-GCM 加密的静态密文，拿到 `#key=` 分享链接后，由浏览器中的 Web Crypto API 在本地解密。
 
@@ -80,7 +82,7 @@ npm run dev:sealed
 
 ## 继续阅读
 
-- [静态加密页面完整指南](../docs/guide/encrypted/encrypted-pages.mdx)
-- [打开文档加密示例](../docs/guide/encrypted/encrypted-demo.mdx)
+- [静态加密页面完整指南](../docs/guide/encrypted-pages.mdx)
+- [打开文档加密示例](../docs/guide/encrypted-demo.mdx)
 
 > 分享链接等同于阅读权限。请不要把 `#key=` 链接公开发布到 issue、聊天群或截图中。

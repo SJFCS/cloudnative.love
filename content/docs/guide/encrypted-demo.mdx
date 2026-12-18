@@ -1,49 +1,18 @@
 ---
 title: 加密页面示例
-description: 在原始文档路由中解锁的静态加密页面
+description: 在原始文档路由中解锁的静态加密页面，密钥（lhbMEUoDaB1SbSMrKbn0vBrFsxLFsuBtBLJcckC44j4）
 encrypted:
   id: encrypted-demo
 ---
 
 ## 解锁成功
 
+[通过此链接可以免输入密钥解锁](./encrypted-demo.mdx#key=lhbMEUoDaB1SbSMrKbn0vBrFsxLFsuBtBLJcckC44j4)
+
 如果看到这段正文，说明静态密文已经在浏览器中通过 Web Crypto 和 AES-256-GCM 解密，并直接渲染在当前文档页面里，而不是打开独立的阅读页或 iframe。
 
 :::info[这篇页面如何工作]
-构建时，`content/docs/guide/encrypted-demo.mdx` 的正文被转换为类型化内容块并加密；页面本身只保留标题、摘要、导航、目录占位和密文地址。
-:::
-
-## 验证清单
-
-- [x] 保留 `/docs/guide/encrypted-demo/` 原路由
-- [x] 复用 Fumadocs 的侧栏、页头和正文排版
-- [x] 解密后目录仍然可用
-- [ ] 刷新页面后需要重新输入密钥
-
-## 示例代码
-
-```ts title="sealed-flow.ts"
-const key = new URL(location.href).hash.slice("#key=".length);
-const envelope = await fetch("/sealed-content/v1/example/ciphertext.bin");
-const plaintext = await decryptWithAes256Gcm(envelope, key);
-```
-
-## 安装与预览
-
-:::tab[pnpm]{group=sealed-demo default}
-
-```sh
-pnpm dev:sealed
-```
-
-:::
-
-:::tab[npm]{group=sealed-demo}
-
-```sh
-npm run dev:sealed
-```
-
+构建时，正文被转换为类型化内容块并加密；页面本身只保留标题、摘要、导航、目录占位和密文地址。
 :::
 
 ## 常见问题
