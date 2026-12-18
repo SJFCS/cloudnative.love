@@ -3,7 +3,7 @@ title: 简历页面
 description: 维护 /resume/ 简历与证书墙、开发编辑器、加密 PDF 和分享链接
 ---
 
-[resume](/resume/) 是一个独立加密页面：同一张卡片可在“简历”和“证书墙”两面之间翻转。简历正文来自 `content/resume.yaml`，个人简介、证书和页脚来自 `content/certificates.yaml`。页面与 PDF 默认使用构建期加密，只有持有 `#key=` 分享链接或在页面中输入密钥的读者才能查看内容。
+[resume](/resume/) （#key=6qs3h8KzOK7mEPEEaS8QQ9149h5Iu3hz-dnV7N41QB4）是一个独立加密页面：同一张卡片可在“简历”和“证书墙”两面之间翻转。简历正文来自 `content/resume.yaml`，个人简介、证书和页脚来自 `content/certificates.yaml`。页面与 PDF 默认使用构建期加密，只有持有 `#key=` 分享链接或在页面中输入密钥的读者才能查看内容。
 
 加密原理与通用配置见[静态加密页面](./encrypted-pages.mdx)。
 

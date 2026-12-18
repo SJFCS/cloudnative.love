@@ -3,11 +3,6 @@ title: Markdown Frontmatter Example Post
 description: auto
 date: 2026-12-10
 tags: [Fumadocs, Blog]
-# authors:
-#   - name: CloudNative Love
-#     title: Maintainer
-#     url: https://cloudnative.love
-#     image: https://github.com/SJFCS.png
 ---
 
 This is a copyable blog frontmatter example. It does not use `meta.json`; the date, tags, author, and summary all live at the top of the file.

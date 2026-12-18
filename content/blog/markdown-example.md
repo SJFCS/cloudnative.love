@@ -3,11 +3,6 @@ title: Markdown Frontmatter 示例文章
 description: auto
 date: 2026-12-10
 tags: [Fumadocs, Blog]
-# authors:
-#   - name: CloudNative Love
-#     title: Maintainer
-#     url: https://cloudnative.love
-#     image: https://github.com/SJFCS.png
 ---
 
 这是一篇可以直接复制的博客 frontmatter 示例。它没有使用 `meta.json`，日期、标签、作者和摘要都写在文件顶部。

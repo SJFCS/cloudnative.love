@@ -1,6 +1,6 @@
 ---
 title: "把加密博客部署到 Cloudflare Pages：GitHub Actions 完整教程"
-description: 从持久化 keyring、GitHub Secrets、Chrome 构建到 Cloudflare Pages Direct Upload，逐步配置本站的加密博客和加密简历 PDF 部署流程，并说明纯静态站点何时可以直接交给 Cloudflare Pages。
+description: 从持久化 keyring、GitHub Secrets、Chrome 构建到 Cloudflare Pages Direct Upload，逐步配置本站的加密博客和加密简历 PDF 部署流程。
 date: 2026-12-16
 pin: 1
 tags:
@@ -9,76 +9,42 @@ tags:
   - GitHub Actions
   - Encryption
   - Static Site
-authors:
-  - name: CloudNative Love
 ---
 
-> **说明**：本文记录的是此前由 GitHub Actions 自动构建并发布到 Cloudflare Pages
-> 的完整方案。当前 CI 只执行 lint 和类型检查；本地发布脚本只部署 `dev`
-> 分支，不发布生产环境。
+> 本文只面向需要「构建期加密 + 加密简历 PDF」的场景。如果你的站点不需要加密页面和简历功能，直接使用 Cloudflare Pages 的 Git 集成即可。
 
-本站最终发布的是纯静态文件，但构建过程并不只是执行一次 `next build`。加密正文需要构建脚本读取 keyring，接着加密并生成静态密文；加密简历还需要无头 Chrome 把解锁后的页面打印成三份 PDF。
-
-因此当前项目采用这条生产链路：
-
-```text
-push 到 main
-    │
-    ▼
-GitHub Actions
-    ├─ 安装 Node.js、pnpm 和 Chrome
-    ├─ 从 Secret 临时恢复 .sealed/keys.json
-    ├─ pnpm build（站点 + 加密正文 + 加密 PDF）
-    ├─ verify:static
-    └─ 删除临时 keyring
-            │
-            ▼
-Cloudflare Pages（Direct Upload）
-    └─ 只接收 out/ 静态产物
-```
-
-这条链路把密钥留在 GitHub Actions 的加密 Secret 中，Cloudflare Pages 只负责托管 `out/`，不需要安装 Chrome，也拿不到 keyring。下面从零把配置过程走一遍。
+站点最终发布的是纯静态文件，但完整构建并不只是执行一次 `next build`：加密正文需要在构建时读取 keyring 并生成静态密文，加密简历还需要无头 Chrome 把解锁后的页面打印成 PDF。因此当前项目采用「GitHub Actions 构建、Cloudflare Pages 托管」的方案。
 
 ## 先选对部署方式
 
-先看站点是否真的需要加密和简历 PDF：
+| 站点能力                          | 推荐构建方式                      | 需要 keyring            | 需要 Chrome |
+| --------------------------------- | --------------------------------- | ----------------------- | ----------- |
+| 当前站点：加密文档 + 加密简历 PDF | GitHub Actions → Cloudflare Pages | GitHub Actions Secret   | 是          |
+| 有加密页面，但不生成 PDF          | Cloudflare Pages Git 集成         | 构建环境中的加密 Secret | 否          |
+| 不使用加密，也不使用简历          | Cloudflare Pages Git 集成         | 否                      | 否          |
 
-| 站点能力                          | 推荐构建方式                       | 需要 keyring            | 需要 Chrome |
-| --------------------------------- | ---------------------------------- | ----------------------- | ----------- |
-| 当前站点：加密文档 + 加密简历 PDF | GitHub Actions → Cloudflare Pages  | GitHub Actions Secret   | 是          |
-| 有加密页面，但不生成 PDF          | Cloudflare Pages 或 GitHub Actions | 构建环境中的加密 Secret | 否          |
-| 不使用加密，也不使用简历          | Cloudflare Pages Git 集成          | 否                      | 否          |
-
-“使用加密”本身并不会强制要求 GitHub Actions。真正导致当前项目需要特殊构建环境的是两个条件：
+“使用加密”本身并不会强制要求 GitHub Actions。真正让当前项目需要特殊构建环境的是两个条件：
 
 1. 加密内容必须使用持久 keyring，不能每次构建都生成新密钥。
 2. 加密简历 PDF 需要在构建机上运行 Chrome/Chromium。
 
-Cloudflare Pages 可以直接构建普通静态站点，也支持加密环境变量；但它的构建镜像不保证自带这个项目需要的 Chrome。GitHub Actions 已经能稳定安装 Chrome，又可以将 keyring 作为 Secret 注入，所以当前完整站点选择在 GitHub Actions 构建，再通过 Direct Upload 把结果交给 Cloudflare Pages。
+Cloudflare Pages 可以直接构建普通静态站点，也支持在构建环境中配置加密变量；但它的构建镜像不保证自带 Chrome。GitHub Actions 能稳定安装 Chrome，又可以通过 Secret 注入 keyring，所以完整站点选择在 GitHub Actions 构建，再通过 Direct Upload 把结果交给 Cloudflare Pages。
 
-## 先理解三个构建命令
+## 理解构建命令
 
-`package.json` 把原来的全量构建拆成了两部分：
+`package.json` 把构建拆成了两步：
 
-| 命令              | 做什么                                       | 典型使用场景                      |
-| ----------------- | -------------------------------------------- | --------------------------------- |
-| `pnpm build:site` | 准备内容，执行 Next.js 静态导出，输出 `out/` | Cloudflare 直接构建，或不需要 PDF |
-| `pnpm sealed:pdf` | 基于已经生成的 `out/` 生成三份加密简历 PDF   | 单独重新生成 PDF                  |
-| `pnpm build`      | 依次执行 `build:site` 和 `sealed:pdf`        | 当前完整站点的生产构建            |
+| 命令              | 作用                                           | 典型使用场景                      |
+| ----------------- | ---------------------------------------------- | --------------------------------- |
+| `pnpm build:site` | 准备内容，执行 Next.js 静态导出，输出 `out/`   | Cloudflare 直接构建，或不需要 PDF |
+| `pnpm sealed:pdf` | 基于已经生成的 `out/` 重新生成三份加密简历 PDF | 单独重新生成 PDF                  |
+| `pnpm build`      | 依次执行 `build:site` 和 `sealed:pdf`          | 当前完整站点的生产构建            |
 
-`pnpm build:site` 内部仍然会先运行内容预处理：
-
-```sh
-node tools/sealed-pages/cli.js prepare && node tools/build-cache/build-site.mjs
-```
-
-这是必要的，因为 Fumadocs 读取的是预处理后的 `.sealed/content/`，不再直接读取原始的 `content/`。即使站点没有任何加密文档，`prepare` 也负责把普通 Markdown 和 MDX 复制到暂存目录，所以不要直接改成裸 `next build`。
-
-`prepare` 会读取 `SEALED_PAGES_KEYRING` 指向的文件；随后的 `build-site.mjs` 在启动 `next build` 前去掉这个环境变量，避免 keyring 路径进入 Next.js 构建进程。`build-site.mjs` 还会按内容指纹复用 `.next/cache` 中未变更的文档页面、`llms.mdx` 和 OG 图片，只有未命中的路由才会重新生成；需要忽略缓存时运行 `pnpm build:site -- --force`。完整构建里的 `sealed:pdf` 仍会继承外层环境变量，因此可以继续用同一份 keyring 加密 PDF。
+如果不想让搜索引擎收录站点，可以把构建命令换成 `pnpm build:noindex`（等价于 `NEXT_PUBLIC_NOINDEX=true pnpm build`）；使用 GitHub Actions 时，同步修改工作流里的构建命令即可。
 
 ## 第一步：准备持久 keyring
 
-本地开发通常已经生成了 `.sealed/keys.json`。它包含每个 `encrypted.id` 对应的 32 字节随机密钥，是长期凭证，不应每次部署重新生成。
+本地开发通常已经生成了 `.sealed/keys.json`。它保存每个 `encrypted.id` 对应的 32 字节随机密钥，是长期凭证，不应每次部署重新生成。
 
 先确认文件存在并且权限正确：
 
@@ -87,154 +53,61 @@ ls -l .sealed/keys.json
 chmod 600 .sealed/keys.json
 ```
 
-如果某个页面的密钥还不存在，可以手动补上：
-
-```sh
-pnpm sealed:key -- --page encrypted-blog-demo --keyring .sealed/keys.json
-```
-
-运行 `pnpm dev` 或 `pnpm dev:sealed` 时，本地缺失的密钥也会自动生成，并打印对应的 `#key=` 分享链接。生产环境的 `pnpm build` 不会自动生成缺失密钥，找不到时会直接失败，防止误用新密钥发布。
-
-keyring 需要安全备份，例如放在密码管理器或受控的密钥管理服务中。如果丢失它，现有密文仍然躺在静态文件里，但新的构建无法再用原来的密钥加密；你只能重新生成密钥并重新分发分享链接。
-
-以下文件都不应该提交到 Git：
-
-```text
-.sealed/keys.json
-public/sealed-content/
-public/sealed-resume-pdf/
-out/
-```
-
-仓库的 `.gitignore` 已经排除了这些路径。
+keyring 需要安全备份，例如放在密码管理器或受控的密钥管理服务中。如果不慎丢失，现有密文仍在静态文件里，但后续构建无法再用原密钥重新加密，只能重新生成密钥并分发新的分享链接。
 
 ## 第二步：配置 GitHub Secrets 和 Variables
 
-打开 GitHub 仓库的 `Settings → Secrets and variables → Actions`。
+可以直接使用 [site_template](https://github.com/SJFCS/site_template) 模板创建仓库，然后打开仓库的 `Settings → Secrets and variables → Actions`。
 
-### 必填 Secrets
+### 必填 Secrets 和 Variables
 
-| 名称                       | 内容                                       |
-| -------------------------- | ------------------------------------------ |
-| `SEALED_PAGES_KEYRING_B64` | `.sealed/keys.json` 完整内容的 base64 编码 |
-| `CLOUDFLARE_API_TOKEN`     | 有 Cloudflare Pages 编辑权限的 API Token   |
-| `CLOUDFLARE_ACCOUNT_ID`    | Cloudflare 账户 ID                         |
+| 名称                       | 类型     | 内容                                       |
+| -------------------------- | -------- | ------------------------------------------ |
+| `SEALED_PAGES_KEYRING_B64` | Secret   | `.sealed/keys.json` 完整内容的 base64 编码 |
+| `CLOUDFLARE_API_TOKEN`     | Secret   | 有 Cloudflare Pages 编辑权限的 API Token   |
+| `CLOUDFLARE_ACCOUNT_ID`    | Secret   | Cloudflare 账户 ID                         |
+| `CLOUDFLARE_PAGES_PROJECT` | Variable | Cloudflare Pages 项目名                    |
 
-在 macOS 上可以直接生成 keyring 的 base64 并放进剪贴板，避免密钥出现在终端滚动记录里：
+`CLOUDFLARE_PAGES_PROJECT` 不是密钥，放在 Repository Variable 即可。未设置时工作流默认使用 `cloudnative-love`，只有项目名不一致时才需要覆盖。
+
+在 macOS 上可以直接生成 keyring 的 base64 并放进剪贴板，避免密钥出现在终端记录里：
 
 ```sh
 base64 < .sealed/keys.json | tr -d '\n' | pbcopy
 ```
 
-然后在 GitHub 新增 Secret `SEALED_PAGES_KEYRING_B64`，粘贴剪贴板内容。`tr -d '\n'` 会去掉 base64 默认插入的换行；工作流里用 `base64 -d` 恢复文件，保留换行通常会导致解码失败或得到错误内容。
-
-### 可选 Variable
-
-新增 Repository Variable `CLOUDFLARE_PAGES_PROJECT`，值是 Cloudflare Pages 项目名。没有设置时，工作流默认使用：
-
-```text
-cloudnative-love
-```
-
-这个值不是密钥，放在 Variables 即可。只有你的 Pages 项目不是同名时才需要覆盖。
+然后在 GitHub 新增 Secret `SEALED_PAGES_KEYRING_B64`，粘贴剪贴板内容。`tr -d '\n'` 会去掉 base64 默认插入的换行；工作流用 `base64 -d` 恢复文件，保留换行可能导致解码失败或得到错误内容。
 
 ### 创建 Cloudflare API Token
 
 在 Cloudflare Dashboard 进入 `My Profile → API Tokens → Create Token`，创建自定义 Token：
 
 - 权限选择 `Account → Cloudflare Pages → Edit`。
+- 如果部署后需要清理缓存，再补充缓存清理权限（如 `Zone → Cache Purge → Purge`）。
 - 账户资源选择本站所属的 Cloudflare 账户。
 - 不要使用拥有全局权限的 API Key。
 
-Account ID 可以在 Cloudflare Dashboard 的 Workers & Pages 页面或账户 URL 中找到。不要把 Zone ID 和 Account ID 填反。
+Account ID 可以在 Cloudflare Dashboard 的 Workers & Pages 页面或账户 URL 中找到，注意不要和 Zone ID 混淆。
 
 ## 第三步：创建 Cloudflare Pages 项目
 
-进入 Cloudflare Dashboard 的 `Workers & Pages`，创建一个 **Direct Upload** 类型的 Pages 项目，项目名与 `CLOUDFLARE_PAGES_PROJECT` 保持完全一致，默认就是 `cloudnative-love`。
+进入 Cloudflare Dashboard 的 `Workers & Pages`，创建一个 **Direct Upload** 类型的 Pages 项目。项目名必须与 `CLOUDFLARE_PAGES_PROJECT` 完全一致，默认是 `cloudnative-love`。
 
-不要同时把这个仓库接入 Cloudflare Pages 的 Git 自动构建。如果同一个项目同时由 Cloudflare Git 构建和 GitHub Actions 部署，两边可能使用不同密钥或不同构建命令，产生重复部署和链接失效。
+不要同时把这个仓库接入 Cloudflare Pages 的 Git 自动构建。如果同一个项目同时由 Cloudflare Git 构建和 GitHub Actions 部署，两边可能使用不同密钥或不同构建命令，导致重复部署和链接失效。
 
-GitHub Actions 执行的部署命令是：
-
-```text
-pages deploy out --project-name=<project-name> --branch=main
-```
-
-它把 `out/` 作为静态产物上传。项目里的 `public/_headers` 会被 Next.js 复制到 `out/_headers`，Cloudflare Pages 会自动读取其中的缓存和 CSP 规则。
-
-绑定自定义域名时，在 Pages 项目的 `Custom domains` 中添加 `cloudnative.love` 并配置 DNS。如果使用其他域名，还要同步修改工作流中的 `NEXT_PUBLIC_SITE_URL`，否则 canonical、sitemap、RSS 和 Open Graph 地址仍会指向旧域名。
+绑定自定义域名时，在 Pages 项目的 `Custom domains` 中添加域名并配置 DNS。如果使用其他域名，还要同步修改工作流中的 `NEXT_PUBLIC_SITE_URL`，否则 canonical、sitemap、RSS 和 Open Graph 地址仍会指向旧域名。
 
 ## 第四步：理解自动部署工作流
 
-仓库已经提供 `.github/workflows/deploy-cloudflare-pages.yml`。它在推送到 `main` 或手动触发 `workflow_dispatch` 时运行，主要步骤是：
-
-1. 检出代码，安装 pnpm 12.28.0 和 Node.js 22。
-2. 使用 `pnpm install --frozen-lockfile` 安装锁定版本依赖。
-3. 通过 `browser-actions/setup-chrome` 安装 Chrome。
-4. 从 `SEALED_PAGES_KEYRING_B64` 恢复 `.sealed/keys.json`。
-5. 设置 `SEALED_PAGES_KEYRING=.sealed/keys.json`，执行 `pnpm build`。
-6. 执行 `pnpm verify:static`，检查 sitemap、内部链接、搜索记录和静态产物。
-7. 无论构建是否成功，都在 `if: always()` 步骤中删除临时 keyring。
-8. 使用 `cloudflare/wrangler-action` 把 `out/` 上传到 Cloudflare Pages。
-
-恢复密钥时的关键做法是：
-
-```sh
-mkdir -p .sealed
-umask 077
-printf '%s' "$SEALED_PAGES_KEYRING_B64" | base64 -d > .sealed/keys.json
-chmod 600 .sealed/keys.json
-```
-
-这里不把密钥内容直接放进 `SEALED_PAGES_KEYRING`，因为项目约定这个变量保存的是**文件路径**。Secret 里保存 base64 内容，构建前再还原成文件，权限限制为仅当前用户可读写。
-
-工作流不会打印 Secret，也不会把 `.sealed/keys.json` 上传成 Actions artifact。真正的上传产物只有 `out/`。
-
-## 第五步：完成第一次发布
-
-先在本地验证一次完整构建：
-
-```sh
-SEALED_PAGES_KEYRING=.sealed/keys.json pnpm build
-pnpm verify:static
-```
-
-确认命令输出包含：
+整体流程可以概括为：
 
 ```text
-Prepared 5 encrypted content page(s)
-Generated 3 encrypted resume PDF(s).
-Verified ... sitemap URLs ...
+fork 模板 → 编写文档 → GitHub Actions 构建
+  （安装 Chrome、恢复 keyring、执行 pnpm build、生成加密内容与 PDF）
+→ 上传 out/ → Cloudflare Pages
 ```
 
-页面数量会根据当前内容变化，关键是两条：内容预处理成功、PDF 成功生成。
-
-然后把工作流、脚本和正常代码提交到 `main`：
-
-```sh
-git add .github/workflows/deploy-cloudflare-pages.yml package.json
-git commit -m "ci: deploy static export to Cloudflare Pages"
-git push origin main
-```
-
-提交前用 `git status` 再确认一次，`.sealed/` 不能出现在待提交文件里。
-
-也可以在 GitHub Actions 页面找到 `Deploy to Cloudflare Pages`，点击 `Run workflow` 手动触发一次。运行成功后，Cloudflare Pages 项目的 Deployments 列表会出现新的 Production 部署。
-
-仓库原有的 `static-export.yml` 还会在 PR 和 `main` 上使用一次性的 `.sealed/ci-keys.json` 做验证构建，它只验证静态导出，不负责发布，也不会接触生产 keyring。
-
-## 后续更新与密钥轮换
-
-### 普通内容更新
-
-修改文章、配置、页面样式后，直接推送到 `main` 即可。只要 keyring 保持不变：
-
-- 新的构建会使用同一把密钥重新加密新版本正文。
-- 每次加密仍会生成新的 IV 和 `buildId`。
-- 页面桩和密文在同一次部署中一起更新。
-- 旧的 `#key=` 分享链接仍然可以解锁新版本正文。
-
-不要把“重新构建后旧链接失效”和“轮换密钥”混为一谈。普通重建不会改变密钥。
+平时更新文章或样式，直接推送到仓库即可。只要 keyring 不变，旧的 `#key=` 分享链接仍然可以解锁新版本；普通重建不会改变密钥。
 
 ### 主动轮换密钥
 
@@ -261,94 +134,18 @@ pnpm sealed:link -- \
   --keyring .sealed/keys.json
 ```
 
-旧链接无法再解密新构建，但已经有人拿走或截图的明文无法通过轮换收回。
+旧链接无法再解密新构建，但已经泄露或截图的明文无法通过轮换收回。
 
-## 如果不需要加密和简历
+## 手动发布
 
-如果以后移除了所有加密页面和简历功能，可以把站点直接交给 Cloudflare Pages 的 Git 集成：
-
-- Build command：`pnpm build:site`
-- Build output directory：`out`
-- Node.js 版本：`22`
-- 不需要 `SEALED_PAGES_KEYRING`、不需要 Chrome
-
-这样就回到普通的“连接仓库，推送即部署”模式，不用维护 GitHub Actions 部署工作流。
-
-如果只保留加密页面、但不生成简历 PDF，也可以继续直接使用 Cloudflare Pages：
-
-- 在 Pages 的 `Variables and Secrets` 中添加加密 Secret `SEALED_PAGES_KEYRING_B64`。
-- Build command 在构建前恢复密钥，再执行 `pnpm build:site`。
-- 构建机不需要 Chrome，因为跳过了 PDF 生成。
-
-这时构建命令可以是：
+需要本地直接发布时，先完成构建，再把 `out/` 上传到 Cloudflare Pages：
 
 ```sh
-mkdir -p .sealed && umask 077 && printf '%s' "$SEALED_PAGES_KEYRING_B64" | base64 -d > .sealed/keys.json && SEALED_PAGES_KEYRING=.sealed/keys.json pnpm build:site
+pnpm build
+pnpm exec wrangler pages deploy out \
+  --project-name <your project name> \
+  --branch main
 ```
-
-Cloudflare Pages 的构建文件系统是一次性的，完成后不会把 `.sealed/keys.json` 上传到静态站点。仍然不应该把它写进仓库或构建日志。
-
-一旦需要简历 PDF，建议回到 GitHub Actions 方案，因为 `pnpm sealed:pdf` 会查找系统 Chrome/Chromium；如果构建镜像里没有浏览器，只会得到 `Chrome or Chromium was not found` 错误。也可以自己在构建环境安装兼容的 Chrome 并通过 `CHROME_PATH` 指定路径，但维护成本更高。
-
-## 常见问题
-
-### 页面显示缺少 keyring
-
-看到类似 `Missing sealed-page key(s)`，说明 keyring 中没有当前 frontmatter `encrypted.id` 对应的条目。用 `pnpm sealed:key -- --page <id> --keyring .sealed/keys.json` 补齐，再重新生成 Secret 并部署。
-
-### GitHub Actions 报缺少 `SEALED_PAGES_KEYRING_B64`
-
-说明仓库 Secret 没有配置，或者名称拼错。工作流会在恢复步骤显式检查这个 Secret，而不是悄悄用临时密钥构建出一个“看起来成功但旧链接全失效”的站点。
-
-### base64 解码失败
-
-确认保存到 GitHub Secret 的是单行 base64。重新执行：
-
-```sh
-base64 < .sealed/keys.json | tr -d '\n' | pbcopy
-```
-
-不要包含命令输出里的提示文字，也不要复制文件本身的 JSON。
-
-### Cloudflare 返回认证错误
-
-依次检查：
-
-- Token 是否具有 `Account → Cloudflare Pages → Edit` 权限。
-- `CLOUDFLARE_ACCOUNT_ID` 是否是对应账户的 Account ID。
-- `CLOUDFLARE_PAGES_PROJECT` 是否和 Pages 项目名完全一致。
-
-### 新版本发布后旧分享链接不能用了
-
-通常是以下原因之一：
-
-- 使用了 `--replace` 轮换了密钥。
-- 部署时用了临时 keyring，而不是长期保存的 `.sealed/keys.json`。
-- GitHub Secret 中的 keyring 被替换成了另一个环境或不完整的版本。
-
-确认当前 keyring 后重新构建部署；如果确实要轮换，就生成并分发新链接。
-
-### 构建成功但 PDF 没有生成
-
-确认生产部署执行的是 `pnpm build`，而不是只执行 `pnpm build:site`。完整构建会运行 `pnpm sealed:pdf`，并依赖可用的 Chrome/Chromium。
-
-### 简历里的 `${PHONE}` 构建失败
-
-示例简历中的电话字段默认是注释状态。如果启用了 `${PHONE}` 这类占位符，需要把真实值放进 GitHub Actions Secret，并在工作流的构建步骤中把它映射成同名环境变量。不要把个人电话提交到公开仓库。
-
-## 安全清单
-
-上线前再检查一遍：
-
-- `.sealed/keys.json` 只在本地和受控备份中存在，没有进入 Git。
-- GitHub Secret 中没有把 base64、API Token 打印到日志。
-- 工作流恢复 keyring 时使用 `umask 077` 和 `chmod 600`，并在结束时删除。
-- Cloudflare Pages 只托管 `out/`，不保存生产 keyring。
-- 需要长期保留分享链接时，始终使用同一份持久 keyring。
-- 怀疑密钥泄露时立即轮换、重新部署并分发新链接。
-- 如果明文源文件放在公开仓库，要记住加密只保护发布产物，源码访问者仍能读取明文。
-
-完整流程的核心只有一句话：**GitHub Actions 负责在可信环境里准备密钥、构建并验证，Cloudflare Pages 只负责托管最终的静态文件。**
 
 ## 继续阅读
 

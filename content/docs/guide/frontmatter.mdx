@@ -17,25 +17,24 @@ sidebar_label: Frontmatter 参考
 title: 发布手册
 description: auto
 icon: "catppuccin:rocket"
-sidebar_label: 发布手册
+# sidebar_label: 发布手册
+# slug: guide/release-runbook
 sidebar_position: 10
 # hide_table_of_contents: false
+folder:
+  # metaOnly: true
+  root: true # true|variant
+  defaultOpen: true
+  collapsible: true
+  pagesIndex: "readme"
+  pages:
+    - intro
+    - "!draft"
+    - "..."
 # image: /og/cover.png
-# slug: guide/release-runbook
 # full: true
 # encrypted:
 #   id: release-runbook
-# folder:
-#   root: true|variant
-#   defaultOpen: true
-#   pages:
-#     - component
-#     - frontmatter
-#     - i18n
-#     - encrypted-pages
-#     - encrypted-demo
-#     - resume
-#     - ...
 ---
 ```
 
@@ -51,16 +50,19 @@ date: 2026-12-16
 tags:
   - Deployment
   - Cloudflare Pages
+# pin: 1
 # authors:
 #   - name: CloudNative Love
 #   - name: CloudNative Love
 #     title: Maintainer
 #     url: https://cloudnative.love
 #     image: https://github.com/SJFCS.png
-pin: 1
 # article_nav: right
 # slug: deploy-encrypted-site
 # image: /og/cover.png
+# hide_table_of_contents: true
+# encrypted:
+#   id: blog-runbook
 ---
 ```
 

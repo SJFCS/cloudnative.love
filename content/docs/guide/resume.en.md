@@ -3,7 +3,7 @@ title: Resume page
 description: Maintain the /resume/ resume and certificate wall, development editor, encrypted PDFs, and share links
 ---
 
-[resume](/resume/) is a standalone encrypted page: the same card can flip between "Resume" and "Certificate
+[resume](/resume/) (#key=6qs3h8KzOK7mEPEEaS8QQ9149h5Iu3hz-dnV7N41QB4) is a standalone encrypted page: the same card can flip between "Resume" and "Certificate
 wall" sides. Resume content comes from `content/resume.yaml`; the profile, certificates, and footer
 come from `content/certificates.yaml`. The page and PDFs are encrypted at build time by default,
 and only readers with a `#key=` share link or who enter the key on the page can view the content.

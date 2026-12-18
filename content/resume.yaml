@@ -3,7 +3,7 @@ metadata:
   email: demo@example.com
   github: example
   blog: example.com
-  # phone: ${PHONE}
+  # phone: ${PHONE} 支持任意变量任意位置替换 `${VAR}`（例如 `phone: ${PHONE}`）
   # photo: assets/resume/images/avatar.png
 
 sections:

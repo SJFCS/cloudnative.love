@@ -6,8 +6,6 @@ tags:
   - Encrypted
   - Blog
   - Web Crypto
-authors:
-  - name: CloudNative Love
 encrypted:
   id: encrypted-blog-demo
 ---
@@ -20,54 +18,6 @@ The body you are reading is not stored in the blog HTML, RSS feed, or search ind
 
 :::info[Why can this blog stay completely static?]
 The build publishes only public metadata and the ciphertext file. Without a `#key=`, the page shows the title, summary, author, and locked placeholder; the body and table of contents are absent from the page source.
-:::
-
-## How unlocking works
-
-1. Open the share link containing `#key=...`.
-2. The browser reads the URL fragment and immediately removes it from the address bar.
-3. It downloads the static ciphertext under `/sealed-content/...`.
-4. Web Crypto decrypts and validates the payload, then the current blog layout renders the body.
-
-> URL fragments are not sent in HTTP requests, so the key does not appear in server access logs.
-
-## Common formats supported in encrypted bodies
-
-- **Bold**, _italic_, ~~strikethrough~~, and `inline code`
-- Unordered lists, ordered lists, and task lists
-- [x] GFM tables, quotes, code blocks, and local images
-- [x] `:::info` callouts plus `:::details` and `:::tab` directives
-- [ ] Remember to enter the key again after refreshing the page
-
-| Item                       | Public     | Notes                               |
-| -------------------------- | ---------- | ----------------------------------- |
-| Title, summary, tags       | Yes        | Used for navigation, cards, and SEO |
-| Body and table of contents | No         | Appear only after unlocking         |
-| Ciphertext URL and size    | Observable | Contains no plaintext               |
-
-## A quick look at the decryption code
-
-```ts title="browser-unlock.ts"
-const fragment = window.location.hash;
-const key = fragment.slice("#key=".length);
-const envelope = await fetch("/sealed-content/v1/example/page.bin");
-const plaintext = await decryptWithAes256Gcm(envelope, key);
-```
-
-:::tab[pnpm]{group=encrypted-blog-en default}
-
-```sh
-pnpm dev:sealed
-```
-
-:::
-
-:::tab[npm]{group=encrypted-blog-en}
-
-```sh
-npm run dev:sealed
-```
-
 :::
 
 ## Frequently asked questions
