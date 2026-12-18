@@ -293,10 +293,16 @@ body.resume-body {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   font-family: var(--resume-font-sans);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
+  transition: opacity 180ms ease;
+}
+
+.resume-brand:hover {
+  opacity: 0.72;
 }
 
 .resume-brand-mark {
@@ -642,6 +648,18 @@ body.resume-body {
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
+}
+
+.resume-toolbar-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  transition: opacity 180ms ease;
+}
+
+.resume-toolbar-brand-link:hover {
+  opacity: 0.72;
 }
 
 .resume-toolbar-site {

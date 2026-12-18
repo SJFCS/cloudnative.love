@@ -670,10 +670,10 @@ export function ResumeExperience({ artifact: initialArtifact, siteTitle }: Resum
       <div className="resume-root resume-lock-root" data-sealed-resume="" data-theme={theme}>
         <div className="resume-grid-backdrop" aria-hidden="true" />
         <header className="resume-lock-topbar">
-          <span className="resume-brand">
+          <a className="resume-brand" href="/" aria-label={`${siteTitle} 首页`}>
             <ResumeMark className="resume-brand-mark" />
             <span>{siteTitle}</span>
-          </span>
+          </a>
           <span className="resume-mono-tag">RESUME / SEALED</span>
         </header>
 
@@ -790,8 +790,10 @@ export function ResumeExperience({ artifact: initialArtifact, siteTitle }: Resum
       <div className="resume-grid-backdrop" aria-hidden="true" />
       <header ref={toolbarRef} className="resume-toolbar resume-no-print">
         <div className="resume-toolbar-brand">
-          <ResumeMark className="resume-brand-mark" />
-          <span className="resume-toolbar-site">{siteTitle}</span>
+          <a className="resume-toolbar-brand-link" href="/" aria-label={`${siteTitle} 首页`}>
+            <ResumeMark className="resume-brand-mark" />
+            <span className="resume-toolbar-site">{siteTitle}</span>
+          </a>
           <span className="resume-toolbar-divider" aria-hidden="true">
             /
           </span>
