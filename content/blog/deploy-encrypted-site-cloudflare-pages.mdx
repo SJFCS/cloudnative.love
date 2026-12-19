@@ -68,7 +68,7 @@ keyring 需要安全备份，例如放在密码管理器或受控的密钥管理
 | `CLOUDFLARE_ACCOUNT_ID`    | Secret   | Cloudflare 账户 ID                         |
 | `CLOUDFLARE_PAGES_PROJECT` | Variable | Cloudflare Pages 项目名                    |
 
-`CLOUDFLARE_PAGES_PROJECT` 不是密钥，放在 Repository Variable 即可。未设置时工作流默认使用 `cloudnative-love`，只有项目名不一致时才需要覆盖。
+`CLOUDFLARE_PAGES_PROJECT` 不是密钥，放在 Repository Variable 即可。未设置时工作流默认使用 `my_site`，只有项目名不一致时才需要覆盖。
 
 在 macOS 上可以直接生成 keyring 的 base64 并放进剪贴板，避免密钥出现在终端记录里：
 
@@ -91,11 +91,11 @@ Account ID 可以在 Cloudflare Dashboard 的 Workers & Pages 页面或账户 UR
 
 ## 第三步：创建 Cloudflare Pages 项目
 
-进入 Cloudflare Dashboard 的 `Workers & Pages`，创建一个 **Direct Upload** 类型的 Pages 项目。项目名必须与 `CLOUDFLARE_PAGES_PROJECT` 完全一致，默认是 `cloudnative-love`。
+进入 Cloudflare Dashboard 的 `Workers & Pages`，创建一个 **Direct Upload** 类型的 Pages 项目。项目名必须与 `CLOUDFLARE_PAGES_PROJECT` 完全一致，默认是 `my_site`。
 
 不要同时把这个仓库接入 Cloudflare Pages 的 Git 自动构建。如果同一个项目同时由 Cloudflare Git 构建和 GitHub Actions 部署，两边可能使用不同密钥或不同构建命令，导致重复部署和链接失效。
 
-绑定自定义域名时，在 Pages 项目的 `Custom domains` 中添加域名并配置 DNS。如果使用其他域名，还要同步修改工作流中的 `NEXT_PUBLIC_SITE_URL`，否则 canonical、sitemap、RSS 和 Open Graph 地址仍会指向旧域名。
+绑定自定义域名时，在 Pages 项目的 `Custom domains` 中添加域名并配置 DNS。如果使用其他域名，还要同步修改 `.config/config.yaml` 中的 `site.url`（或设置 `NEXT_PUBLIC_SITE_URL` 覆盖它），否则 canonical、sitemap、RSS 和 Open Graph 地址仍会指向旧域名。
 
 ## 第四步：理解自动部署工作流
 

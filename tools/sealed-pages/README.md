@@ -622,7 +622,6 @@ reader. Do not add third-party scripts to reader pages.
 pnpm sealed:test
 pnpm types:check
 PHONE=+86-000-0000-0000 SEALED_PAGES_KEYRING=.sealed/keys.json pnpm build
-pnpm verify:static
 ```
 
 The test suite covers AES-GCM interoperability, canonical key encoding, authenticated page and

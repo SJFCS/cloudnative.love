@@ -68,7 +68,7 @@ You can create a repository from the [site_template](https://github.com/SJFCS/si
 | `CLOUDFLARE_ACCOUNT_ID`    | Secret   | Cloudflare account ID                               |
 | `CLOUDFLARE_PAGES_PROJECT` | Variable | Cloudflare Pages project name                       |
 
-`CLOUDFLARE_PAGES_PROJECT` is not a secret, so store it as a Repository Variable. If it is not set, the workflow defaults to `cloudnative-love`; override it only when your project name differs.
+`CLOUDFLARE_PAGES_PROJECT` is not a secret, so store it as a Repository Variable. If it is not set, the workflow defaults to `my_site`; override it only when your project name differs.
 
 On macOS, you can encode the keyring to base64 and put it directly on the clipboard, keeping the key out of terminal history:
 
@@ -91,11 +91,11 @@ You can find the Account ID on the Workers & Pages page in the Cloudflare Dashbo
 
 ## Step 3: Create the Cloudflare Pages project
 
-In the Cloudflare Dashboard, go to `Workers & Pages` and create a **Direct Upload** Pages project. Its name must match `CLOUDFLARE_PAGES_PROJECT` exactly; the default is `cloudnative-love`.
+In the Cloudflare Dashboard, go to `Workers & Pages` and create a **Direct Upload** Pages project. Its name must match `CLOUDFLARE_PAGES_PROJECT` exactly; the default is `my_site`.
 
 Do not also connect this repository to Cloudflare Pages Git builds. If the same project is built by both Cloudflare Git builds and GitHub Actions, the two sides may use different keys or build commands, leading to duplicate deployments and broken links.
 
-To bind a custom domain, add the domain under `Custom domains` in the Pages project and configure DNS. If you use a different domain, also update `NEXT_PUBLIC_SITE_URL` in the workflow; otherwise canonical URLs, the sitemap, RSS, and Open Graph URLs will still point to the old domain.
+To bind a custom domain, add the domain under `Custom domains` in the Pages project and configure DNS. If you use a different domain, also update `site.url` in `.config/config.yaml` (or set `NEXT_PUBLIC_SITE_URL` to override it); otherwise canonical URLs, the sitemap, RSS, and Open Graph URLs will still point to the old domain.
 
 ## Step 4: How the automatic deployment works
 

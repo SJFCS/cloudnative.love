@@ -15,7 +15,6 @@
     "types:check": "node tools/sealed-pages/cli.js prepare --dev && next typegen && tsc --noEmit",
     "lint": "biome check",
     "format": "biome format --write",
-    "verify:static": "node scripts/verify-static.mjs",
     "sealed:key": "node tools/sealed-pages/cli.js keygen",
     "sealed:link": "node tools/sealed-pages/cli.js link",
     "sealed:list": "node tools/sealed-pages/cli.js list",
