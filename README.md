@@ -13,7 +13,7 @@ notes, docs, blog and resume built with Next.js, Fumadocs, and Tailwind CSS. The
 
 ## Guides
 
-You can directly modify the content directory of this project to build your own site, or use the [site template](https://github.com/SJFCS/site_template). The template focuses on writing documentation only, not source code.
+You can directly modify the content directory of this project to build your own site. For a standalone documentation site, use the [site template](https://github.com/SJFCS/site_template); the template focuses on writing documentation only, not source code. See the [development preview](https://dev.cloudnative.love/).
 
 ## Development
 
