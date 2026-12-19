@@ -38,6 +38,8 @@ const A4_WIDTH_MM = 210;
 const A4_HEIGHT_MM = 297;
 const A4_MARGIN_MM = 12;
 const CHROME_LAUNCH_TIMEOUT_MS = 20_000;
+const CHROME_PROFILE_CLEANUP_RETRIES = 10;
+const CHROME_PROFILE_CLEANUP_RETRY_DELAY_MS = 100;
 const RESUME_UNLOCK_TIMEOUT_MS = 60_000;
 
 const MIME_TYPES = new Map([
@@ -686,17 +688,32 @@ async function launchChrome({ chromePath, signal }) {
         await Promise.race([exitPromise, delay(2_000)]);
         if (!exited) child.kill("SIGKILL");
         await Promise.race([exitPromise, delay(1_000)]);
-        await rm(profileDirectory, { recursive: true, force: true });
+        await removeChromeProfile(profileDirectory);
       },
     };
   } catch (error) {
     signal?.removeEventListener("abort", abort);
     if (!exited) child.kill("SIGKILL");
     await Promise.race([exitPromise, delay(1_000)]);
-    await rm(profileDirectory, { recursive: true, force: true });
+    await removeChromeProfile(profileDirectory);
     const detail = stderr.trim().split("\n").slice(-3).join(" ");
     const message = error instanceof Error ? error.message : "Unable to launch Chrome.";
     throw new Error(detail ? `${message} (${detail})` : message);
+  }
+}
+
+async function removeChromeProfile(profileDirectory) {
+  try {
+    await rm(profileDirectory, {
+      recursive: true,
+      force: true,
+      maxRetries: CHROME_PROFILE_CLEANUP_RETRIES,
+      retryDelay: CHROME_PROFILE_CLEANUP_RETRY_DELAY_MS,
+    });
+  } catch (error) {
+    if (error?.code === "ENOENT") return;
+    const message = error instanceof Error ? error.message : String(error);
+    console.warn(`Unable to remove temporary Chrome profile ${profileDirectory}: ${message}`);
   }
 }
 
